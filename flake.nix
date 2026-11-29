@@ -68,6 +68,12 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Noctalia file manager (legion's file manager, 2026-11-30). No
+    # `follows`: upstream pins its own nixpkgs and following the host's
+    # breaks noctalia.cachix.org substitution (cache built from upstream's
+    # pin).
+    luciole.url = "github:noctalia-dev/luciole";
+
     # Formatter
     alejandra.url = "github:kamadorueda/alejandra/4.0.0";
     alejandra.inputs.nixpkgs.follows = "nixpkgs-unstable";
