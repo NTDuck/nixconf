@@ -21,6 +21,9 @@
       den.aspects.apps.editors.helix
       den.aspects.apps.editors.zed-editor
       den.aspects.apps.editors.openidea
+      # luciole (2026-11-30 user request): replaces nemo as the legion
+      # file manager; nemo remains installed via the umbrella.
+      den.aspects.apps.file-managers.luciole
       den.aspects.apps.file-managers.nemo
       den.aspects.apps.file-managers.tfm
       den.aspects.apps.file-managers.yazi
