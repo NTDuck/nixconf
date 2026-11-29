@@ -1,8 +1,18 @@
-# ninfer (RTX 3090 release binaries) — Qwen3.8-27B on v0.15.0 +
-# Ternary Bonsai 2 27B on v0.17.2 + Inkling-2-Mini on ninfer-all
-# 2026-11-23.8 (three engine derivations; ternary support landed
-# upstream in v0.16.1, the looped inkling2_loop architecture only in
-# the ninfer-all line, release 2026-11-21.3)
+# ninfer (RTX 3090 engines) — Qwen3.8-27B + Ternary Bonsai 2 27B on the
+# NTDuck/ninfer-3090 fork + Inkling-2-Mini on ninfer-all 2026-11-23.8
+# (the looped inkling2_loop architecture exists only in the ninfer-all
+# line, release 2026-11-21.3)
+#
+# 2026-11-28 ENGINE SWAP: the ashalliant v0.15.0/v0.17.2 release-tarball
+# engines were replaced by the NTDuck/ninfer-3090 fork (upstream
+# v0.21.0 + max-concurrency 8->64 in the qwen3_5 runtime; also serves
+# ternary bonsai2 via the same runtime), rev d4acf226b2fbf05e757b6934
+# 382acbeb81f7fd94, user directive, flake input `ninfer-3090`. The six
+# non-inkling units now run the fork's run.sh + profiles from one
+# engine root (ninferRootFork); the inkling unit stays on ninferRootAll
+# byte-identical. The SHAPES array + ninferShapeTable rows below are
+# the OLD engines' (v0.15.0/v0.17.2) measurements — PENDING RE-SWEEP on
+# the fork engine; values intentionally unchanged until then.
 # DFlash2 server, added 2026-10-09 from the engines-2026-10 benchmark:
 # the Qwen-arm winner on BOTH criteria — peak 162.7 tok/s per-agent
 # (fresh C1) and high-parallelism x deep-ctx (C6x65k 769.4 agg tok/s,
@@ -60,14 +70,15 @@
 # active model at boot).
 #
 # WHY run.sh + the hostkv shim: the vendor launcher pins the tuned
-# profile (--spec dflash2 --draft-tokens 7 --lm-head-draft --kv-dtype
-# rk4v4 --gdn-state-fp16 --vision-residency overlay, context 262144,
-# --prefill-chunk 4096) and steps down context on VRAM refusal. It also
-# hardcodes --host-kv-mib 8192 (8 GiB pinned host RAM) which
-# systemd-oomd-killed this 15 GiB host on 2026-10-08 (94.4% pressure);
-# NINFER_SERVER points at ninfer-serve.hostkv-shim (verified 2026-10-08:
-# "host KV pinned | 2.00 GiB") which clamps that one flag to 2048 MiB.
-# MemoryHigh/Max below are the second belt: KV spill beyond the clamp
+# profile (--spec, draft count, --kv-dtype rk4v4, --vision-residency
+# overlay, --prefill-chunk) and, since 0.21.0, fits the context to free
+# VRAM on a busy card. Memory flags: the 0.15.0 engine hardcoded
+# --host-kv-mib 8192 (8 GiB pinned host RAM) which systemd-oomd-killed
+# this 15 GiB host on 2026-10-08 (94.4% pressure). The fork's run.sh
+# passes --host-context-mib 8192 instead (same 8 GiB pin, new flag
+# name); NINFER_SERVER points at ninfer-serve (the hostkv-shim-fork,
+# see derivation above) which clamps it to 0 — everything on card.
+# MemoryHigh/Max below are the second belt: spill beyond the clamp
 # throttles at 10G instead of reaching oomd.
 #
 # VRAM ARBITRATION (24.5 GiB card, single resource): ninfer is the
@@ -144,22 +155,6 @@
             ${ninferTurboModelV2} $out
         '';
 
-      # 2026-11-11 BONSAI ADDITION: v0.17.2 engine (2026-11-07 release,
-      # SHA256SUMS-v0.17.2-linux: 4e70a9ff...) as a second derivation.
-      # Why a second engine: v0.15.0 refuses the ternary tensor format
-      # (weight/000258: unknown tensor format: t2_g128_fp16); ternary
-      # Bonsai 2 27B support landed in v0.16.1 (#323). The two existing
-      # Qwen units stay on v0.15.0 (2026-10-15 Pareto eval: C6x65k
-      # 769.4 agg tok/s vs v0.16.0's C4x65k 500.0). v0.17.2 keeps the
-      # flag list identical to v0.17.1 and is the release notes'
-      # officially re-measured Bonsai 2 engine on a rented RTX 3090.
-      ninferReleaseV0172 = pkgs.fetchzip {
-        url = "https://github.com/ashalliants/ninfer-3090/releases/download/v0.17.2-rtx3090/ninfer-rtx3090-linux-x64-0.17.2-rtx3090.tar.gz";
-        # fetchzip hashes the UNPACKED tree (release SHA256SUMS pins the
-        # tar.gz itself: 4e70a9ff..., verified on download).
-        hash = "sha256-ZohPlbp2EOTfuJxGmfVCg7QYQxzmpNFFg7QHkd/xyrk=";
-      };
-
       # 2026-11-21 INKLING-2-MINI ENGINE: third distribution —
       # iamwavecut/ninfer-all, the consolidation of the Neroued ->
       # Don-Chad -> ashalliants lineage 0.15.0/0.17.2 came from.
@@ -198,34 +193,6 @@
         # bin/<build>/ staging is the docker-image layout, not this
         # tarball's.
         test -x $out/ninfer-serve || { ls -la $out; exit 1; }
-      '';
-
-      # v0.17.2 adds a pinned host-RAM context budget defaulting to 8192
-      # MiB (run.sh: NINFER_HOST_CONTEXT_MIB → --host-context-mib); 8 GiB
-      # pinned RAM oomd-killed this 15 GiB host on 2026-10-08 via the
-      # older --host-kv-mib 8192 default. The shim therefore clamps BOTH
-      # flags: host KV spill → 2048 MiB, host context budget → 0 ("0
-      # keeps everything on the card" — run.sh comment). NINFER_HOST_
-      # CONTEXT_MIB=0 is also exported by the bonsai unit as a belt.
-      ninferServeHostkvShimV0172 = pkgs.writeShellScript "ninfer-serve.hostkv-shim-0172" ''
-        set -euo pipefail
-        out=()
-        while (($#)); do
-          if [[ "$1" == "--host-kv-mib" ]]; then
-            out+=(--host-kv-mib 2048)
-            shift 2
-          elif [[ "$1" == "--host-context-mib" ]]; then
-            out+=(--host-context-mib 0)
-            shift 2
-          else
-            out+=("$1")
-            shift
-          fi
-        done
-        if [[ -n "''${NINFER_MODEL_ID:-}" ]]; then
-          out+=(--model-id "$NINFER_MODEL_ID")
-        fi
-        exec "$(dirname "$0")/ninfer-serve.real" "''${out[@]}"
       '';
 
       # Ternary Bonsai 2 27B: 2.125-bit quant of Qwen3.8-27B, 9.52 GB
@@ -703,7 +670,6 @@ name_for() {
   done
   echo "$1"
 }
-
 # Current engine shape for the active model: prefer the live
 # engine via /props, fall back to the unit's EnvironmentFile
 # override, then to the unit Environment= defaults.
@@ -733,7 +699,6 @@ active_shape_line() {
   fi
   echo "''${conc}x''${ctx}"
 }
-
 service_for() {
   local entry mid name svc port
   for entry in "''${MODELS[@]}"; do
