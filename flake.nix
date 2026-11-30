@@ -1,8 +1,8 @@
 {
   outputs = inputs:
-    builtins.removeAttrs
-    (inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules))
-    ["denful"];
+    builtins.removeAttrs (inputs.flake-parts.lib.mkFlake {inherit inputs;} (
+      inputs.import-tree ./modules
+    )) ["denful"];
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -88,6 +88,10 @@
     llm-agents.inputs.nixpkgs.url = "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158";
 
     # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
+    # NTDuck/ninfer-3090 fork (upstream v0.21.0 + max-concurrency 8->64 in
+    # the qwen3_5 runtime), rev-pinned so rebuilds never float.
+    ninfer-3090.url = "github:NTDuck/ninfer-3090/c830b1c9fb3703413727aad90e0c8784f84fcf02";
+
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
     # build + Riot client install happen per-user in the writable workspace
