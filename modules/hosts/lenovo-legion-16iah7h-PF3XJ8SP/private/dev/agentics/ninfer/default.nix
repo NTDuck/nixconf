@@ -414,10 +414,14 @@
       # 8x262144 -> 16x262144 (262k champion: 84.6 t/s). Later that day
       # (second user spec): full box borders (┌┐└┘/├┤), CONTEXT label row
       # under the header, │ separators between MODEL and both groups on
-      # every line, left-aligned labels, `*` marker removed (activity =
-      # bold row), and the active model's LIVE running shape highlighted
-      # reverse-video — conc cell = /props total_slots, tps cell = the
-      # measured tok/s at that exact (conc, ctx), '-' when unmeasured.
+      # every line, left-aligned labels, `*` marker removed, and the
+      # active model's LIVE running shape highlighted — conc cell =
+      # /props total_slots, tps cell = the measured tok/s at that exact
+      # (conc, ctx), '-' when unmeasured. Third pass: no MODEL title in
+      # the header (the CONTEXT row carries the column title), and
+      # bolding is per-CELL only — plain bold on the active model's
+      # maxima cells, bold+underline on its live cells, no reverse video
+      # (no background whitening).
       ninfer = pkgs.stdenv.mkDerivation {
         pname = "ninfer";
         version = "1.0.0";
@@ -664,15 +668,16 @@
           # "THROUGHPUT (t/s)" column groups over the six canonical ctxs
           # (16k 32k 65k 131k 262k 327k). Same-day user rework: full box
           # drawing — outer borders (┌┐└┘), a │ vertical separator between
-          # the MODEL column and the groups and between the two groups on
+          # the model column and the groups and between the two groups on
           # EVERY line, a CONTEXT label row under the header separated by
-          # its own rule, left-aligned labels/titles, and no `*` marker on
-          # the active row. The active model's row stays bold; its CURRENT
-          # running shape's two cells (concurrency + throughput at the
-          # running ctx) are reverse-video: the conc cell shows the LIVE
-          # slot count from /props (not the column max), the tps cell shows
-          # the measured tok/s at that exact (conc, ctx) — the "current"
-          # truth, while every other cell keeps the per-ctx maxima. Padding
+          # its own rule, left-aligned labels/titles, and no `*` marker.
+          # The header's model cell is empty; the CONTEXT row carries the
+          # column title. Third same-day pass: the active model is marked
+          # by bold on its CELLS ONLY (plain bold for the per-ctx maxima,
+          # bold+underline for the CURRENT running shape's two cells —
+          # the conc cell shows the LIVE slot count from /props, the tps
+          # cell the measured tok/s at that exact (conc, ctx)) — no
+          # reverse-video anywhere, so no background whitening. Padding
           # is printf %*s (byte-wise) so only ASCII is ever padded; escapes
           # wrap already-padded ASCII, never pad through them. The <nil>
           # row and the old ACTIVE: section are gone (`switch <nil>` usage
@@ -831,14 +836,16 @@
               repeat seg_r $((R1 + 1)); seg_r="''${seg_r// /─}"
               printf '%s%s%s%s%s%s%s\n' "$1" "$seg_m" "$2" "$seg_l" "$3" "$seg_r" "$4"
             }
-            # Top border + header (titles LEFT-aligned per 2026-11-30 spec).
+            # Top border + header. The model column carries no title; the
+            # ctx-label row below it is the CONTEXT row (2026-11-30 third
+            # user spec).
             border_row '┌' '┬' '┬' '┐'
-            printf '│ %-*s │ %-*s│ %-*s│\n' "$w_id" "MODEL" "$L1" "MAX CONCURRENCY" "$R1" "THROUGHPUT (t/s)"
+            printf '│ %-*s │ %-*s│ %-*s│\n' "$w_id" "" "$L1" "MAX CONCURRENCY" "$R1" "THROUGHPUT (t/s)"
             border_row '├' '┼' '┼' '┤'
-            # CONTEXT row: ctx labels, left-aligned, both groups. Trailing
-            # space after the last label matches the data rows' cell+space
-            # stride (L1 = Σ(w+1)).
-            printf '│ %-*s │ ' "$w_id" ""
+            # CONTEXT row: the column title in the model cell, ctx labels
+            # left-aligned in both groups. Trailing space after the last
+            # label matches the data rows' cell+space stride (L1 = Σ(w+1)).
+            printf '│ %-*s │ ' "$w_id" "CONTEXT"
             for ((j = 0; j < ctxs; j++)); do
               printf '%-*s ' "''${w_conc[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
             done
@@ -848,21 +855,21 @@
             done
             printf '│\n'
             border_row '├' '┼' '┼' '┤'
-            # Data rows: MODELS order (alphabetical); active row bold, its
-            # current-shape cells reverse-video. The `*` marker is gone
-            # (2026-11-30): activity = bold row + the highlighted live
-            # cells. Every cell is padded to width FIRST via printf -v
-            # (ASCII only, `-` unmeasured cells included — no arithmetic on
-            # cell text), and escapes wrap the already-padded string, so
-            # padding never counts escape bytes and alignment survives.
+            # Data rows: MODELS order (alphabetical). 2026-11-30 third
+            # user spec: the active model is marked by BOLD ON ITS CELLS
+            # ONLY — never the model id, and NO reverse/video background
+            # (the old row-wise \033[1m…\033[0m + reverse-video current
+            # cells "whitened" the terminal background). The live running
+            # shape's two cells carry bold + UNDERLINE (distinct from the
+            # bold-only maxima cells) instead of reverse. Every cell is
+            # padded to width FIRST via printf -v (ASCII only, `-`
+            # unmeasured cells included — no arithmetic on cell text), and
+            # escapes wrap the already-padded string, so padding never
+            # counts escape bytes and alignment survives.
             for i in "''${!ids[@]}"; do
               local is_active=0
               [ "''${ids[$i]}" = "$active_mid" ] && is_active=1
-              if ((is_active)); then
-                printf '│ \033[1m%-*s\033[0m │ ' "$w_id" "''${ids[$i]}"
-              else
-                printf '│ %-*s │ ' "$w_id" "''${ids[$i]}"
-              fi
+              printf '│ %-*s │ ' "$w_id" "''${ids[$i]}"
               # Left group: MAX CONCURRENCY cells, then the group
               # separator, then the THROUGHPUT cells — two passes so the
               # groups land either side of the mid `│`.
@@ -871,8 +878,8 @@
                 ((is_active)) && [ "$j" = "$cur_col" ] && conc="$run_conc"
                 printf -v cell_c '%*s' "''${w_conc[$j]}" "$conc"
                 if ((is_active)) && [ "$j" = "$cur_col" ]; then
-                  # Current shape: LIVE slot count, reverse-video.
-                  printf '\033[1;7m%s\033[0m ' "$cell_c"
+                  # Current shape: LIVE slot count, bold + underline.
+                  printf '\033[1;4m%s\033[0m ' "$cell_c"
                 elif ((is_active)); then
                   printf '\033[1m%s\033[0m ' "$cell_c"
                 else
@@ -886,7 +893,7 @@
                 printf -v cell_t '%*s' "''${w_tps[$j]}" "$tps"
                 if ((is_active)) && [ "$j" = "$cur_col" ]; then
                   # ...and the measured tps of that exact (conc, ctx).
-                  printf '\033[1;7m%s\033[0m ' "$cell_t"
+                  printf '\033[1;4m%s\033[0m ' "$cell_t"
                 elif ((is_active)); then
                   printf '\033[1m%s\033[0m ' "$cell_t"
                 else
