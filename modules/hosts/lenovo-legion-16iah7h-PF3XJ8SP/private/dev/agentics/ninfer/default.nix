@@ -653,11 +653,15 @@
           # fixed-column matrix of MEASURED shapes — "MAX CONCURRENCY" and
           # "THROUGHPUT (t/s)" column groups over the six canonical ctxs
           # (16k 32k 65k 131k 262k 327k), split by `│`, ruled by `─` with a
-          # `┼` at the split, `●` on the active row, numbers right-aligned,
+          # `┼` at the split, `*` on the active row, numbers right-aligned,
           # `-` for unmeasured cells. Padding is printf %*s (byte-wise) so
-          # only ASCII is ever padded; the ● marker and rule glyphs are
-          # printed separately. The <nil> row and the old ACTIVE: section
-          # are gone (`switch <nil>` usage text stays).
+          # only ASCII is ever padded; the `*` marker and the rule glyphs
+          # are the only non-ASCII output. Same-day alignment fix: column
+          # widths grow to fit the ctx labels (131k+ = 4 chars), and
+          # L1/R1 = Σw + (ctxs-1)*2 + 1 — the exact byte stride the data
+          # rows emit — so header1, sub-header, rule ┼, and row │ share
+          # one column. The <nil> row and the old ACTIVE: section are
+          # gone (`switch <nil>` usage text stays).
           list_contexts=(16384 32768 65536 131072 262144 327680)
           ctx_label() {
             case "$1" in
@@ -701,8 +705,8 @@
             for i in "''${!ids[@]}"; do
               [ ''${#ids[$i]} -gt $w_id ] && w_id=''${#ids[$i]}
             done
-            local model_col=$((2 + w_id))  # ● / two-space marker + id
-            local ctxs=6 j conc tps
+            local model_col=$((2 + w_id))  # * / two-space marker + id
+            local ctxs=6 j conc tps lab
             local w_conc=() w_tps=()
             for ((j = 0; j < ctxs; j++)); do
               w_conc[j]=3; w_tps[j]=3
@@ -715,14 +719,31 @@
                 [ ''${#tps} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#tps}
               done
             done
-            # Group headers, right-aligned over each group's columns:
-            # pad the header text itself to the group width via %*s, so no
-            # negative counts are possible.
+            # 2026-11-30 fix: grow widths for the ctx labels too
+            # (131k/262k/327k = 4 chars). The old 3-wide columns overflowed
+            # under 4-char labels, pushing every later label and the
+            # closing │ right by one char — the header drifted off the
+            # rule ┼ and the row │s.
+            for ((j = 0; j < ctxs; j++)); do
+              lab="$(ctx_label "''${list_contexts[$j]}")"
+              [ ''${#lab} -gt ''${w_conc[$j]} ] && w_conc[j]=''${#lab}
+              [ ''${#lab} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#lab}
+            done
+            # 2026-11-30 fix: L1/R1 are the full region widths from the
+            # first cell to the closing │ — Σw + (ctxs-1)*2 (inter-cell
+            # gutters: each cell printf adds a trailing space, plus the
+            # extra ' ' separator) + 1 (trailing space before │). The old
+            # formula counted one space per non-last cell only, leaving
+            # header1 glued to `│` and the rule ┼ 5 chars left of the row
+            # │s. `pad` right-aligns the title text; max(.., 0) guards
+            # negative widths.
             local L1=0 R1=0 pad
             for ((j = 0; j < ctxs; j++)); do
-              ((j < ctxs - 1)) && L1=$((L1 + w_conc[j] + 1)) || L1=$((L1 + w_conc[j]))
-              ((j < ctxs - 1)) && R1=$((R1 + w_tps[j] + 1)) || R1=$((R1 + w_tps[j]))
+              L1=$((L1 + w_conc[j]))
+              R1=$((R1 + w_tps[j]))
             done
+            L1=$((L1 + (ctxs - 1) * 2 + 1))
+            R1=$((R1 + (ctxs - 1) * 2 + 1))
             pad=$((model_col + 2 + L1 - 15)); ((pad < 0)) && pad=0
             printf '%*s%s│ ' "$pad" "" "MAX CONCURRENCY"
             pad=$((R1 - 16)); ((pad < 0)) && pad=0
@@ -739,24 +760,27 @@
               [ $((j + 1)) -lt $ctxs ] && printf ' '
             done
             printf '\n'
-            # Rule: ─ across the model gutter and both groups, ┼ at the
-            # group split (between MAX CONCURRENCY and THROUGHPUT).
-            printf '─%.0s' $(seq 1 $((model_col + 2)))
-            repeat rule_l "$L1"; printf '%s' "''${rule_l// /─}"
+            # Rule: ─ across the model gutter and the left group, ┼ at
+            # the split, ─ across the right group. model_col+2+L1 dashes
+            # puts ┼ exactly under the │ column shared by header1,
+            # sub-header, and rows.
+            printf '─%.0s' $(seq 1 $((model_col + 2 + L1)))
             printf '┼'
             repeat rule_r "$R1"; printf '%s\n' "''${rule_r// /─}"
-            # Rows: MODELS order (alphabetical), active row bold with ●.
-            # Cells run per group: conc cells of all ctxs, then the single
-            # `│ ` split, then tps cells — matching the user example. Bold
-            # wraps the whole row via format-string escapes (`%s` would
-            # not interpret \033).
+            # Rows: MODELS order (alphabetical), active row bold. The
+            # active marker is ASCII `* ` (1 byte — byte-pad-safe; the old
+            # `●` is 3-byte UTF-8 and ambiguous-width in common fonts,
+            # which wrapped the bold row in narrow terminals). Both
+            # branches end with the 2-space gutter the sub-header prints,
+            # so the first numeric cell lands under the first ctx label
+            # byte-for-byte.
             for i in "''${!ids[@]}"; do
               local is_active=0
               [ "''${ids[$i]}" = "$active_mid" ] && is_active=1
               if ((is_active)); then
-                printf '● \033[1m%-*s' "$w_id" "''${ids[$i]}"
+                printf '* \033[1m%-*s\033[0m  ' "$w_id" "''${ids[$i]}"
               else
-                printf '  %-*s' "$w_id" "''${ids[$i]}"
+                printf '  %-*s  ' "$w_id" "''${ids[$i]}"
               fi
               for ((j = 0; j < ctxs; j++)); do
                 read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
@@ -1379,10 +1403,26 @@
             RemainAfterExit = true;
             ExecStart = pkgs.writeShellScript "ninfer-restore" ''
               state=/var/lib/ninfer/active-model
-              [ -r "$state" ] || exit 0
+              # 2026-11-30: turbo is no longer wantedBy=multi-user.target,
+              # so nothing else pull-starts an engine at boot. Preserve the
+              # "turbo = boot default when no choice" UX by starting it
+              # explicitly whenever there is no valid persisted model
+              # (missing/empty/<nil>/nil/unknown).
+              start_turbo_default() {
+                if systemctl is-active --quiet ninfer-df2-turbo.service; then
+                  echo "ninfer-restore: ninfer-df2-turbo already active"
+                else
+                  echo "ninfer-restore: no persisted model; starting ninfer-df2-turbo (boot default)"
+                  systemctl start --no-block ninfer-df2-turbo.service
+                fi
+              }
+              if [ ! -r "$state" ] || [ ! -s "$state" ]; then
+                start_turbo_default
+                exit 0
+              fi
               mid="$(cat "$state" 2>/dev/null || true)"
               case "$mid" in
-                ""|"<nil>"|nil) echo "ninfer-restore: no persisted model"; exit 0 ;;
+                ""|"<nil>"|nil) start_turbo_default; exit 0 ;;
               esac
               case "$mid" in
                 bonsai2-27b) svc=bonsai2.service ;;
@@ -1399,11 +1439,27 @@
                 exit 0
               fi
               echo "ninfer-restore: re-starting $svc (persisted active model)"
-              # Conflicts= on the engine units stops the boot-default
-              # turbo (or any other active model) first; --no-block +
-              # no wait: the engine unit's own start-up (weight load,
-              # HTTP readiness) proceeds asynchronously.
+              # Conflicts= on the engine units stops any other active
+              # model first. --no-block + a bounded wait: the engine's own
+              # start-up (boot gate eGPU wait + sha256 + weight load)
+              # proceeds asynchronously, but restore must not declare
+              # success before the unit is actually active — otherwise a
+              # failed gate leaves a phantom state file and get_active
+              # mis-reports the model (2026-11-30). 180s covers a measured
+              # cold load (~75s) plus margin; on timeout clear the state
+              # so `ninfer list` falls back to honest "no active model".
               systemctl start --no-block "$svc"
+              i=0
+              until systemctl is-active --quiet "$svc" 2>/dev/null; do
+                i=$((i + 1)); [ $i -ge 180 ] && break
+                sleep 1
+              done
+              if systemctl is-active --quiet "$svc" 2>/dev/null; then
+                echo "ninfer-restore: $svc active after ''${i}s"
+              else
+                echo "ninfer-restore: WARNING $svc failed to activate within 180s; clearing state file"
+                rm -f "$state"
+              fi
             '';
           };
         };
@@ -1423,16 +1479,13 @@
           });
         '';
 
-        # Qwen3.8-27B DFlash2 daemon (port 8092), on-demand since
-        # 2026-11-09 (turbo is the boot default; switch with
-        # `ninfer Qwen3.8-27B`).
-        # Qwen3.8-27B daemon (port 8092), on-demand only. Conflicts=
-        # CONTRACT: with turbo WantedBy=multi-user.target as the boot
-        # default, every OTHER engine unit must declare Conflicts=
-        # against turbo (one-sided: it stops turbo when restore/CLI
-        # starts it), and turbo must declare Conflicts= against each
-        # on-demand unit so a late pull-in cannot double-start over a
-        # restored model (2026-11-29 boot-order fix).
+        # Qwen3.8-27B DFlash2 daemon (port 8092), on-demand only. Boot
+        # selection is `ninfer-restore` (2026-11-30: turbo no longer
+        # wantedBy=multi-user.target, so the boot default is whatever the
+        # CLI last switched to — or turbo itself when the state file is
+        # empty/nil). Conflicts= here are symmetric against every other
+        # engine so a `ninfer switch` to this model cleanly stops
+        # whichever is currently serving.
         systemd.services.ninfer-df2 = {
           description = "ninfer fork-0.21.0 Qwen3.8-27B DFlash2";
           after = ["network-online.target"];
@@ -1538,6 +1591,14 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            # 2026-11-30 switch failure: on stop, systemd TERM'd the cgroup
+            # while the engine still drained a live C6x65k batch (req with
+            # in-flight 5-min requests); the tuned run.sh pipeline
+            # (server | tee) exits only after the server does, so the stop
+            # outran the 90s default TimeoutStopSec -> SIGKILL -> unit
+            # failed -> `switch` exit 4. 5 min covers any measured batch
+            # drain; a real hang still gets reaped, just later.
+            TimeoutStopSec = "5min";
             ProtectHome = true;
             # still pins the rest of the FS.
             ProtectSystem = "strict";
@@ -1546,14 +1607,24 @@
           };
         };
 
-        # Qwen3.8-27B Turbo daemon (port 8092), starts by default at boot
-        # on the homelab spec (2026-11-09 user request: turbo is the new
-        # default model; DFlash2 moved to on-demand).
+        # Qwen3.8-27B Turbo daemon (port 8092). Boot selection is owned by
+        # `ninfer-restore`: restore reads /var/lib/ninfer/active-model at
+        # After=multi-user.target and starts the persisted svc — or turbo
+        # as the boot default when the state file is missing/nil/unknown.
+        # Turbo is NOT enabled-by-target (2026-11-30 fix): the old
+        # wantedBy=multi-user.target pull-started turbo on every
+        # boot/activation regardless of the persisted model, and any
+        # activation touching turbo's unit file race-stopped the persisted
+        # model and resurrected turbo (observed 2026-11-30: state file =
+        # qwen3.8-27b-abliterated but the running engine was turbo, and
+        # the 09:57 switch itself logged "new units: ninfer-df2-turbo"
+        # mid-activation). The 2026-11-29 Conflicts gap fix below handled
+        # only the boot path; the activation path stayed broken until
+        # this change.
         systemd.services.ninfer-df2-turbo = {
           description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          wantedBy = ["multi-user.target"];
           conflicts = [
             "bonsai2.service"
             "bonsai2-abliterated.service"
@@ -1565,6 +1636,9 @@
             # coder390 (its Conflicts stops turbo), then turbo's
             # multi-user.target pull-in re-started turbo over coder390:
             # boot ended on turbo and `ninfer` showed coder390's entry.
+            # (Redundant with the wantedBy removal but harmless; kept so
+            # a manual `systemctl start turbo` still cleanly displaces
+            # the active model.)
             "ninfer-df2-coder390.service"
           ];
           serviceConfig = {
@@ -1620,6 +1694,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             ProtectHome = true;
             ProtectSystem = "strict";
             NoNewPrivileges = true;
@@ -1696,6 +1771,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             # NO ProtectHome: the artifact lives at ~/models (see
             # huihuiAblArtifact) and the engine + boot gate must read it.
             ProtectSystem = "strict";
@@ -1782,6 +1858,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             # NO ProtectHome: the artifact lives at ~/models (see
             # coder390Artifact) and the engine + boot gate must read it.
             ProtectSystem = "strict";
@@ -1878,6 +1955,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             ProtectHome = true;
             ProtectSystem = "strict";
             NoNewPrivileges = true;
@@ -1969,6 +2047,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             ProtectHome = true;
             ProtectSystem = "strict";
             NoNewPrivileges = true;
@@ -2068,6 +2147,7 @@
             MemoryMax = "12G";
             Restart = "on-failure";
             RestartSec = "10s";
+            TimeoutStopSec = "5min";
             ProtectHome = true;
             ProtectSystem = "strict";
             NoNewPrivileges = true;
