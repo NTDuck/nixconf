@@ -405,10 +405,15 @@
       # extraction, fish 4.9.3).
       # 2026-11-30: `list` reworked to the measured-matrix layout (user
       # spec): MAX CONCURRENCY / THROUGHPUT (t/s) column groups over the
-      # six canonical ctxs, `│` split, `─` rule with `┼`, `●` active-row
-      # marker, `-` unmeasured cells; <nil> row + ACTIVE: section dropped
-      # (`switch <nil>` usage text unchanged). shapes_column kept for the
-      # do_switch "measured:" error lines.
+      # six canonical ctxs, `│` split, `─` rule with `┼`, `*` active-row
+      # marker (ASCII, byte-pad-safe — `●` was ambiguous-width in narrow
+      # terminals), `-` unmeasured cells; <nil> row + ACTIVE: section
+      # dropped (`switch <nil>` usage text unchanged). shapes_column kept
+      # for the do_switch "measured:" error lines. Same day: SHAPES +
+      # ninferShapeTable filled with the full 2026-11-30 fork ladder
+      # (bonsai2 13 cells x 4 ctxs + 262k C32..C1; engine c830b1c9) and
+      # bonsai2's bare-switch default moved 8x262144 -> 16x262144 (262k
+      # champion: 84.6 t/s).
       ninfer = pkgs.stdenv.mkDerivation {
         pname = "ninfer";
         version = "1.0.0";
@@ -543,22 +548,23 @@
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
-          # writing one. Per-model: bonsai2's champion default is C8
-          # (its tiny ternary weights hold C8 at every context, so its
-          # single SHAPES cell 8x262144 also validates), while both
+          # writing one. Per-model: bonsai2's champion default is C16
+          # at 262k (2026-11-30 fork ladder), while both
           # Qwen units run their Pareto winner C6x65k.
           DEFAULT_CTX=65536
           DEFAULT_CONC=6
-          # Per-model unit default shape (2026-11-11): what a bare
-          # `switch <model>` means. Ternary-Bonsai-2-27B's user-pruned SHAPES
-          # keeps only its 262k champion cell, so its default IS that
-          # cell (the shape file is written on switch; the unit
+          # Per-model unit default shape: what a bare
+          # `switch <model>` means.
+          # bonsai2 (2026-11-30 fork ladder): 262k champion is C16
+          # (84.6 t/s, 15538 MiB) — C8 measured 83.8 t/s, C32 82.0; C16
+          # wins on both lanes and speed. The default IS a table cell
+          # (the shape file is written on switch; the unit
           # Environment C8x65536 only applies if the unit starts with
           # no override). Used by do_switch and as the ACTIVE fallback
           # when neither /props nor the shape file yields values.
           default_shape_for() {
             case "$1" in
-              bonsai2-27b|bonsai2-27b-abliterated) echo "8x262144" ;;
+              bonsai2-27b|bonsai2-27b-abliterated) echo "16x262144" ;;
               # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
               # the champion default (C8x65k 19248 MiB, 101 tok/s).
               qwen3.8-27b-abliterated) echo "8x65536" ;;
