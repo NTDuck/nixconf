@@ -94,7 +94,13 @@
 # the unit's Environment + firewall rules. Remote hosts (dell) duplicate
 # the value with a sync comment — cross-host option references aren't
 # reliable in the den module system.
-{den, ...}: {
+# `inputs` is destructured at the aspect level (firefox.nix pattern):
+# the fork engine package comes from the ninfer-3090 flake input.
+{
+  den,
+  inputs,
+  ...
+}: {
   den.aspects.lenovo-legion-16iah7h-PF3XJ8SP = {
     # HOMELAB-ONLY (3090 specialisation pattern, see ninfer.nix header):
     # the unit + wrapper exist only inside specialisation.homelab.
@@ -103,19 +109,26 @@
       lib,
       ...
     }: let
-      # Idiomatic Nix store derivations for ninfer 0.15.0 and pinned model artifacts.
-      ninferRelease = pkgs.fetchzip {
-        url = "https://github.com/ashalliants/ninfer-3090/releases/download/v0.15.0-rtx3090/ninfer-rtx3090-linux-x64-0.15.0-rtx3090.tar.gz";
-        hash = "sha256-f/u4NHbVDiigLrxKrEX8vZaYPM2GKNqoVbDkgp1Rsxk=";
-      };
-
-      ninferServeHostkvShim = pkgs.writeShellScript "ninfer-serve.hostkv-shim" ''
+      # Idiomatic Nix store derivations for pinned model artifacts +
+      # the NTDuck/ninfer-3090 fork engine (see 2026-11-28 header entry).
+      # Fork-engine shim. 0.21.0 has NO --host-kv-mib flag (unknown-flag
+      # rejection), so only --host-context-mib needs neutralizing: 0 = keep
+      # everything on the card. The fork run.sh passes
+      # --host-context-mib 8192 by default on tuned profiles (NINFER_HOST_
+      # CONTEXT_MIB) — 8 GiB of pinned host RAM, the same shape that
+      # systemd-oomd-killed this 15 GiB host on 2026-10-08 (94.4%
+      # pressure, via the older --host-kv-mib default); the shim strips
+      # --host-kv-mib if ever seen and clamps --host-context-mib to 0.
+      # MemoryHigh/Max on the units are the second belt.
+      ninferServeHostkvShimFork = pkgs.writeShellScript "ninfer-serve.hostkv-shim-fork" ''
         set -euo pipefail
-        REAL="$(dirname "$0")/ninfer-serve.real"
         out=()
         while (($#)); do
           if [[ "$1" == "--host-kv-mib" ]]; then
-            out+=(--host-kv-mib 2048)
+            # Flag does not exist in 0.21.0; dropped rather than passed.
+            shift 2
+          elif [[ "$1" == "--host-context-mib" ]]; then
+            out+=(--host-context-mib 0)
             shift 2
           else
             out+=("$1")
@@ -125,7 +138,7 @@
         if [[ -n "''${NINFER_MODEL_ID:-}" ]]; then
           out+=(--model-id "$NINFER_MODEL_ID")
         fi
-        exec "$REAL" "''${out[@]}"
+        exec "$(dirname "$0")/ninfer-serve.real" "''${out[@]}"
       '';
 
       ninferQwen38Model = pkgs.fetchurl {
@@ -147,9 +160,11 @@
       # this build is deterministic and byte-identical to the locally
       # verified artifact (sha256 794fbbac...).
       ninferTurboModel =
-        pkgs.runCommand "qwen38_turbo_sm86-v3.ninfer" {
+        pkgs.runCommand "qwen38_turbo_sm86-v3.ninfer"
+        {
           nativeBuildInputs = [pkgs.python3];
-        } ''
+        }
+        ''
           cp -r ${./tools} ./ninfer-tools
           python3 ./ninfer-tools/upgrade_ninfer_v2_to_v3.py \
             ${ninferTurboModelV2} $out
@@ -288,53 +303,54 @@
       # add-file OOMs this box; fetchurl file:// streams at ~88 MiB).
       coder390Artifact = "/nix/store/s9nxfh94rgzv0axmk7yzmz740gz0d3xb-coder390_qwen3_8_27b.ninfer";
 
-      ninferRootV0172 = pkgs.runCommand "ninfer-rtx3090-0.17.2" {} ''
-        mkdir -p $out/models
-        cp -r ${ninferReleaseV0172}/* $out/
-        chmod -R u+w $out
-        mv $out/ninfer-serve $out/ninfer-serve.real
-        cp ${ninferServeHostkvShimV0172} $out/ninfer-serve.hostkv-shim
-        ln -s ninfer-serve.hostkv-shim $out/ninfer-serve
-        chmod +x $out/ninfer-serve.hostkv-shim
-        ln -s ${ninferBonsai2Model} $out/models/bonsai2_27b.ninfer
-        ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
-      '';
+      # Fork engine root (2026-11-28 swap): binaries from the
+      # NTDuck/ninfer-3090 fork flake package (installs bin/ninfer +
+      # bin/ninfer-serve with Nix RPATHs into its pinned nixpkgs
+      # ffmpeg/cuda closure — only libcuda/libnvidia-ml need
+      # /run/opengl-driver on LD_LIBRARY_PATH, so the units carry no
+      # stale prism/ffmpeg/curl/nvidia-x11 store pins anymore), the
+      # fork's run.sh + profiles copied to the release-root layout
+      # (mirrors scripts/package-release.sh: run.sh, download-model.sh
+      # and profiles/ sit beside ninfer-serve; run.sh resolves its own
+      # dir and probes profiles/ beside itself, models/ in both the
+      # checkout and archive layouts), and the EXISTING fetchurl model
+      # pins symlinked into models/.
+      ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      ninferRoot = pkgs.runCommand "ninfer-rtx3090-0.15.0" {} ''
-        mkdir -p $out/models
-        cp -r ${ninferRelease}/* $out/
-        chmod -R u+w $out
-        mv $out/ninfer-serve $out/ninfer-serve.real
-        cp ${ninferServeHostkvShim} $out/ninfer-serve.hostkv-shim
-        ln -s ninfer-serve.hostkv-shim $out/ninfer-serve
-        chmod +x $out/ninfer-serve.hostkv-shim
-        cp -r ${./tools} $out/tools
+      ninferRootFork = pkgs.runCommand "ninfer-fork-0.21.0-rtx3090-d4acf226" {} ''
+        mkdir -p $out/bin $out/models $out/profiles
+        cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
+        cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
+        chmod +x $out/bin/ninfer $out/ninfer-serve.real
+        # Shim + binary at the ROOT, exactly the old roots' layout:
+        # run.sh's own fallback looks for $script_dir/ninfer-serve and
+        # the units point NINFER_SERVER there.
+        cp ${ninferServeHostkvShimFork} $out/ninfer-serve.hostkv-shim-fork
+        chmod +x $out/ninfer-serve.hostkv-shim-fork
+        ln -s ninfer-serve.hostkv-shim-fork $out/ninfer-serve
+        # Launchers + profiles at the release root (run.sh falls back
+        # to $script_dir/ninfer-serve and $script_dir/profiles).
+        cp ${inputs.ninfer-3090}/scripts/run.sh $out/run.sh
+        chmod +x $out/run.sh
+        cp ${inputs.ninfer-3090}/scripts/download-model.sh $out/download-model.sh
+        cp ${inputs.ninfer-3090}/scripts/profiles/*.json $out/profiles/
         ln -s ${ninferQwen38Model} $out/models/qwen3_8_27b.ninfer
         ln -s ${ninferTurboModel} $out/models/qwen38_turbo_sm86.ninfer
-        ln -s ${ninferTurboModel} $out/models/qwen3_8_27b_turbo.ninfer
-        # huihui_abl artifact NOT in the store: 16.76 GB local file,
-        # referenced by path (see huihuiAblArtifact above).
+        ln -s ${ninferBonsai2Model} $out/models/bonsai2_27b.ninfer
+        ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
+        # huihui_abl + coder390 artifacts NOT in the store: referenced
+        # by literal path (see huihuiAblArtifact / coder390Artifact).
       '';
-      # The non-bundled ldd deps of the engine binaries (skill:
-      # ninfer-ash-hostkv-clamp). prism-llamacpp-libs covers
-      # cublas/cudart, the driver package covers libcuda (via
-      # /run/opengl-driver below), ffmpeg-full covers av*/swscale, curl
-      # covers libcurl.so.4. Store paths re-pinned 2026-11-12 after a
-      # nix GC orphaned the 2026-10 pins (fresh unit starts died on
-      # libcublas.so.12); the new paths carry indirect GC roots in
-      # ~/.local/share/nix-gcroots/ninfer-* so they survive GCs until
-      # the next flake rebuild repins them. curl MUST be a build
-      # linked against glibc <= the engine root's (2.42-103): 8.22.0
-      # from the 2.44-era nixpkgs needs GLIBC_2.43 and kills the
-      # engine at dlopen (glibc-2.42: version `GLIBC_2.43' not found;
-      # unit crash-loop, broke the 2026-11-12 switch). 8.7.1 tops out
-      # at GLIBC_2.34 — safe. The engine only needs libcurl.so.4.
+      # 2026-11-28 ENGINE SWAP: the old prism-llamacpp/ffmpeg-full/curl/
+      # nvidia-x11/zstd LD pins are gone. The fork binaries are built by
+      # its flake with Nix RPATHs into its own pinned nixpkgs closure
+      # (ffmpeg_6-full, curl, etc.), so deps resolve from the binaries
+      # themselves; only libcuda/libnvidia-ml are dlopened and come from
+      # /run/opengl-driver (skill nixconf-nvidia-driver-mismatch-ninfer:
+      # never pin nvidia-x11 store paths). Kept as a one-element list so
+      # the unit LD_LIBRARY_PATH expressions stay structurally unchanged.
       ninferLibs = [
         "/run/opengl-driver/lib"
-        "/nix/store/md1vdf5hlk9y2yzdjq27ggq573g7q74z-prism-llamacpp-libs/lib"
-        "/nix/store/sfn3qmgia0s6c3hylxk1ld01byydy7b4-nvidia-x11-595.112.07/lib"
-        "/nix/store/jvqpbsb5cfh14ybq6znbqzhzdcv1g2nr-ffmpeg-full-6.1.1-lib/lib"
-        "/nix/store/36kr91f8s509z2r8hqvpayw5bqyqgyzr-curl-8.7.1/lib"
       ];
 
       # Port the ninfer-serve listens on. Single source of truth for
@@ -351,22 +367,27 @@
       # k-notation (k = floor(ctx/1000): 65536 -> 65k, 262144 -> 262k);
       # parens omitted when tps is 0. These tokens feed shell
       # completions; user input resolves k against this same table
-      # (accepts raw and k forms).
+      # (accepts raw and k forms). 2026-11-30: full measured ladders —
+      # several C values per ctx are listed.
       ninferShapeTable = [
         "qwen3.8-27b|8x16k,7x32k,6x65k,4x131k,1x262k"
         "qwen3.8-27b-turbo|8x16k,8x32k,8x65k,8x131k,5x262k"
-        "bonsai2-27b|8x16k,8x32k,8x65k,8x131k,8x262k"
+        # bonsai2 pair: full 2026-11-30 fork-sweep ladders (engine
+        # fork-0.21.0-rtx3090-d4acf226, record-capacity-64 GDN patch).
+        # C48/C64 fail at every ctx; every listed shape is measured-OK
+        # (JSON: benchmarks/engines-2026-10/results/ninfer-fork-shape-sweep.json).
+        "bonsai2-27b|48x16k,32x16k,24x16k,16x16k,12x16k,8x16k,7x16k,6x16k,5x16k,4x16k,3x16k,2x16k,1x16k,48x32k,32x32k,24x32k,16x32k,12x32k,8x32k,7x32k,6x32k,5x32k,4x32k,3x32k,2x32k,1x32k,48x65k,32x65k,24x65k,16x65k,12x65k,8x65k,7x65k,6x65k,5x65k,4x65k,3x65k,2x65k,1x65k,48x131k,32x131k,24x131k,16x131k,12x131k,8x131k,7x131k,6x131k,5x131k,4x131k,3x131k,2x131k,1x131k,32x262k,24x262k,16x262k,12x262k,8x262k,7x262k,6x262k,5x262k,4x262k,3x262k,2x262k,1x262k"
         "bonsai2-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
         "inkling-2-mini|1x65k,1x131k,1x262k,1x327k"
         "qwen3.8-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
         "qwen3.8-27b-coder390|8x16k,7x32k,6x65k,4x131k,1x262k"
       ];
-      # `ninfer --version` strings. CLI release line + the three engine
-      # distributions packaged below (v0.15.0 Qwen arm, v0.17.2
-      # bonsai2 arm, ninfer-all inkling arm) — bump all four together.
-      ninferCliVersion = "1.2.0";
-      engineVersionV0150 = "0.15.0-rtx3090";
-      engineVersionV0172 = "0.17.2-rtx3090";
+      # `ninfer --version` strings. CLI release line + the engine
+      # distributions packaged below — bump all together.
+      # 2026-11-28: CLI bumped 1.2.0 -> 1.3.0 together with the engine
+      # swap (v0.15.0/v0.17.2 tarballs -> the NTDuck fork, see header).
+      ninferCliVersion = "1.3.0";
+      engineVersionFork = "fork-0.21.0-rtx3090-d4acf226";
       engineVersionAll = "all-2026-11-23.8";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
@@ -382,6 +403,12 @@
       # share/ninfer/shapes.conf (ninferShapeTable = single source of
       # truth); zsh/bash/fish; verified functionally (bash live, zsh
       # extraction, fish 4.9.3).
+      # 2026-11-30: `list` reworked to the measured-matrix layout (user
+      # spec): MAX CONCURRENCY / THROUGHPUT (t/s) column groups over the
+      # six canonical ctxs, `│` split, `─` rule with `┼`, `●` active-row
+      # marker, `-` unmeasured cells; <nil> row + ACTIVE: section dropped
+      # (`switch <nil>` usage text unchanged). shapes_column kept for the
+      # do_switch "measured:" error lines.
       ninfer = pkgs.stdenv.mkDerivation {
         pname = "ninfer";
         version = "1.0.0";
@@ -389,881 +416,934 @@
         dontUnpack = true;
 
         installPhase = ''
-                    runHook preInstall
-                    mkdir -p $out/bin $out/share/zsh/site-functions $out/share/bash-completion/completions $out/share/fish/vendor_completions.d $out/share/ninfer
+                              runHook preInstall
+                              mkdir -p $out/bin $out/share/zsh/site-functions $out/share/bash-completion/completions $out/share/fish/vendor_completions.d $out/share/ninfer
 
-                    # Per-model shape table for the shell completions (single
-                    # source of truth: ninferShapeTable above). One line per
-                    # model: "model-id|C1xCTX1,C2xCTX2,...". The CLI's SHAPES
-                    # array below carries ctx:conc:peak for validation; this
-                    # file carries only the CxCTX tokens completions offer.
-                    # Rendered at column 0: heredoc preserves the Nix source
-                    # indentation, which would corrupt every row after the
-                    # first (completions grep '^model|').
-                    cat << 'SHAPESCONF' > $out/share/ninfer/shapes.conf
-${lib.concatStringsSep "\n" ninferShapeTable}
-SHAPESCONF
+                              # Per-model shape table for the shell completions (single
+                              # source of truth: ninferShapeTable above). One line per
+                              # model: "model-id|C1xCTX1,C2xCTX2,...". The CLI's SHAPES
+                              # array below carries ctx:conc:peak for validation; this
+                              # file carries only the CxCTX tokens completions offer.
+                              # Rendered at column 0: heredoc preserves the Nix source
+                              # indentation, which would corrupt every row after the
+                              # first (completions grep '^model|').
+                              cat << 'SHAPESCONF' > $out/share/ninfer/shapes.conf
+          ${lib.concatStringsSep "\n" ninferShapeTable}
+          SHAPESCONF
 
-                    cat << 'SCRIPT' > $out/bin/ninfer
-#!/usr/bin/env bash
-set -euo pipefail
+                              cat << 'SCRIPT' > $out/bin/ninfer
+          #!/usr/bin/env bash
+          set -euo pipefail
 
-# Pass --no-ask-password to prevent hanging on polkit TTY prompts when non-interactive.
-SYSTEMCTL=( "${pkgs.systemd}/bin/systemctl" --no-ask-password )
+          # Pass --no-ask-password to prevent hanging on polkit TTY prompts when non-interactive.
+          SYSTEMCTL=( "${pkgs.systemd}/bin/systemctl" --no-ask-password )
 
-# Wait until unit $1 is FULLY stopped (inactive|failed). The old
-# `is-active --quiet` loop exited during 'deactivating' (rc 3 there),
-# reporting OK ~1s into a multi-second teardown (observed 2026-11-14:
-# 'server stopped' logged 11s after the premature OK).
-await_stopped() {
-  local st
-  while :; do
-    st="$(${pkgs.systemd}/bin/systemctl show -p ActiveState --value "$1" 2>/dev/null || true)"
-    case "$st" in
-      inactive|failed|"") return 0 ;;
-    esac
-    sleep 0.1
-  done
-}
+          # Wait until unit $1 is FULLY stopped (inactive|failed). The old
+          # `is-active --quiet` loop exited during 'deactivating' (rc 3 there),
+          # reporting OK ~1s into a multi-second teardown (observed 2026-11-14:
+          # 'server stopped' logged 11s after the premature OK).
+          await_stopped() {
+            local st
+            while :; do
+              st="$(${pkgs.systemd}/bin/systemctl show -p ActiveState --value "$1" 2>/dev/null || true)"
+              case "$st" in
+                inactive|failed|"") return 0 ;;
+              esac
+              sleep 0.1
+            done
+          }
 
-# Dump operational journal lines captured since cursor $1 for unit $2
-# (manager job messages, engine boot/INFO lines). Secondary to the CLI
-# contract lines (Stopping/Starting/OK) — dimmed on a TTY (ANSI 2),
-# plain when piped. Empty cursor or no new lines → nothing.
-dump_journal() {
-  local cur="$1" svc="$2" out
-  [ -n "$cur" ] || return 0
-  out="$(${pkgs.systemd}/bin/journalctl -u "$svc" --after-cursor="$cur" -o cat --no-pager 2>/dev/null | grep -v '^$' || true)"
-  [ -n "$out" ] || return 0
-  if [ -t 1 ]; then
-    printf '\033[2m%s\n\033[0m' "$out"
-  else
-    printf '%s\n' "$out"
-  fi
-}
-
-MODELS=(
-  "bonsai2-27b|Ternary-Bonsai-2-27B|bonsai2.service|${toString ninferPort}"
-  "bonsai2-27b-abliterated|Ternary-Bonsai-2-27B-Heretic-Abliterated|bonsai2-abliterated.service|${toString ninferPort}"
-  "inkling-2-mini|Inkling-2-Mini|ninfer-inkling.service|${toString ninferPort}"
-  "qwen3.8-27b|Qwen3.8-27B|ninfer-df2.service|${toString ninferPort}"
-  "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
-  "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
-  "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
-)
-
-# Measured max concurrency per context on the RTX 3090 (2026-11-11,
-# engine v0.15.0, engine alone + ~150 MiB desktop, no host-RAM KV):
-# each "C x ctx : peak-MiB" triple is a live nvidia-smi peak; the
-# next concurrency up at the same context OOM'd at startup
-# (dflash2 C8x32k wanted 6.41 GiB runtime vs 6.31 free). dflash2
-# costs ~1.6 GiB more than turbo at the same shape (K=7 draft
-# state), so its table is strictly worse except 16k.
-# Format: model|ctx:conc:peak[:tps],ctx:conc:peak[:tps],... — tps is
-# per-agent decode tok/s (0/absent until the orchestrator injects it).
-# 2026-11-11 user request: each model pins ONE champion shape
-# (the full per-model tables live in the sweep logs); bonsai2
-# keeps only its max-context C8 cell.
-SHAPES=(
-  # 2026-11-13 sweep (engine v0.17.2): tps = per-agent decode tok/s, median
-  # of 2 reps at the pinned max-C shape for each ctx. C8 held at every ctx
-  # for the bonsai2 pair (weights 9.5G -> big KV headroom).
-  "qwen3.8-27b|16384:8:21162:155,32768:7:21154:142,65536:6:21472:128,131072:4:22010:113,262144:1:23374:97"
-  "qwen3.8-27b-turbo|16384:8:19572:116,32768:8:19870:107,65536:8:20464:100,131072:8:21654:93,262144:5:23536:70"
-  # bonsai2 on engine v0.17.2 (2026-11-13 sweep): C8 held at EVERY
-  # context, including full 262k. Peak 14168 MiB = ~10 GiB
-  # headroom below the 24.5 GiB card. Measured ladder + tps.
-  "bonsai2-27b|16384:8:9706:218,32768:8:10004:169,65536:8:10598:138,131072:8:11788:116,262144:8:14168:77"
-  # Ternary-Bonsai-2-27B-Heretic-Abliterated: 2026-11-13 sweep measured ladder — same
-  # 9.52 GB ternary container as Ternary-Bonsai-2-27B, C8 held at every ctx
-  # (peaks identical to the sibling; tps ~1-11% lower).
-  "bonsai2-27b-abliterated|16384:8:9706:195,32768:8:10004:161,65536:8:10598:136,131072:8:11788:106,262144:8:14168:78"
-  # Inkling-2-Mini: MEASURED 2026-11-24 local sweep on engine
-  # all-2026-11-23.8 (boot peaks via nvidia-smi; tps = engine-reported
-  # decode tok/s at ~90%-ctx long prompts, greedy, DSpark auto with
-  # the plain-decode gate — drafts only at C1). C1 ladder up to 320k
-  # (boot free 290 MiB); 320k decode measured 63.1 tok/s at a 288k-
-  # token prompt (DSpark accepted 50% there). 512k needs ~10.4 GiB KV
-  # alone (~11 GiB runtime vs ~8.7 GiB free) — projected boot failure,
-  # not probed. The 65k row's tps is the 58k-filled value. Decode
-  # falls ~24% per context doubling (120 @58k -> 92 @115k ->
-  # 72 @230k -> 63 @288k). MEASURED 2026-11-24 on engine
-  # all-2026-11-23.8: tensor-core attention lifted every cell +25-41%
-  # over the 2026-11-22.5 engine (93/69/51/46.5); prefill +50-55%.
-  # Raw ladder data: benchmarks/engines-2026-10/results/inkling2-2026-11-24/.
-  "inkling-2-mini|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
-  # Qwen3.8-27B-Huihui-Abliterated: huihui bf16 -> tools/convert
-  # recipe qwen3_8_27b, mtp-only artifact (no dflash2). MEASURED
-  # 2026-11-13 sweep on engine v0.15.0 (fresh GPU re-conversion
-  # artifact, sha256 e6e22d36): like the ternary siblings, C8
-  # (engine hard cap) holds at EVERY context including full 262k.
-  # Peak 22818 MiB = ~1.7 GiB headroom below the 24.5 GiB card.
-  "qwen3.8-27b-abliterated|16384:8:18356:101,32768:8:18654:99,65536:8:19248:101,131072:8:20438:91,262144:8:22818:70"
-  # Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2: nerkyor HF BF16 -> tools/convert
-  # recipe qwen3_8_27b (text,vision,mtp,dflash2; imatrix from
-  # the abliterated coder390 sibling — conversion-assessment.
-  # Dense-family weights (17.2 GiB quantized) + 5-layer dflash2.
-  # MEASURED 2026-11-13/14 rerun sweep on engine v0.15.0, FALLBACK=off
-  # (tokenizer-fixed re-conversion artifact, sha256 5851cb54;
-  # VRAM peaks in MiB; each max-C cell boot-verified, boundary
-  # cells die on the 6.78G runtime reservation):
-  # 16k C8 ok / C9 n/a; 32k C7 ok / C8 8.27G ✗; 65k C6 ok /
-  # C7 7.51G ✗; 131k C4 ok / C5 7.92G ✗; 262k C1 ok / C2 7.21G ✗.
-  "qwen3.8-27b-coder390|16384:8:21162:187,32768:7:21154:137,65536:6:21472:147,131072:4:22010:128,262144:1:23374:95"
-)
-# Unit default shape (what Environment= in the unit pins); a
-# --context equal to this clears the override file instead of
-# writing one. Per-model: bonsai2's champion default is C8
-# (its tiny ternary weights hold C8 at every context, so its
-# single SHAPES cell 8x262144 also validates), while both
-# Qwen units run their Pareto winner C6x65k.
-DEFAULT_CTX=65536
-DEFAULT_CONC=6
-# Per-model unit default shape (2026-11-11): what a bare
-# `switch <model>` means. Ternary-Bonsai-2-27B's user-pruned SHAPES
-# keeps only its 262k champion cell, so its default IS that
-# cell (the shape file is written on switch; the unit
-# Environment C8x65536 only applies if the unit starts with
-# no override). Used by do_switch and as the ACTIVE fallback
-# when neither /props nor the shape file yields values.
-default_shape_for() {
-  case "$1" in
-    bonsai2-27b|bonsai2-27b-abliterated) echo "8x262144" ;;
-    # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
-    # the champion default (C8x65k 19248 MiB, 101 tok/s).
-    qwen3.8-27b-abliterated) echo "8x65536" ;;
-    # inkling: upstream reference recipe C1 x 64K kept as default
-    # (fastest single-lane at 93 t/s with DSpark drafting; 2026-11-23
-    # measured ladder adds 131k/262k/320k for long-context switches).
-    inkling-2-mini) echo "1x65536" ;;
-    # coder390: measured champion C6x65k (dense 17.2 GiB
-    # weights; 2026-11-14 rerun sweep: C7x65k dies on the
-    # 6.78G runtime reservation — see SHAPES row). C6x65k:
-    # 21472 MiB peak, 147 tok/s.
-    qwen3.8-27b-coder390) echo "6x65536" ;;
-    *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
-  esac
-}
-
-shapes_for() {
-  for entry in "''${SHAPES[@]}"; do
-    IFS='|' read -r mid specs <<< "$entry"
-    if [ "$mid" = "$1" ]; then
-      echo "$specs"
-      return 0
-    fi
-  done
-  return 1
-}
-
-# Validate ctx against the measured table; echo "conc ctx" on hit.
-shape_for_ctx() {
-  local specs ctx c ctxv peak
-  specs="$(shapes_for "$1")" || return 1
-  for pair in ''${specs//,/ }; do
-    IFS=':' read -r ctxv c peak <<< "$pair"
-    if [ "$ctxv" = "$2" ]; then
-      echo "$c $ctxv"
-      return 0
-    fi
-  done
-  return 1
-}
-
-# Dominance pruning (2026-11-12, fixed 2026-11-13): drop a cell only
-# when its conc is STRICTLY below the max conc already kept to its
-# right at a LARGER-or-equal context (it can't win on either axis).
-# The old `> running_max` collapsed flat measured ladders (bonsai2
-# C8 at every ctx) to just the rightmost cell — equal-conc cells at
-# different ctx are never dominated.
-prune_dominated_shapes() {
-  local specs pair ctxv c peak tps
-  specs="$1"
-  local pairs=() ctxs=() concs=()
-  for pair in ''${specs//,/ }; do
-    IFS=':' read -r ctxv c peak tps <<< "$pair"
-    pairs+=("$pair"); ctxs+=("$ctxv"); concs+=("$c")
-  done
-  local n=''${#pairs[@]} i running_max=0 out="" keep
-  for ((i = n - 1; i >= 0; i--)); do
-    keep=0
-    if (( ''${concs[$i]} >= running_max )); then
-      keep=1; running_max=''${concs[$i]}
-    fi
-    if (( keep )); then
-      [ -n "$out" ] && out=",''$out"
-      out="''${pairs[$i]}''$out"
-    fi
-  done
-  echo "$out"
-}
-
-# 2026-11-12 display rework: render "Cx{ctx}k" with k = floor(ctx/1000)
-# (user's examples: 65536 -> 65k, 131072 -> 131k, 262144 -> 262k).
-# 2026-11-14: append "({x:03d}t/s)" after each concurrencyxcontext pair (no whitespace).
-shapes_column() {
-  local specs pair ctxv c peak tps tps_str
-  specs="$(shapes_for "$1")" || { echo "-"; return 0; }
-  specs="$(prune_dominated_shapes "$specs")"
-  local first=1 out=""
-  for pair in ''${specs//,/ }; do
-    IFS=':' read -r ctxv c peak tps <<< "$pair"
-    tps="''${tps:-0}"
-    [ "$first" = 1 ] || out+=","
-    printf -v tps_str "(%03dt/s)" "$tps"
-    out+="''${c}x$((ctxv / 1000))k''$tps_str"
-    first=0
-  done
-  echo "$out"
-}
-
-# Output contract (2026-11-11 user request; 2026-11-12
-# alignment rework per docker-ps reference): header line,
-# one row per model (alphabetical, <nil> last), blank line,
-# "ACTIVE:", then the active row in bold. Columns are
-# width-padded like `docker ps` (bash-only, no column(1)):
-# two passes — collect rows, measure max width per column,
-# then print left-aligned cells separated by two spaces.
-show_list() {
-  local active_mid
-  active_mid="$(get_active 2>/dev/null || true)"
-  local ids=() names=() shapes=()
-  local entry mid name
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "$entry"
-    ids+=("$mid"); names+=("$name"); shapes+=("$(shapes_column "$mid")")
-  done
-  ids+=("<nil>"); names+=("-"); shapes+=("-")
-  local w_id=2 w_name=4 i
-  for i in "''${!ids[@]}"; do
-    [ ''${#ids[$i]} -gt $w_id ] && w_id=''${#ids[$i]}
-    [ ''${#names[$i]} -gt $w_name ] && w_name=''${#names[$i]}
-  done
-  # left-align each cell to its column width + 2-space gutter;
-  # the LAST column is unpadded (docker ps doesn't trail-pad)
-  local fmt="%-''${w_id}s  %-''${w_name}s  %s\n"
-  printf "$fmt" "ID" "NAME" "CONCURRENCYxCONTEXT"
-  for i in "''${!ids[@]}"; do
-    printf "$fmt" "''${ids[$i]}" "''${names[$i]}" "''${shapes[$i]}"
-  done
-  echo
-  echo "ACTIVE:"
-  if [ -n "$active_mid" ]; then
-    local active_shape
-    active_shape="$(active_shape_line "$active_mid")"
-    printf "\033[1m%-''${w_id}s  %-''${w_name}s  %s\033[0m\n" \
-      "$active_mid" "$(name_for "$active_mid")" "$active_shape"
-  else
-    printf "\033[1m%-''${w_id}s  %-''${w_name}s  %s\033[0m\n" \
-      "<nil>" "-" "-"
-  fi
-}
-
-name_for() {
-  local entry mid name svc port
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "$entry"
-    if [ "$mid" = "$1" ]; then
-      echo "$name"
-      return 0
-    fi
-  done
-  echo "$1"
-}
-# Current engine shape for the active model: prefer the live
-# engine via /props, fall back to the unit's EnvironmentFile
-# override, then to the unit Environment= defaults.
-active_shape_line() {
-  local mid="''$1" conc ctx
-  local props
-  props="$(${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null || true)"
-  if [ -n "$props" ]; then
-    # Live engine: total_slots = concurrency, n_ctx = context
-    # (verified against the 0.15.0 /props schema 2026-11-11).
-    conc="$(${pkgs.jq}/bin/jq -r '.total_slots // empty' <<< "$props" 2>/dev/null || true)"
-    ctx="$(${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' <<< "$props" 2>/dev/null || true)"
-  fi
-  if [ -z "$conc" ] || [ -z "$ctx" ]; then
-    local unit shape_file
-    unit="$(service_for "$mid")"; unit="''${unit%.service}"
-    shape_file="/var/lib/ninfer/shape-''$unit.env"
-    if [ -r "$shape_file" ]; then
-      conc="$(${pkgs.gnused}/bin/sed -n 's/^NINFER_CONCURRENCY=//p' "$shape_file")"
-      ctx="$(${pkgs.gnused}/bin/sed -n 's/^NINFER_CONTEXT=//p' "$shape_file")"
-    fi
-  fi
-  # Last resort: the model's unit default shape — never "?x?".
-  if [ -z "$conc" ] || [ -z "$ctx" ]; then
-    local d="''$(default_shape_for "$mid")"
-    conc="''${d%%x*}"; ctx="''${d#*x}"
-  fi
-  echo "''${conc}x''${ctx}"
-}
-service_for() {
-  local entry mid name svc port
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "$entry"
-    if [ "$mid" = "$1" ]; then
-      echo "$svc"
-      return 0
-    fi
-  done
-  return 1
-}
-
-get_active() {
-  # Consult persistent user state file first so multi-variant targets
-  # accurately report the user-selected variant rather than always defaulting to the first match.
-  # /var/lib/ninfer (2026-11-12): survives reboots — active-model +
-  # shape overrides persist across machine shutdowns; the boot
-  # ninfer-restore.service re-starts the persisted model.
-  local state_file="/var/lib/ninfer/active-model"
-  if [ -r "$state_file" ]; then
-    local saved_mid
-    saved_mid="$(cat "$state_file" 2>/dev/null || true)"
-    if [ -n "$saved_mid" ]; then
-      local entry mid name svc port
-      for entry in "''${MODELS[@]}"; do
-        IFS='|' read -r mid name svc port <<< "$entry"
-        if [ "$mid" = "$saved_mid" ]; then
-          if "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
-            echo "$saved_mid"
-            return 0
-          fi
-          break
-        fi
-      done
-    fi
-  fi
-
-  local entry mid name svc port
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "$entry"
-    if "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
-      echo "$mid"
-      return 0
-    fi
-  done
-
-  # Fallback: probe ninfer directly on its port if started outside systemctl
-  local mpath
-  mpath="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.model_path // empty' 2>/dev/null || true )"
-  if [ -n "$mpath" ]; then
-    case "$mpath" in
-      *coder390*) echo "qwen3.8-27b-coder390"; return 0 ;;
-      *turbo*) echo "qwen3.8-27b-turbo"; return 0 ;;
-      *huihui_abl*) echo "qwen3.8-27b-abliterated"; return 0 ;;
-      *bonsai2_27b_heretic*) echo "bonsai2-27b-abliterated"; return 0 ;;
-      *Inkling-2-Mini*) echo "inkling-2-mini"; return 0 ;;
-      *bonsai2*) echo "bonsai2-27b"; return 0 ;;
-      *qwen3_8_27b*) echo "qwen3.8-27b"; return 0 ;;
-    esac
-  fi
-
-  return 1
-}
-
-do_switch() {
-  local target="''$1"
-  local want_shape="''${2:-}"
-  # PERSISTENT STATE (2026-11-12): /var/lib/ninfer survives
-  # reboots (XDG_RUNTIME_DIR is tmpfs — the old location lost
-  # both the active model and its shape override at every
-  # shutdown). Owned by user ayin via systemd-tmpfiles; the CLI
-  # (user ayin) writes, the root unit manager reads
-  # EnvironmentFile=-/var/lib/ninfer/shape-<unit>.env, and the
-  # boot ninfer-restore.service re-starts the persisted model.
-  local state_dir="/var/lib/ninfer"
-  local state_file="''$state_dir/active-model"
-  # Cleared on <nil> and on default-shape switches so a boot
-  # restart uses the unit default shape.
-  local shape_dir="/var/lib/ninfer"
-  shape_env_for() {
-    echo "''$shape_dir/shape-''$1.env"
-  }
-
-  if [ "''$target" = "<nil>" ] || [ "''$target" = "nil" ]; then
-    local entry mid name svc port
-    for entry in "''${MODELS[@]}"; do
-      IFS='|' read -r mid name svc port <<< "''$entry"
-      if "''${SYSTEMCTL[@]}" is-active --quiet "''$svc" 2>/dev/null; then
-
-        local stop_start=$SECONDS
-        local stop_cursor
-        stop_cursor="$(${pkgs.systemd}/bin/journalctl -u "''$svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
-        printf "Stopping %s (%s)... " "''$mid" "''$svc"
-        "''${SYSTEMCTL[@]}" stop "''$svc" 2>/dev/null || true
-        await_stopped "''$svc"
-        local stop_elapsed=$(( SECONDS - stop_start ))
-        # OK lands on the line when the stop succeeded; the pending
-        # form is just ({elapsed}) (user log contract 2026-11-13).
-        echo "OK (''${stop_elapsed}s)"
-        # Operational logs emitted while stopping (manager messages,
-        # engine shutdown lines), dimmed, after the Stopping line.
-        dump_journal "''$stop_cursor" "''$svc"
-      fi
-    done
-    rm -f "''$state_file" "''$(shape_env_for ninfer-df2)" "''$(shape_env_for ninfer-df2-turbo)" "''$(shape_env_for ninfer-df2-abliterated)" "''$(shape_env_for ninfer-df2-coder390)" "''$(shape_env_for bonsai2)" "''$(shape_env_for bonsai2-abliterated)" "''$(shape_env_for ninfer-inkling)" 2>/dev/null || true
-    return 0
-  fi
-
-  local found_svc=""
-  local canonical=""
-  local target_port=""
-  local entry mid name svc port
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "''$entry"
-    if [ "''$mid" = "''$target" ]; then
-      found_svc="''$svc"
-      canonical="''$mid"
-      target_port="''$port"
-      break
-    fi
-  done
-
-  if [ -z "''$found_svc" ]; then
-    echo "error: unknown model ''$target" >&2
-    echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, <nil>" >&2
-    exit 1
-  fi
-
-  local prev_active
-  prev_active="''$(get_active 2>/dev/null || true)"
-  mkdir -p "''$state_dir" "''$shape_dir" 2>/dev/null || true
-
-  # Shape selection: "conc x ctx" validated against the measured
-  # table (2026-11-11 grammar: `ninfer switch <model> <C>x<ctx>`;
-  # bare <model> = the model's unit default shape).
-  local target_shape
-  target_shape="$(default_shape_for "$canonical")"
-  local shape_file
-  shape_file="''$(shape_env_for ''${found_svc%.service})"
-  if [ -n "''$want_shape" ]; then
-    local shape_conc shape_ctx ctx_conc_val
-    shape_conc="''${want_shape%%x*}"
-    shape_ctx="''${want_shape#*x}"
-    # 2026-11-12 display rework: accept pasted display tokens too —
-    # strip a trailing "(tps)" suffix, then resolve a "k"/"K" context
-    # against the model's measured table: k = floor(ctx/1000) (user's
-    # examples 65536 -> 65k, 262144 -> 262k), so "4x65k" matches the
-    # 65536 row. A bare N*1000 never equals a real ctx, so match by
-    # the same floor rule instead of multiplying back.
-    shape_ctx="''${shape_ctx%%(*}"
-    if [[ "''$shape_ctx" =~ ^([0-9]+)[kK]$ ]]; then
-      shape_ctx="''$(shapes_for "''$canonical" | awk -F'[,:]' -v k="''${BASH_REMATCH[1]}" '
-        { for (i = 1; i < NF; i += 2) if (int($i / 1000) == k) { print $i; exit } }')"
-      if [ -z "''$shape_ctx" ]; then
-        echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
-        echo "       measured: ''$(shapes_column "''$canonical")" >&2
-        return 1
-      fi
-    fi
-    if ! [[ "''$shape_conc" =~ ^[0-9]+$ ]] || ! [[ "''$shape_ctx" =~ ^[0-9]+$ ]]; then
-      echo "error: shape ''$want_shape must look like <concurrency>x<context> (e.g. 8x262144 or 8x262k)" >&2
-      return 1
-    fi
-    ctx_conc_val="''$(shape_for_ctx "''$canonical" "''$shape_ctx" | cut -d' ' -f1)" || true
-    if [ -z "''$ctx_conc_val" ] || [ "''$ctx_conc_val" != "''$shape_conc" ]; then
-      echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
-      echo "       measured: ''$(shapes_column "''$canonical")" >&2
-      return 1
-    fi
-    # The override must carry the EXACT requested shape; write it
-    # unless it equals the unit's Environment= shape (C6/C8 at
-    # 65536) so a boot restart without the file stays honest.
-    if [ "''$shape_ctx" = "''$DEFAULT_CTX" ] && [ "''$shape_conc" = "''$DEFAULT_CONC" ]; then
-      rm -f "''$shape_file" 2>/dev/null || true
-    elif [ "''$shape_conc" = "8" ] && [ "''$shape_ctx" = "''$DEFAULT_CTX" ]; then
-      rm -f "''$shape_file" 2>/dev/null || true
-    else
-      {
-        echo "NINFER_CONCURRENCY=''${shape_conc}"
-        echo "NINFER_CONTEXT=''${shape_ctx}"
-        echo "NINFER_KV_CAPACITY=''${shape_ctx}"
-        echo "NINFER_HOST_STATE_SLOTS=''${shape_conc}"
-      } > "''$shape_file"
-    fi
-    target_shape="''$want_shape"
-  else
-    # No shape given: the model's unit default shape. When that
-    # default is NOT the unit Environment= shape (Ternary-Bonsai-2-27B:
-    # 8x262144 vs the unit's C8x65536), write the override so
-    # the "Switching to ..." shape is what actually boots.
-    if [ "''$target_shape" != "8x''$DEFAULT_CTX" ] && [ "''$target_shape" != "''$DEFAULT_CONC"x"''$DEFAULT_CTX" ]; then
-      local d_conc="''${target_shape%%x*}" d_ctx="''${target_shape#*x}"
-      {
-        echo "NINFER_CONCURRENCY=''${d_conc}"
-        echo "NINFER_CONTEXT=''${d_ctx}"
-        echo "NINFER_KV_CAPACITY=''${d_ctx}"
-        echo "NINFER_HOST_STATE_SLOTS=''${d_conc}"
-      } > "''$shape_file"
-    else
-      rm -f "''$shape_file" 2>/dev/null || true
-    fi
-  fi
-
-  # Persist the active-model pointer ONLY after shape validation
-  # passed (2026-11-12): an invalid-shape switch must not corrupt
-  # the persisted pointer that ninfer-restore.service relies on
-  # across reboots. (Was written before validation — an invalid
-  # `switch <model> <bad-shape>` silently repointed the boot
-  # restore at a model the user never switched to.)
-  echo "''$canonical" > "''$state_file" 2>/dev/null || true
-
-  # Fast path: already active and responding on HTTP. Only when NO
-  # shape was given: the engine may currently run a non-default
-  # shape (a prior `switch <model> <C>x<ctx>` left its
-  # EnvironmentFile), so a shape switch must always restart to
-  # apply the shape file.
-  if [ -z "''$want_shape" ]; then
-    if "''${SYSTEMCTL[@]}" is-active --quiet "''$found_svc" 2>/dev/null; then
-      # Same model_loading race as the start loop below: 200 with a
-      # {"error":"model_loading"} body means still booting.
-      if ${pkgs.curl}/bin/curl -s -m 0.5 "http://127.0.0.1:''$target_port/v1/models" 2>/dev/null | grep -q '"id"'; then
-        echo "✔ Already active and responding on ''$canonical (:''$target_port)"
-        return 0
-      fi
-    fi
-  fi
-
-  # Stop any conflicting active services first (case 1 stop phase:
-  # "Stopping {old} ({svc})... OK ({t})" + stop-phase operational
-  # logs, then the Starting line — user log contract 2026-11-13).
-  for entry in "''${MODELS[@]}"; do
-    IFS='|' read -r mid name svc port <<< "$entry"
-    if [ "$svc" != "$found_svc" ] && "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
-      local cstop_start=$SECONDS
-      local cstop_cursor
-      cstop_cursor="$(${pkgs.systemd}/bin/journalctl -u "$svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
-      printf "Stopping %s (%s)... " "$mid" "$svc"
-      "''${SYSTEMCTL[@]}" stop --no-block "$svc" 2>/dev/null || true
-      await_stopped "$svc"
-      local cstop_elapsed=$(( SECONDS - cstop_start ))
-      echo "OK (''${cstop_elapsed}s)"
-      # Stop-phase operational logs (manager messages, engine
-      # shutdown lines), dimmed, after the Stopping line.
-      dump_journal "$cstop_cursor" "$svc"
-    fi
-  done
-
-  # Start phase (user log contract 2026-11-13):
-  #   "Starting {model} ({C}x{ctx})... ({t}s)"  while pending
-  #   "Starting {model} ({C}x{ctx})... OK ({t}s)" once responding
-  # with operational journal logs printed after the OK line (case 3)
-  # or after the stop phase's OK line (case 1 — handled above; here
-  # the start-phase logs follow the Starting line's OK).
-  local start_sec=$SECONDS
-  local journal_cursor
-  journal_cursor="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
-
-  # restart (not start) when a shape override was given: the unit may
-  # already be running with the old Environment shape.
-  local restart_mode="start"
-  [ -n "$want_shape" ] && restart_mode="restart"
-
-  printf "Starting %s (%s)... " "$canonical" "$target_shape"
-
-  # Shape override on an already-running unit: `systemctl start` is
-  # a no-op there and the ready-gate passes against the still-running
-  # engine — the freshly written shape file would never apply. A
-  # shape switch always restarts (user log contract 2026-11-13).
-  if ! "''${SYSTEMCTL[@]}" $restart_mode --no-block "$found_svc"; then
-    rm -f "$state_file" 2>/dev/null || true
-    # Not OK: the pending form stays without OK.
-    echo "($(( SECONDS - start_sec ))s)"
-    echo "error: failed to start $found_svc" >&2
-    exit 1
-  fi
-
-  local is_tty=0
-  [ -t 1 ] && is_tty=1
-
-  while true; do
-    local elapsed=$(( SECONDS - start_sec ))
-
-    if "''${SYSTEMCTL[@]}" is-failed --quiet "$found_svc" 2>/dev/null; then
-      # Not OK: pending form without OK, then the failure logs.
-      echo "(''${elapsed}s)"
-      echo "error: $found_svc failed to start" >&2
-      # Failure journal (last 15 lines) to stderr, dimmed on a TTY.
-      if [ -t 2 ]; then
-        printf '\033[2m%s\n\033[0m' "$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 15 --no-pager 2>/dev/null | grep -v '^$' || true)"
-      else
-        ${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 15 --no-pager >&2 || true
-      fi
-      rm -f "$state_file" 2>/dev/null || true
-      exit 1
-    fi
-
-    # Check if HTTP endpoint is live AND the model is loaded: the
-    # engine binds the socket early and /v1/models answers 200 with
-    # a {"error":"model_loading"} body while weights stream in
-    # (2026-11-13 runtime verification) — gate on real model data.
-    if ${pkgs.curl}/bin/curl -s -m 0.5 "http://127.0.0.1:''$target_port/v1/models" 2>/dev/null | grep -q '"id"'; then
-      # Complete the PENDING Starting line in place: OK must land on
-      # the same line as its Starting text (user report 2026-11-14 —
-      # the bare \r\033[K + OK left OK stranded on its own line).
-      [ "$is_tty" -eq 1 ] && printf "\r\033[K"
-      printf "Starting %s (%s)... " "$canonical" "$target_shape"
-      echo "OK (''${elapsed}s)"
-      # Operational logs from the start phase (engine boot/INFO
-      # lines), verbatim, one per line — dimmed on a TTY
-      # (dump_journal). The engine keeps writing boot lines for
-      # seconds after /v1/models first answers (weights 16.7 GiB
-      # load + CUDA
-      # graphs span ~14s), so drain until the journal goes quiet
-      # (2s with no new lines, capped at 10s) before the dump.
-      if [ -n "$journal_cursor" ]; then
-        local drain_cursor="$journal_cursor" drain_new="" quiet=0
-        # Two consecutive empty 1s polls: the engine logs "listening"
-        # AFTER binding the port (the ready-gate's curl 200 lands in
-        # that gap), so a single quiet poll can still race the last
-        # line (2026-11-13 runtime verification).
-        for ((d=0; d<15; d++)); do
-          sleep 1
-          drain_new="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" --after-cursor="$drain_cursor" -o cat --no-pager 2>/dev/null | grep -v '^$' || true)"
-          if [ -z "$drain_new" ]; then
-            quiet=$(( quiet + 1 ))
-            [ "$quiet" -ge 2 ] && break
-          else
-            quiet=0
-            drain_cursor="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
-          fi
-        done
-        dump_journal "$journal_cursor" "$found_svc"
-      fi
-      return 0
-    fi
-
-    # Pending form: update the elapsed marker in place on a TTY;
-    # non-TTY stays a single open line until OK.
-    if [ "$is_tty" -eq 1 ]; then
-      printf "\r\033[KStarting %s (%s)... (%ss)" "$canonical" "$target_shape" "$elapsed"
-    fi
-
-    if [ "$elapsed" -gt 180 ]; then
-      [ "$is_tty" -eq 1 ] && printf "\r\033[K"
-      # Not OK: close the pending line without OK.
-      echo "(''${elapsed}s)"
-      echo "error: timeout waiting for $found_svc to become ready (>180s)" >&2
-      # Timeout journal (last 20 lines) to stderr, dimmed on a TTY.
-      if [ -t 2 ]; then
-        printf '\033[2m%s\n\033[0m' "$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 20 --no-pager 2>/dev/null | grep -v '^$' || true)"
-      else
-        ${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 20 --no-pager >&2 || true
-      fi
-      exit 1
-    fi
-
-    sleep 0.2
-  done
-}
-
-
-
-cmd="''${1:-}"
-case "$cmd" in
-  active|current)
-    get_active
-    ;;
-  ""|list|status)
-    show_list
-    ;;
-  switch)
-    # Grammar (2026-11-11): switch <model-id> [C]x<ctx>. Model ids
-    # and shapes are validated in do_switch; extra args rejected here.
-    if [ $# -lt 2 ] || [ $# -gt 3 ]; then
-      echo "usage: ninfer switch <model-id> [concurrencyxcontext]" >&2
-      exit 2
-    fi
-    do_switch "$2" "''${3:-}"
-    ;;
-  -v|--version|version)
-    echo "ninfer ${ninferCliVersion} (engine ${engineVersionV0150} / ${engineVersionV0172} / ${engineVersionAll})"
-    ;;
-  -h|--help|help)
-    echo "usage: ninfer [switch <model-id> [C]x<ctx> | list | active | -v]"
-    echo "  switch <model-id> [C]x<ctx>"
-    echo "                 switch active model; shape validated against the"
-    echo "                 measured table shown by 'ninfer list' (omit for the"
-    echo "                 unit default shape)"
-    echo "  -v, --version show ninfer and engine versions"
-    ;;
-  *)
-    for entry in "''${MODELS[@]}"; do
-      IFS='|' read -r mid name svc port <<< "$entry"
-      if [ "$mid" = "$cmd" ]; then
-        # Direct model invocation: ninfer <model-id> [C]x<ctx>
-        if [ $# -gt 2 ]; then
-          echo "error: unexpected argument '$3'" >&2
-          exit 2
-        fi
-        do_switch "$cmd" "''${2:-}"
-        exit 0
-      fi
-    done
-    if [ "$cmd" = "<nil>" ] || [ "$cmd" = "nil" ]; then
-      do_switch "<nil>" ""
-      exit 0
-    fi
-    echo "unknown command '$cmd', run 'ninfer -h' for usage" >&2
-    exit 1
-    ;;
-esac
-SCRIPT
-                    chmod +x $out/bin/ninfer
-
-                    # Shell completions (2026-11-11 grammar): ids and
-                    # shape tokens only — no descriptions (user request:
-                    # noise-free autosuggestion).
-                    cat << 'ZSH' > $out/share/zsh/site-functions/_ninfer
-          #compdef ninfer
-
-          _ninfer() {
-            local curcontext="$curcontext" state line
-            typeset -A opt_args
-
-            local -a commands models shapes
-            commands=(
-              'switch:switch active model'
-              'active:show active model'
-              'current:show active model'
-              'list:list models'
-              'status:show status'
-              'version:show version'
-            )
-
-            models=(
-              'bonsai2-27b'
-              'bonsai2-27b-abliterated'
-              'inkling-2-mini'
-              'qwen3.8-27b'
-              'qwen3.8-27b-abliterated'
-              'qwen3.8-27b-coder390'
-              'qwen3.8-27b-turbo'
-              '\<nil\>'
-              'nil'
-            )
-
-            # Per-model shapes: read the model's row from shapes.conf
-            # (same store file the CLI ships; ninferShapeTable in
-            # default.nix is the single source of truth). `ninfer switch
-            # <model> <TAB>` offers ONLY the measured CxCTX shapes for
-            # THAT model. Fallback: flat union of every model's shapes
-            # when the row is missing (never offer an empty list).
-            local -a model_shapes all_shapes
-            local shapes_conf="$(_ninfer_shapes_conf)"
-            local mid row
-            mid="''${words[3]}"
-            row="$(grep -m1 "^''${mid}|" "$shapes_conf" 2>/dev/null | cut -d'|' -f2)"
-            if [ -n "$row" ]; then
-              model_shapes=("''${(@s/,/)row}")
+          # Dump operational journal lines captured since cursor $1 for unit $2
+          # (manager job messages, engine boot/INFO lines). Secondary to the CLI
+          # contract lines (Stopping/Starting/OK) — dimmed on a TTY (ANSI 2),
+          # plain when piped. Empty cursor or no new lines → nothing.
+          dump_journal() {
+            local cur="$1" svc="$2" out
+            [ -n "$cur" ] || return 0
+            out="$(${pkgs.systemd}/bin/journalctl -u "$svc" --after-cursor="$cur" -o cat --no-pager 2>/dev/null | grep -v '^$' || true)"
+            [ -n "$out" ] || return 0
+            if [ -t 1 ]; then
+              printf '\033[2m%s\n\033[0m' "$out"
             else
-              all_shapes=($(cut -d'|' -f2 "$shapes_conf" 2>/dev/null | tr ',' ' '))
-              model_shapes=("''${all_shapes[@]}")
+              printf '%s\n' "$out"
             fi
+          }
 
-            _arguments -C \
-              '-v[show version]' \
-              '--version[show version]' \
-              '-h[show help]' \
-              '--help[show help]' \
-              '1:command or model:->cmd_or_model' \
-              '*:args:->args' \
-              && return 0
+          MODELS=(
+            "bonsai2-27b|Ternary-Bonsai-2-27B|bonsai2.service|${toString ninferPort}"
+            "bonsai2-27b-abliterated|Ternary-Bonsai-2-27B-Heretic-Abliterated|bonsai2-abliterated.service|${toString ninferPort}"
+            "inkling-2-mini|Inkling-2-Mini|ninfer-inkling.service|${toString ninferPort}"
+            "qwen3.8-27b|Qwen3.8-27B|ninfer-df2.service|${toString ninferPort}"
+            "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
+            "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
+            "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
+          )
 
-            case "$state" in
-              cmd_or_model)
-                _describe -t commands 'command' commands
-                _describe -t models 'model' models
-                ;;
-              args)
-                case "''${words[2]}" in
-                  switch)
-                    if [ "$CURRENT" -eq 3 ]; then
-                      _describe -t models 'model' models
-                    else
-                      _describe -t shapes 'shape' model_shapes
-                    fi
-                    ;;
-                esac
-                ;;
+          # Measured max concurrency per context on the RTX 3090 (2026-11-11,
+          # engine v0.15.0, engine alone + ~150 MiB desktop, no host-RAM KV):
+          # each "C x ctx : peak-MiB" triple is a live nvidia-smi peak; the
+          # next concurrency up at the same context OOM'd at startup
+          # (dflash2 C8x32k wanted 6.41 GiB runtime vs 6.31 free). dflash2
+          # costs ~1.6 GiB more than turbo at the same shape (K=7 draft
+          # state), so its table is strictly worse except 16k.
+          # Format: model|ctx:conc:peak[:tps],ctx:conc:peak[:tps],... — tps is
+          # per-agent decode tok/s (0/absent until the orchestrator injects it).
+          # 2026-11-11 user request: each model pins ONE champion shape
+          # (the full per-model tables live in the sweep logs); bonsai2
+          # keeps only its max-context C8 cell.
+          SHAPES=(
+            # 2026-11-13 sweep (engine v0.17.2): tps = per-agent decode tok/s, median
+            # of 2 reps at the pinned max-C shape for each ctx. C8 held at every ctx
+            # for the bonsai2 pair (weights 9.5G -> big KV headroom).
+            "qwen3.8-27b|16384:8:21162:155,32768:7:21154:142,65536:6:21472:128,131072:4:22010:113,262144:1:23374:97"
+            "qwen3.8-27b-turbo|16384:8:19572:116,32768:8:19870:107,65536:8:20464:100,131072:8:21654:93,262144:5:23536:70"
+            # bonsai2 on the NTDuck fork (2026-11-30 sweep, engine
+            # fork-0.21.0-rtx3090-d4acf226): FULL measured ladder per ctx —
+            # every listed shape boot-verified; C48/C64 refused at every ctx
+            # (C48 16k would exceed the 12G MemoryMax; C64 oomd-killed).
+            # tps = per-agent decode tok/s at that C (rounded); peaks are
+            # live nvidia-smi MiB. Raw data: results/ninfer-fork-shape-sweep.json.
+            "bonsai2-27b|16384:48:16330:141,16384:32:13862:204,16384:24:12458:207,16384:16:11074:211,16384:12:10388:217,16384:8:9706:204,16384:7:9536:204,16384:6:9364:210,16384:5:9196:205,16384:4:9026:205,16384:3:8856:205,16384:2:8688:205,16384:1:8520:223,32768:48:16628:131,32768:32:14158:168,32768:24:12756:168,32768:16:11372:169,32768:12:10686:168,32768:8:10004:168,32768:7:9834:169,32768:6:9660:169,32768:5:9492:168,32768:4:9322:169,32768:3:9152:170,32768:2:8984:169,32768:1:8816:170,65536:48:17222:114,65536:32:14754:141,65536:24:13352:143,65536:16:11966:142,65536:12:11280:144,65536:8:10598:140,65536:7:10428:136,65536:6:10256:135,65536:5:10088:136,65536:4:9918:136,65536:3:9748:135,65536:2:9580:141,65536:1:9412:135,131072:48:18412:94,131072:32:15944:115,131072:24:14542:115,131072:16:13156:115,131072:12:12470:113,131072:8:11788:115,131072:7:11618:117,131072:6:11446:115,131072:5:11278:113,131072:4:11110:116,131072:3:10940:119,131072:2:10770:116,131072:1:10602:117,262144:32:18324:82,262144:24:16922:82,262144:16:15538:85,262144:12:14850:84,262144:8:14168:84,262144:7:13998:83,262144:6:13826:83,262144:5:13658:83,262144:4:13490:81,262144:3:13320:84,262144:2:13150:81,262144:1:12982:84"
+            # Ternary-Bonsai-2-27B-Heretic-Abliterated: 2026-11-13 sweep measured ladder — same
+            # 9.52 GB ternary container as Ternary-Bonsai-2-27B, C8 held at every ctx
+            # (peaks identical to the sibling; tps ~1-11% lower).
+            "bonsai2-27b-abliterated|16384:8:9706:195,32768:8:10004:161,65536:8:10598:136,131072:8:11788:106,262144:8:14168:78"
+            # Inkling-2-Mini: MEASURED 2026-11-24 local sweep on engine
+            # all-2026-11-23.8 (boot peaks via nvidia-smi; tps = engine-reported
+            # decode tok/s at ~90%-ctx long prompts, greedy, DSpark auto with
+            # the plain-decode gate — drafts only at C1). C1 ladder up to 320k
+            # (boot free 290 MiB); 320k decode measured 63.1 tok/s at a 288k-
+            # token prompt (DSpark accepted 50% there). 512k needs ~10.4 GiB KV
+            # alone (~11 GiB runtime vs ~8.7 GiB free) — projected boot failure,
+            # not probed. The 65k row's tps is the 58k-filled value. Decode
+            # falls ~24% per context doubling (120 @58k -> 92 @115k ->
+            # 72 @230k -> 63 @288k). MEASURED 2026-11-24 on engine
+            # all-2026-11-23.8: tensor-core attention lifted every cell +25-41%
+            # over the 2026-11-22.5 engine (93/69/51/46.5); prefill +50-55%.
+            # Raw ladder data: benchmarks/engines-2026-10/results/inkling2-2026-11-24/.
+            "inkling-2-mini|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
+            # Qwen3.8-27B-Huihui-Abliterated: huihui bf16 -> tools/convert
+            # recipe qwen3_8_27b, mtp-only artifact (no dflash2). MEASURED
+            # 2026-11-13 sweep on engine v0.15.0 (fresh GPU re-conversion
+            # artifact, sha256 e6e22d36): like the ternary siblings, C8
+            # (engine hard cap) holds at EVERY context including full 262k.
+            # Peak 22818 MiB = ~1.7 GiB headroom below the 24.5 GiB card.
+            "qwen3.8-27b-abliterated|16384:8:18356:101,32768:8:18654:99,65536:8:19248:101,131072:8:20438:91,262144:8:22818:70"
+            # Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2: nerkyor HF BF16 -> tools/convert
+            # recipe qwen3_8_27b (text,vision,mtp,dflash2; imatrix from
+            # the abliterated coder390 sibling — conversion-assessment.
+            # Dense-family weights (17.2 GiB quantized) + 5-layer dflash2.
+            # MEASURED 2026-11-13/14 rerun sweep on engine v0.15.0, FALLBACK=off
+            # (tokenizer-fixed re-conversion artifact, sha256 5851cb54;
+            # VRAM peaks in MiB; each max-C cell boot-verified, boundary
+            # cells die on the 6.78G runtime reservation):
+            # 16k C8 ok / C9 n/a; 32k C7 ok / C8 8.27G ✗; 65k C6 ok /
+            # C7 7.51G ✗; 131k C4 ok / C5 7.92G ✗; 262k C1 ok / C2 7.21G ✗.
+            "qwen3.8-27b-coder390|16384:8:21162:187,32768:7:21154:137,65536:6:21472:147,131072:4:22010:128,262144:1:23374:95"
+          )
+          # Unit default shape (what Environment= in the unit pins); a
+          # --context equal to this clears the override file instead of
+          # writing one. Per-model: bonsai2's champion default is C8
+          # (its tiny ternary weights hold C8 at every context, so its
+          # single SHAPES cell 8x262144 also validates), while both
+          # Qwen units run their Pareto winner C6x65k.
+          DEFAULT_CTX=65536
+          DEFAULT_CONC=6
+          # Per-model unit default shape (2026-11-11): what a bare
+          # `switch <model>` means. Ternary-Bonsai-2-27B's user-pruned SHAPES
+          # keeps only its 262k champion cell, so its default IS that
+          # cell (the shape file is written on switch; the unit
+          # Environment C8x65536 only applies if the unit starts with
+          # no override). Used by do_switch and as the ACTIVE fallback
+          # when neither /props nor the shape file yields values.
+          default_shape_for() {
+            case "$1" in
+              bonsai2-27b|bonsai2-27b-abliterated) echo "8x262144" ;;
+              # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
+              # the champion default (C8x65k 19248 MiB, 101 tok/s).
+              qwen3.8-27b-abliterated) echo "8x65536" ;;
+              # inkling: upstream reference recipe C1 x 64K kept as default
+              # (fastest single-lane at 93 t/s with DSpark drafting; 2026-11-23
+              # measured ladder adds 131k/262k/320k for long-context switches).
+              inkling-2-mini) echo "1x65536" ;;
+              # coder390: measured champion C6x65k (dense 17.2 GiB
+              # weights; 2026-11-14 rerun sweep: C7x65k dies on the
+              # 6.78G runtime reservation — see SHAPES row). C6x65k:
+              # 21472 MiB peak, 147 tok/s.
+              qwen3.8-27b-coder390) echo "6x65536" ;;
+              *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
 
-          # Locate the shipped shapes.conf (store path) for completion.
-          _ninfer_shapes_conf() {
-            local p
-            for p in "$(dirname "''${commands[ninfer]}")/../share/ninfer/shapes.conf" \
-                     "@out@/share/ninfer/shapes.conf"; do
-              [ -f "$p" ] && { echo "$p"; return 0; }
+          shapes_for() {
+            for entry in "''${SHAPES[@]}"; do
+              IFS='|' read -r mid specs <<< "$entry"
+              if [ "$mid" = "$1" ]; then
+                echo "$specs"
+                return 0
+              fi
             done
             return 1
           }
 
-          _ninfer "$@"
-ZSH
-          substituteInPlace $out/share/zsh/site-functions/_ninfer \
-            --replace-fail '@out@' "$out"
-
-                    cat << 'BASH' > $out/share/bash-completion/completions/ninfer
-          # Per-model shapes for `ninfer switch <model> <TAB>`: read the
-          # model's row from the shipped shapes.conf (ninferShapeTable in
-          # default.nix = single source of truth), fall back to the flat
-          # union when the row is missing. @NINFER_SHAPES_CONF@ is
-          # substituted to the store path at build time.
-          _ninfer_completion() {
-            local cur prev shapes_conf mid row
-            cur="''${COMP_WORDS[COMP_CWORD]}"
-            prev="''${COMP_WORDS[COMP_CWORD-1]}"
-            shapes_conf="@NINFER_SHAPES_CONF@"
-
-            local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
-            local commands="switch list status active current version"
-
-            if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
-              COMPREPLY=( $(compgen -W "$models" -- "$cur") )
-              return 0
-            elif [ "$COMP_CWORD" -eq 3 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
-              mid="''${COMP_WORDS[2]}"
-              row="$(grep -m1 "^''${mid}|" "$shapes_conf" 2>/dev/null | cut -d'|' -f2 | tr ',' ' ')"
-              [ -z "$row" ] && row="$(cut -d'|' -f2 "$shapes_conf" 2>/dev/null | tr ',' ' ')"
-              COMPREPLY=( $(compgen -W "$row" -- "$cur") )
-              return 0
-            fi
-
-            if [ "$COMP_CWORD" -eq 1 ]; then
-              COMPREPLY=( $(compgen -W "$commands -v --version -h --help $models" -- "$cur") )
-            fi
+          # Validate ctx against the measured table; echo every measured
+          # conc at that ctx (space-separated, ascending), or fail. 2026-11-30:
+          # full ladders keep several concs per ctx — callers do membership.
+          shape_for_ctx() {
+            local specs pair ctxv c peak tps out=""
+            specs="$(shapes_for "$1")" || return 1
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              if [ "$ctxv" = "$2" ]; then
+                [ -n "$out" ] && out="$out $c" || out="$c"
+              fi
+            done
+            [ -n "$out" ] || return 1
+            echo "$out"
           }
 
-          complete -F _ninfer_completion ninfer
-BASH
-          substituteInPlace $out/share/bash-completion/completions/ninfer \
-            --replace-fail '@NINFER_SHAPES_CONF@' "$out/share/ninfer/shapes.conf"
+          # Dominance pruning (2026-11-12, fixed 2026-11-13): drop a cell only
+          # when its conc is STRICTLY below the max conc already kept to its
+          # right at a LARGER-or-equal context (it can't win on either axis).
+          # The old `> running_max` collapsed flat measured ladders (bonsai2
+          # C8 at every ctx) to just the rightmost cell — equal-conc cells at
+          # different ctx are never dominated.
+          prune_dominated_shapes() {
+            local specs pair ctxv c peak tps
+            specs="$1"
+            local pairs=() ctxs=() concs=()
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              pairs+=("$pair"); ctxs+=("$ctxv"); concs+=("$c")
+            done
+            local n=''${#pairs[@]} i running_max=0 out="" keep
+            for ((i = n - 1; i >= 0; i--)); do
+              keep=0
+              if (( ''${concs[$i]} >= running_max )); then
+                keep=1; running_max=''${concs[$i]}
+              fi
+              if (( keep )); then
+                [ -n "$out" ] && out=",''$out"
+                out="''${pairs[$i]}''$out"
+              fi
+            done
+            echo "$out"
+          }
 
-                    cat << 'FISH' > $out/share/fish/vendor_completions.d/ninfer.fish
-          # Per-model shapes for `ninfer switch <model> <TAB>`: the
-          # @NINFER_SHAPES_CONF@ placeholder is substituted to the store
-          # shapes.conf at build time (ninferShapeTable in default.nix =
-          # single source of truth). Fish evaluates the command
-          # substitution at completion time, greps the typed model's row,
-          # and offers ONLY that model's measured CxCTX shapes; the
-          # fallback term covers unknown models with the flat union.
-          complete -c ninfer -n "__fish_use_subcommand" -a switch -d "switch active model"
-          complete -c ninfer -n "__fish_use_subcommand" -a list -d "show models"
-          complete -c ninfer -n "__fish_use_subcommand" -a status -d "show models"
-          complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
-          complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
-          complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
-          complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
-          complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
-          complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
-            -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
-FISH
-          substituteInPlace $out/share/fish/vendor_completions.d/ninfer.fish \
-            --replace-fail '@NINFER_SHAPES_CONF@' "$out/share/ninfer/shapes.conf"
-                    runHook postInstall
+          # 2026-11-12 display rework: render "Cx{ctx}k" with k = floor(ctx/1000)
+          # (user's examples: 65536 -> 65k, 131072 -> 131k, 262144 -> 262k).
+          # 2026-11-14: append "({x:03d}t/s)" after each concurrencyxcontext pair (no whitespace).
+          shapes_column() {
+            local specs pair ctxv c peak tps tps_str
+            specs="$(shapes_for "$1")" || { echo "-"; return 0; }
+            specs="$(prune_dominated_shapes "$specs")"
+            local first=1 out=""
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              tps="''${tps:-0}"
+              [ "$first" = 1 ] || out+=","
+              printf -v tps_str "(%03dt/s)" "$tps"
+              out+="''${c}x$((ctxv / 1000))k''$tps_str"
+              first=0
+            done
+            echo "$out"
+          }
+
+          # 2026-11-30 matrix rework (user spec): `ninfer list` renders a
+          # fixed-column matrix of MEASURED shapes — "MAX CONCURRENCY" and
+          # "THROUGHPUT (t/s)" column groups over the six canonical ctxs
+          # (16k 32k 65k 131k 262k 327k), split by `│`, ruled by `─` with a
+          # `┼` at the split, `●` on the active row, numbers right-aligned,
+          # `-` for unmeasured cells. Padding is printf %*s (byte-wise) so
+          # only ASCII is ever padded; the ● marker and rule glyphs are
+          # printed separately. The <nil> row and the old ACTIVE: section
+          # are gone (`switch <nil>` usage text stays).
+          list_contexts=(16384 32768 65536 131072 262144 327680)
+          ctx_label() {
+            case "$1" in
+              16384) echo 16k ;; 32768) echo 32k ;; 65536) echo 65k ;;
+              131072) echo 131k ;; 262144) echo 262k ;; 327680) echo 327k ;;
+              *) echo "$1" ;;
+            esac
+          }
+          # Echo "conc tps" of the measured cells for (mid, ctx): the max
+          # measured concurrency and the best measured throughput at that
+          # ctx (2026-11-30 full ladders keep several C per ctx; the two
+          # matrix columns are independent maxima per their headers).
+          shape_cells() {
+            local specs pair ctxv c peak tps best_c best_tps
+            specs="$(shapes_for "$1")" || { echo "- -"; return 0; }
+            best_c=""; best_tps=""
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              [ "$ctxv" = "$2" ] || continue
+              if [ -z "$best_c" ] || [ "$c" -gt "$best_c" ]; then best_c="$c"; fi
+              if [ -n "$tps" ] && [ "$tps" != 0 ]; then
+                if [ -z "$best_tps" ] || [ "$tps" -gt "$best_tps" ]; then best_tps="$tps"; fi
+              fi
+            done
+            [ -n "$best_c" ] || { echo "- -"; return 0; }
+            echo "$best_c ''${best_tps:--}"
+          }
+          repeat() { printf -v "''$1" '%*s' "$2" ""; }
+          show_list() {
+            local active_mid
+            active_mid="$(get_active 2>/dev/null || true)"
+            local ids=()
+            local entry mid name i
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r mid name svc port <<< "$entry"
+              ids+=("$mid")
+            done
+            # Column widths: model col fits IDs; numeric cols start at 3
+            # and grow to fit measured cells.
+            local w_id=5
+            for i in "''${!ids[@]}"; do
+              [ ''${#ids[$i]} -gt $w_id ] && w_id=''${#ids[$i]}
+            done
+            local model_col=$((2 + w_id))  # ● / two-space marker + id
+            local ctxs=6 j conc tps
+            local w_conc=() w_tps=()
+            for ((j = 0; j < ctxs; j++)); do
+              w_conc[j]=3; w_tps[j]=3
+            done
+            # Measure max cell width per column across all rows first.
+            for i in "''${!ids[@]}"; do
+              for ((j = 0; j < ctxs; j++)); do
+                read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
+                [ ''${#conc} -gt ''${w_conc[$j]} ] && w_conc[j]=''${#conc}
+                [ ''${#tps} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#tps}
+              done
+            done
+            # Group headers, right-aligned over each group's columns:
+            # pad the header text itself to the group width via %*s, so no
+            # negative counts are possible.
+            local L1=0 R1=0 pad
+            for ((j = 0; j < ctxs; j++)); do
+              ((j < ctxs - 1)) && L1=$((L1 + w_conc[j] + 1)) || L1=$((L1 + w_conc[j]))
+              ((j < ctxs - 1)) && R1=$((R1 + w_tps[j] + 1)) || R1=$((R1 + w_tps[j]))
+            done
+            pad=$((model_col + 2 + L1 - 15)); ((pad < 0)) && pad=0
+            printf '%*s%s│ ' "$pad" "" "MAX CONCURRENCY"
+            pad=$((R1 - 16)); ((pad < 0)) && pad=0
+            printf '%*s%s\n' "$pad" "" "THROUGHPUT (t/s)"
+            # Sub-header: ctx labels in both groups, single `│ ` split.
+            printf '%-*s  ' "$model_col" "MODEL"
+            for ((j = 0; j < ctxs; j++)); do
+              printf '%*s ' "''${w_conc[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
+              [ $((j + 1)) -lt $ctxs ] && printf ' '
+            done
+            printf '│ '
+            for ((j = 0; j < ctxs; j++)); do
+              printf '%*s ' "''${w_tps[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
+              [ $((j + 1)) -lt $ctxs ] && printf ' '
+            done
+            printf '\n'
+            # Rule: ─ across the model gutter and both groups, ┼ at the
+            # group split (between MAX CONCURRENCY and THROUGHPUT).
+            printf '─%.0s' $(seq 1 $((model_col + 2)))
+            repeat rule_l "$L1"; printf '%s' "''${rule_l// /─}"
+            printf '┼'
+            repeat rule_r "$R1"; printf '%s\n' "''${rule_r// /─}"
+            # Rows: MODELS order (alphabetical), active row bold with ●.
+            # Cells run per group: conc cells of all ctxs, then the single
+            # `│ ` split, then tps cells — matching the user example. Bold
+            # wraps the whole row via format-string escapes (`%s` would
+            # not interpret \033).
+            for i in "''${!ids[@]}"; do
+              local is_active=0
+              [ "''${ids[$i]}" = "$active_mid" ] && is_active=1
+              if ((is_active)); then
+                printf '● \033[1m%-*s' "$w_id" "''${ids[$i]}"
+              else
+                printf '  %-*s' "$w_id" "''${ids[$i]}"
+              fi
+              for ((j = 0; j < ctxs; j++)); do
+                read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
+                printf '%*s ' "''${w_conc[$j]}" "$conc"
+                ((j + 1 < ctxs)) && printf ' '
+              done
+              printf '│ '
+              for ((j = 0; j < ctxs; j++)); do
+                read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
+                printf '%*s ' "''${w_tps[$j]}" "$tps"
+                ((j + 1 < ctxs)) && printf ' '
+              done
+              if ((is_active)); then
+                printf '\033[0m\n'
+              else
+                printf '\n'
+              fi
+            done
+          }
+
+          service_for() {
+            local entry mid name svc port
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r mid name svc port <<< "$entry"
+              if [ "$mid" = "$1" ]; then
+                echo "$svc"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          get_active() {
+            # Consult persistent user state file first so multi-variant targets
+            # accurately report the user-selected variant rather than always defaulting to the first match.
+            # /var/lib/ninfer (2026-11-12): survives reboots — active-model +
+            # shape overrides persist across machine shutdowns; the boot
+            # ninfer-restore.service re-starts the persisted model.
+            local state_file="/var/lib/ninfer/active-model"
+            if [ -r "$state_file" ]; then
+              local saved_mid
+              saved_mid="$(cat "$state_file" 2>/dev/null || true)"
+              if [ -n "$saved_mid" ]; then
+                local entry mid name svc port
+                for entry in "''${MODELS[@]}"; do
+                  IFS='|' read -r mid name svc port <<< "$entry"
+                  if [ "$mid" = "$saved_mid" ]; then
+                    if "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
+                      echo "$saved_mid"
+                      return 0
+                    fi
+                    break
+                  fi
+                done
+              fi
+            fi
+
+            local entry mid name svc port
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r mid name svc port <<< "$entry"
+              if "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
+                echo "$mid"
+                return 0
+              fi
+            done
+
+            # Fallback: probe ninfer directly on its port if started outside systemctl
+            local mpath
+            mpath="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.model_path // empty' 2>/dev/null || true )"
+            if [ -n "$mpath" ]; then
+              case "$mpath" in
+                *coder390*) echo "qwen3.8-27b-coder390"; return 0 ;;
+                *turbo*) echo "qwen3.8-27b-turbo"; return 0 ;;
+                *huihui_abl*) echo "qwen3.8-27b-abliterated"; return 0 ;;
+                *bonsai2_27b_heretic*) echo "bonsai2-27b-abliterated"; return 0 ;;
+                *Inkling-2-Mini*) echo "inkling-2-mini"; return 0 ;;
+                *bonsai2*) echo "bonsai2-27b"; return 0 ;;
+                *qwen3_8_27b*) echo "qwen3.8-27b"; return 0 ;;
+              esac
+            fi
+
+            return 1
+          }
+
+          do_switch() {
+            local target="''$1"
+            local want_shape="''${2:-}"
+            # PERSISTENT STATE (2026-11-12): /var/lib/ninfer survives
+            # reboots (XDG_RUNTIME_DIR is tmpfs — the old location lost
+            # both the active model and its shape override at every
+            # shutdown). Owned by user ayin via systemd-tmpfiles; the CLI
+            # (user ayin) writes, the root unit manager reads
+            # EnvironmentFile=-/var/lib/ninfer/shape-<unit>.env, and the
+            # boot ninfer-restore.service re-starts the persisted model.
+            local state_dir="/var/lib/ninfer"
+            local state_file="''$state_dir/active-model"
+            # Cleared on <nil> and on default-shape switches so a boot
+            # restart uses the unit default shape.
+            local shape_dir="/var/lib/ninfer"
+            shape_env_for() {
+              echo "''$shape_dir/shape-''$1.env"
+            }
+
+            if [ "''$target" = "<nil>" ] || [ "''$target" = "nil" ]; then
+              local entry mid name svc port
+              for entry in "''${MODELS[@]}"; do
+                IFS='|' read -r mid name svc port <<< "''$entry"
+                if "''${SYSTEMCTL[@]}" is-active --quiet "''$svc" 2>/dev/null; then
+
+                  local stop_start=$SECONDS
+                  local stop_cursor
+                  stop_cursor="$(${pkgs.systemd}/bin/journalctl -u "''$svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
+                  printf "Stopping %s (%s)... " "''$mid" "''$svc"
+                  "''${SYSTEMCTL[@]}" stop "''$svc" 2>/dev/null || true
+                  await_stopped "''$svc"
+                  local stop_elapsed=$(( SECONDS - stop_start ))
+                  # OK lands on the line when the stop succeeded; the pending
+                  # form is just ({elapsed}) (user log contract 2026-11-13).
+                  echo "OK (''${stop_elapsed}s)"
+                  # Operational logs emitted while stopping (manager messages,
+                  # engine shutdown lines), dimmed, after the Stopping line.
+                  dump_journal "''$stop_cursor" "''$svc"
+                fi
+              done
+              rm -f "''$state_file" "''$(shape_env_for ninfer-df2)" "''$(shape_env_for ninfer-df2-turbo)" "''$(shape_env_for ninfer-df2-abliterated)" "''$(shape_env_for ninfer-df2-coder390)" "''$(shape_env_for bonsai2)" "''$(shape_env_for bonsai2-abliterated)" "''$(shape_env_for ninfer-inkling)" 2>/dev/null || true
+              return 0
+            fi
+
+            local found_svc=""
+            local canonical=""
+            local target_port=""
+            local entry mid name svc port
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r mid name svc port <<< "''$entry"
+              if [ "''$mid" = "''$target" ]; then
+                found_svc="''$svc"
+                canonical="''$mid"
+                target_port="''$port"
+                break
+              fi
+            done
+
+            if [ -z "''$found_svc" ]; then
+              echo "error: unknown model ''$target" >&2
+              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, <nil>" >&2
+              exit 1
+            fi
+
+            local prev_active
+            prev_active="''$(get_active 2>/dev/null || true)"
+            mkdir -p "''$state_dir" "''$shape_dir" 2>/dev/null || true
+
+            # Shape selection: "conc x ctx" validated against the measured
+            # table (2026-11-11 grammar: `ninfer switch <model> <C>x<ctx>`;
+            # bare <model> = the model's unit default shape).
+            local target_shape
+            target_shape="$(default_shape_for "$canonical")"
+            local shape_file
+            shape_file="''$(shape_env_for ''${found_svc%.service})"
+            if [ -n "''$want_shape" ]; then
+              local shape_conc shape_ctx ctx_conc_val
+              shape_conc="''${want_shape%%x*}"
+              shape_ctx="''${want_shape#*x}"
+              # 2026-11-12 display rework: accept pasted display tokens too —
+              # strip a trailing "(tps)" suffix, then resolve a "k"/"K" context
+              # against the model's measured table: k = floor(ctx/1000) (user's
+              # examples 65536 -> 65k, 262144 -> 262k), so "4x65k" matches the
+              # 65536 row. A bare N*1000 never equals a real ctx, so match by
+              # the same floor rule instead of multiplying back.
+              shape_ctx="''${shape_ctx%%(*}"
+              if [[ "''$shape_ctx" =~ ^([0-9]+)[kK]$ ]]; then
+                shape_ctx="''$(shapes_for "''$canonical" | awk -F'[,:]' -v k="''${BASH_REMATCH[1]}" '
+                  { for (i = 1; i < NF; i += 2) if (int($i / 1000) == k) { print $i; exit } }')"
+                if [ -z "''$shape_ctx" ]; then
+                  echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
+                  echo "       measured: ''$(shapes_column "''$canonical")" >&2
+                  return 1
+                fi
+              fi
+              if ! [[ "''$shape_conc" =~ ^[0-9]+$ ]] || ! [[ "''$shape_ctx" =~ ^[0-9]+$ ]]; then
+                echo "error: shape ''$want_shape must look like <concurrency>x<context> (e.g. 8x262144 or 8x262k)" >&2
+                return 1
+              fi
+              ctx_conc_val="''$(shape_for_ctx "''$canonical" "''$shape_ctx")" || true
+              # Membership (2026-11-30 ladders): any measured conc at this
+              # ctx is a valid switch target.
+              if ! [[ "''$ctx_conc_val" =~ (^|[[:space:]])"''$shape_conc"($|[[:space:]]) ]]; then
+                echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
+                echo "       measured: ''$(shapes_column "''$canonical")" >&2
+                return 1
+              fi
+              # The override must carry the EXACT requested shape; write it
+              # unless it equals the unit's Environment= shape (C6/C8 at
+              # 65536) so a boot restart without the file stays honest.
+              if [ "''$shape_ctx" = "''$DEFAULT_CTX" ] && [ "''$shape_conc" = "''$DEFAULT_CONC" ]; then
+                rm -f "''$shape_file" 2>/dev/null || true
+              elif [ "''$shape_conc" = "8" ] && [ "''$shape_ctx" = "''$DEFAULT_CTX" ]; then
+                rm -f "''$shape_file" 2>/dev/null || true
+              else
+                {
+                  echo "NINFER_CONCURRENCY=''${shape_conc}"
+                  echo "NINFER_CONTEXT=''${shape_ctx}"
+                  echo "NINFER_KV_CAPACITY=''${shape_ctx}"
+                  echo "NINFER_DEVICE_STATE_SLOTS=''${shape_conc}"
+                } > "''$shape_file"
+              fi
+              target_shape="''$want_shape"
+            else
+              # No shape given: the model's unit default shape. When that
+              # default is NOT the unit Environment= shape (Ternary-Bonsai-2-27B:
+              # 8x262144 vs the unit's C8x65536), write the override so
+              # the "Switching to ..." shape is what actually boots.
+              if [ "''$target_shape" != "8x''$DEFAULT_CTX" ] && [ "''$target_shape" != "''$DEFAULT_CONC"x"''$DEFAULT_CTX" ]; then
+                local d_conc="''${target_shape%%x*}" d_ctx="''${target_shape#*x}"
+                {
+                  echo "NINFER_CONCURRENCY=''${d_conc}"
+                  echo "NINFER_CONTEXT=''${d_ctx}"
+                  echo "NINFER_KV_CAPACITY=''${d_ctx}"
+                  echo "NINFER_DEVICE_STATE_SLOTS=''${d_conc}"
+                } > "''$shape_file"
+              else
+                rm -f "''$shape_file" 2>/dev/null || true
+              fi
+            fi
+
+            # Persist the active-model pointer ONLY after shape validation
+            # passed (2026-11-12): an invalid-shape switch must not corrupt
+            # the persisted pointer that ninfer-restore.service relies on
+            # across reboots. (Was written before validation — an invalid
+            # `switch <model> <bad-shape>` silently repointed the boot
+            # restore at a model the user never switched to.)
+            echo "''$canonical" > "''$state_file" 2>/dev/null || true
+
+            # Fast path: already active and responding on HTTP. Only when NO
+            # shape was given: the engine may currently run a non-default
+            # shape (a prior `switch <model> <C>x<ctx>` left its
+            # EnvironmentFile), so a shape switch must always restart to
+            # apply the shape file.
+            if [ -z "''$want_shape" ]; then
+              if "''${SYSTEMCTL[@]}" is-active --quiet "''$found_svc" 2>/dev/null; then
+                # Same model_loading race as the start loop below: 200 with a
+                # {"error":"model_loading"} body means still booting.
+                if ${pkgs.curl}/bin/curl -s -m 0.5 "http://127.0.0.1:''$target_port/v1/models" 2>/dev/null | grep -q '"id"'; then
+                  echo "✔ Already active and responding on ''$canonical (:''$target_port)"
+                  return 0
+                fi
+              fi
+            fi
+
+            # Stop any conflicting active services first (case 1 stop phase:
+            # "Stopping {old} ({svc})... OK ({t})" + stop-phase operational
+            # logs, then the Starting line — user log contract 2026-11-13).
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r mid name svc port <<< "$entry"
+              if [ "$svc" != "$found_svc" ] && "''${SYSTEMCTL[@]}" is-active --quiet "$svc" 2>/dev/null; then
+                local cstop_start=$SECONDS
+                local cstop_cursor
+                cstop_cursor="$(${pkgs.systemd}/bin/journalctl -u "$svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
+                printf "Stopping %s (%s)... " "$mid" "$svc"
+                "''${SYSTEMCTL[@]}" stop --no-block "$svc" 2>/dev/null || true
+                await_stopped "$svc"
+                local cstop_elapsed=$(( SECONDS - cstop_start ))
+                echo "OK (''${cstop_elapsed}s)"
+                # Stop-phase operational logs (manager messages, engine
+                # shutdown lines), dimmed, after the Stopping line.
+                dump_journal "$cstop_cursor" "$svc"
+              fi
+            done
+
+            # Start phase (user log contract 2026-11-13):
+            #   "Starting {model} ({C}x{ctx})... ({t}s)"  while pending
+            #   "Starting {model} ({C}x{ctx})... OK ({t}s)" once responding
+            # with operational journal logs printed after the OK line (case 3)
+            # or after the stop phase's OK line (case 1 — handled above; here
+            # the start-phase logs follow the Starting line's OK).
+            local start_sec=$SECONDS
+            local journal_cursor
+            journal_cursor="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
+
+            # restart (not start) when a shape override was given: the unit may
+            # already be running with the old Environment shape.
+            local restart_mode="start"
+            [ -n "$want_shape" ] && restart_mode="restart"
+
+            printf "Starting %s (%s)... " "$canonical" "$target_shape"
+
+            # Shape override on an already-running unit: `systemctl start` is
+            # a no-op there and the ready-gate passes against the still-running
+            # engine — the freshly written shape file would never apply. A
+            # shape switch always restarts (user log contract 2026-11-13).
+            if ! "''${SYSTEMCTL[@]}" $restart_mode --no-block "$found_svc"; then
+              rm -f "$state_file" 2>/dev/null || true
+              # Not OK: the pending form stays without OK.
+              echo "($(( SECONDS - start_sec ))s)"
+              echo "error: failed to start $found_svc" >&2
+              exit 1
+            fi
+
+            local is_tty=0
+            [ -t 1 ] && is_tty=1
+
+            while true; do
+              local elapsed=$(( SECONDS - start_sec ))
+
+              if "''${SYSTEMCTL[@]}" is-failed --quiet "$found_svc" 2>/dev/null; then
+                # Not OK: pending form without OK, then the failure logs.
+                echo "(''${elapsed}s)"
+                echo "error: $found_svc failed to start" >&2
+                # Failure journal (last 15 lines) to stderr, dimmed on a TTY.
+                if [ -t 2 ]; then
+                  printf '\033[2m%s\n\033[0m' "$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 15 --no-pager 2>/dev/null | grep -v '^$' || true)"
+                else
+                  ${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 15 --no-pager >&2 || true
+                fi
+                rm -f "$state_file" 2>/dev/null || true
+                exit 1
+              fi
+
+              # Check if HTTP endpoint is live AND the model is loaded: the
+              # engine binds the socket early and /v1/models answers 200 with
+              # a {"error":"model_loading"} body while weights stream in
+              # (2026-11-13 runtime verification) — gate on real model data.
+              if ${pkgs.curl}/bin/curl -s -m 0.5 "http://127.0.0.1:''$target_port/v1/models" 2>/dev/null | grep -q '"id"'; then
+                # Complete the PENDING Starting line in place: OK must land on
+                # the same line as its Starting text (user report 2026-11-14 —
+                # the bare \r\033[K + OK left OK stranded on its own line).
+                [ "$is_tty" -eq 1 ] && printf "\r\033[K"
+                printf "Starting %s (%s)... " "$canonical" "$target_shape"
+                echo "OK (''${elapsed}s)"
+                # Operational logs from the start phase (engine boot/INFO
+                # lines), verbatim, one per line — dimmed on a TTY
+                # (dump_journal). The engine keeps writing boot lines for
+                # seconds after /v1/models first answers (weights 16.7 GiB
+                # load + CUDA
+                # graphs span ~14s), so drain until the journal goes quiet
+                # (2s with no new lines, capped at 10s) before the dump.
+                if [ -n "$journal_cursor" ]; then
+                  local drain_cursor="$journal_cursor" drain_new="" quiet=0
+                  # Two consecutive empty 1s polls: the engine logs "listening"
+                  # AFTER binding the port (the ready-gate's curl 200 lands in
+                  # that gap), so a single quiet poll can still race the last
+                  # line (2026-11-13 runtime verification).
+                  for ((d=0; d<15; d++)); do
+                    sleep 1
+                    drain_new="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" --after-cursor="$drain_cursor" -o cat --no-pager 2>/dev/null | grep -v '^$' || true)"
+                    if [ -z "$drain_new" ]; then
+                      quiet=$(( quiet + 1 ))
+                      [ "$quiet" -ge 2 ] && break
+                    else
+                      quiet=0
+                      drain_cursor="$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 0 --show-cursor 2>/dev/null | grep '^-- cursor:' | cut -d' ' -f3- || true)"
+                    fi
+                  done
+                  dump_journal "$journal_cursor" "$found_svc"
+                fi
+                return 0
+              fi
+
+              # Pending form: update the elapsed marker in place on a TTY;
+              # non-TTY stays a single open line until OK.
+              if [ "$is_tty" -eq 1 ]; then
+                printf "\r\033[KStarting %s (%s)... (%ss)" "$canonical" "$target_shape" "$elapsed"
+              fi
+
+              if [ "$elapsed" -gt 180 ]; then
+                [ "$is_tty" -eq 1 ] && printf "\r\033[K"
+                # Not OK: close the pending line without OK.
+                echo "(''${elapsed}s)"
+                echo "error: timeout waiting for $found_svc to become ready (>180s)" >&2
+                # Timeout journal (last 20 lines) to stderr, dimmed on a TTY.
+                if [ -t 2 ]; then
+                  printf '\033[2m%s\n\033[0m' "$(${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 20 --no-pager 2>/dev/null | grep -v '^$' || true)"
+                else
+                  ${pkgs.systemd}/bin/journalctl -u "$found_svc" -n 20 --no-pager >&2 || true
+                fi
+                exit 1
+              fi
+
+              sleep 0.2
+            done
+          }
+
+
+
+          cmd="''${1:-}"
+          case "$cmd" in
+            active|current)
+              get_active
+              ;;
+            ""|list|status)
+              show_list
+              ;;
+            switch)
+              # Grammar (2026-11-11): switch <model-id> [C]x<ctx>. Model ids
+              # and shapes are validated in do_switch; extra args rejected here.
+              if [ $# -lt 2 ] || [ $# -gt 3 ]; then
+                echo "usage: ninfer switch <model-id> [concurrencyxcontext]" >&2
+                exit 2
+              fi
+              do_switch "$2" "''${3:-}"
+              ;;
+            -v|--version|version)
+              echo "ninfer ${ninferCliVersion} (engine ${engineVersionFork} / ${engineVersionAll})"
+              ;;
+            -h|--help|help)
+              echo "usage: ninfer [switch <model-id> [C]x<ctx> | list | active | -v]"
+              echo "  switch <model-id> [C]x<ctx>"
+              echo "                 switch active model; shape validated against the"
+              echo "                 measured table shown by 'ninfer list' (omit for the"
+              echo "                 unit default shape)"
+              echo "  -v, --version show ninfer and engine versions"
+              ;;
+            *)
+              for entry in "''${MODELS[@]}"; do
+                IFS='|' read -r mid name svc port <<< "$entry"
+                if [ "$mid" = "$cmd" ]; then
+                  # Direct model invocation: ninfer <model-id> [C]x<ctx>
+                  if [ $# -gt 2 ]; then
+                    echo "error: unexpected argument '$3'" >&2
+                    exit 2
+                  fi
+                  do_switch "$cmd" "''${2:-}"
+                  exit 0
+                fi
+              done
+              if [ "$cmd" = "<nil>" ] || [ "$cmd" = "nil" ]; then
+                do_switch "<nil>" ""
+                exit 0
+              fi
+              echo "unknown command '$cmd', run 'ninfer -h' for usage" >&2
+              exit 1
+              ;;
+          esac
+          SCRIPT
+                              chmod +x $out/bin/ninfer
+
+                              # Shell completions (2026-11-11 grammar): ids and
+                              # shape tokens only — no descriptions (user request:
+                              # noise-free autosuggestion).
+                              cat << 'ZSH' > $out/share/zsh/site-functions/_ninfer
+                    #compdef ninfer
+
+                    _ninfer() {
+                      local curcontext="$curcontext" state line
+                      typeset -A opt_args
+
+                      local -a commands models shapes
+                      commands=(
+                        'switch:switch active model'
+                        'active:show active model'
+                        'current:show active model'
+                        'list:list models'
+                        'status:show status'
+                        'version:show version'
+                      )
+
+                      models=(
+                        'bonsai2-27b'
+                        'bonsai2-27b-abliterated'
+                        'inkling-2-mini'
+                        'qwen3.8-27b'
+                        'qwen3.8-27b-abliterated'
+                        'qwen3.8-27b-coder390'
+                        'qwen3.8-27b-turbo'
+                        '\<nil\>'
+                        'nil'
+                      )
+
+                      # Per-model shapes: read the model's row from shapes.conf
+                      # (same store file the CLI ships; ninferShapeTable in
+                      # default.nix is the single source of truth). `ninfer switch
+                      # <model> <TAB>` offers ONLY the measured CxCTX shapes for
+                      # THAT model. Fallback: flat union of every model's shapes
+                      # when the row is missing (never offer an empty list).
+                      local -a model_shapes all_shapes
+                      local shapes_conf="$(_ninfer_shapes_conf)"
+                      local mid row
+                      mid="''${words[3]}"
+                      row="$(grep -m1 "^''${mid}|" "$shapes_conf" 2>/dev/null | cut -d'|' -f2)"
+                      if [ -n "$row" ]; then
+                        model_shapes=("''${(@s/,/)row}")
+                      else
+                        all_shapes=($(cut -d'|' -f2 "$shapes_conf" 2>/dev/null | tr ',' ' '))
+                        model_shapes=("''${all_shapes[@]}")
+                      fi
+
+                      _arguments -C \
+                        '-v[show version]' \
+                        '--version[show version]' \
+                        '-h[show help]' \
+                        '--help[show help]' \
+                        '1:command or model:->cmd_or_model' \
+                        '*:args:->args' \
+                        && return 0
+
+                      case "$state" in
+                        cmd_or_model)
+                          _describe -t commands 'command' commands
+                          _describe -t models 'model' models
+                          ;;
+                        args)
+                          case "''${words[2]}" in
+                            switch)
+                              if [ "$CURRENT" -eq 3 ]; then
+                                _describe -t models 'model' models
+                              else
+                                _describe -t shapes 'shape' model_shapes
+                              fi
+                              ;;
+                          esac
+                          ;;
+                      esac
+                    }
+
+                    # Locate the shipped shapes.conf (store path) for completion.
+                    _ninfer_shapes_conf() {
+                      local p
+                      for p in "$(dirname "''${commands[ninfer]}")/../share/ninfer/shapes.conf" \
+                               "@out@/share/ninfer/shapes.conf"; do
+                        [ -f "$p" ] && { echo "$p"; return 0; }
+                      done
+                      return 1
+                    }
+
+                    _ninfer "$@"
+          ZSH
+                    substituteInPlace $out/share/zsh/site-functions/_ninfer \
+                      --replace-fail '@out@' "$out"
+
+                              cat << 'BASH' > $out/share/bash-completion/completions/ninfer
+                    # Per-model shapes for `ninfer switch <model> <TAB>`: read the
+                    # model's row from the shipped shapes.conf (ninferShapeTable in
+                    # default.nix = single source of truth), fall back to the flat
+                    # union when the row is missing. @NINFER_SHAPES_CONF@ is
+                    # substituted to the store path at build time.
+                    _ninfer_completion() {
+                      local cur prev shapes_conf mid row
+                      cur="''${COMP_WORDS[COMP_CWORD]}"
+                      prev="''${COMP_WORDS[COMP_CWORD-1]}"
+                      shapes_conf="@NINFER_SHAPES_CONF@"
+
+                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                      local commands="switch list status active current version"
+
+                      if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
+                        COMPREPLY=( $(compgen -W "$models" -- "$cur") )
+                        return 0
+                      elif [ "$COMP_CWORD" -eq 3 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
+                        mid="''${COMP_WORDS[2]}"
+                        row="$(grep -m1 "^''${mid}|" "$shapes_conf" 2>/dev/null | cut -d'|' -f2 | tr ',' ' ')"
+                        [ -z "$row" ] && row="$(cut -d'|' -f2 "$shapes_conf" 2>/dev/null | tr ',' ' ')"
+                        COMPREPLY=( $(compgen -W "$row" -- "$cur") )
+                        return 0
+                      fi
+
+                      if [ "$COMP_CWORD" -eq 1 ]; then
+                        COMPREPLY=( $(compgen -W "$commands -v --version -h --help $models" -- "$cur") )
+                      fi
+                    }
+
+                    complete -F _ninfer_completion ninfer
+          BASH
+                    substituteInPlace $out/share/bash-completion/completions/ninfer \
+                      --replace-fail '@NINFER_SHAPES_CONF@' "$out/share/ninfer/shapes.conf"
+
+                              cat << 'FISH' > $out/share/fish/vendor_completions.d/ninfer.fish
+                    # Per-model shapes for `ninfer switch <model> <TAB>`: the
+                    # @NINFER_SHAPES_CONF@ placeholder is substituted to the store
+                    # shapes.conf at build time (ninferShapeTable in default.nix =
+                    # single source of truth). Fish evaluates the command
+                    # substitution at completion time, greps the typed model's row,
+                    # and offers ONLY that model's measured CxCTX shapes; the
+                    # fallback term covers unknown models with the flat union.
+                    complete -c ninfer -n "__fish_use_subcommand" -a switch -d "switch active model"
+                    complete -c ninfer -n "__fish_use_subcommand" -a list -d "show models"
+                    complete -c ninfer -n "__fish_use_subcommand" -a status -d "show models"
+                    complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
+                    complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
+                    complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
+                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
+                      -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
+          FISH
+                    substituteInPlace $out/share/fish/vendor_completions.d/ninfer.fish \
+                      --replace-fail '@NINFER_SHAPES_CONF@' "$out/share/ninfer/shapes.conf"
+                              runHook postInstall
         '';
       };
     in {
@@ -1288,7 +1368,10 @@ FISH
         # (60 s wait, then exit 1 = clean skip).
         systemd.services.ninfer-restore = {
           description = "Restore the ninfer model active at last shutdown";
-          after = ["multi-user.target" "network-online.target"];
+          after = [
+            "multi-user.target"
+            "network-online.target"
+          ];
           wants = ["network-online.target"];
           wantedBy = ["multi-user.target"];
           serviceConfig = {
@@ -1343,8 +1426,15 @@ FISH
         # Qwen3.8-27B DFlash2 daemon (port 8092), on-demand since
         # 2026-11-09 (turbo is the boot default; switch with
         # `ninfer Qwen3.8-27B`).
+        # Qwen3.8-27B daemon (port 8092), on-demand only. Conflicts=
+        # CONTRACT: with turbo WantedBy=multi-user.target as the boot
+        # default, every OTHER engine unit must declare Conflicts=
+        # against turbo (one-sided: it stops turbo when restore/CLI
+        # starts it), and turbo must declare Conflicts= against each
+        # on-demand unit so a late pull-in cannot double-start over a
+        # restored model (2026-11-29 boot-order fix).
         systemd.services.ninfer-df2 = {
-          description = "ninfer 0.15.0 Qwen3.8-27B DFlash2";
+          description = "ninfer fork-0.21.0 Qwen3.8-27B DFlash2";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1366,7 +1456,7 @@ FISH
           serviceConfig = {
             Type = "simple";
             User = "ayin"; # artifact tree is ayin-owned; run.sh probes $HOME trees
-            WorkingDirectory = ninferRoot;
+            WorkingDirectory = ninferRootFork;
             # Boot gate: 60 s GPU wait (thunderbolt eGPU enumerates after
             # multi-user.target), then artifact hash verify. Exit 1 = clean
             # skip (undocked / unplugged GPU), no restart storm.
@@ -1378,21 +1468,46 @@ FISH
               done
               # Artifact gate (vendor download-model.sh pins, verified
               # 2026-10-09: sha256 7f2a0086..., 18982458624 bytes).
-              echo "7f2a0086a071ee932c66106e1552d118a85cfec8ddef13c67a54cd64abb39706  ${ninferRoot}/models/qwen3_8_27b.ninfer" \
+              echo "7f2a0086a071ee932c66106e1552d118a85cfec8ddef13c67a54cd64abb39706  ${ninferRootFork}/models/qwen3_8_27b.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
 
-            # Vendor run.sh: tuned profile (dflash2 K=7, 262144 ctx, rk4v4
-            # KV, vision overlay). NINFER_FALLBACK=off keeps the context
-            # honest (omp overclaim = trim-loop; a stepped-down context
-            # would silently diverge from the declared provider window).
-            # NINFER_HOST_STATE_SLOTS=6 + hostkv-shim (2 GiB) = the exact
-            # benchmarked shape (2026-10-12: C6x65k = 769.4 agg tok/s,
-            # 128.2 per-lane); NINFER_SPEC=dflash2 pins the winner lane.
+            # Fork run.sh tuned profile (dflash2, rk4v4 KV, vision
+            # overlay; 2026-11-28 engine swap). NINFER_FALLBACK=off keeps
+            # the context honest (omp overclaim = trim-loop; a
+            # stepped-down context would silently diverge from the
+            # declared provider window). 0.16.0 RENAMED the env var:
+            # NINFER_HOST_STATE_SLOTS is gone from run.sh (0.16.0 release
+            # notes), the fork's passthrough list carries
+            # NINFER_DEVICE_STATE_SLOTS -> --device-state-slots instead.
+            # NINFER_DEVICE_STATE_SLOTS=6 + host-context clamp 0 = the
+            # old benchmarked shape (2026-10-12: C6x65k = 769.4 agg
+            # tok/s, 128.2 per-lane); NINFER_SPEC=dflash2 pins the lane.
             Environment = let
               ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              # fork run.sh passes profile hot-embedding-rows through as
+              # a serve flag; 0.21.0 refuses it for embeddings not
+              # stored as one Q4_G64_FP16 table. Turbo's artifact keeps
+              # q8_g32_fp16 (base/coder390/huihui are q4_g64_fp16,
+              # bonsai2 t2_g128_fp16): NINFER_HOT_EMBEDDING_ROWS=0
+              # (whole table in VRAM, +622 MiB) overrides the profile
+              # value via run.sh's passthrough_value_flags. On the
+              # ninfer-all engine (inkling) the flag is unknown — no
+              # override there.
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=dflash2"
@@ -1404,21 +1519,21 @@ FISH
               "NINFER_CONCURRENCY=6"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=6"
-              "NINFER_SERVER=${ninferRoot}/ninfer-serve.hostkv-shim"
+              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
               "NINFER_MODEL_ID=qwen3.8-27b"
             ];
             # Optional per-shape override written by `ninfer switch -c <ctx>`
-            # (NINFER_CONCURRENCY/CONTEXT/KV_CAPACITY/HOST_STATE_SLOTS).
+            # (NINFER_CONCURRENCY/CONTEXT/KV_CAPACITY/DEVICE_STATE_SLOTS).
             # EnvironmentFile values override the Environment= defaults; the
             # '-' prefix makes a missing file (= default shape) a no-op.
             # Read by the system manager, so unit sandboxing is irrelevant.
             EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2.env";
-            ExecStart = "${ninferRoot}/run.sh qwen38-27b tuned";
+            ExecStart = "${ninferRootFork}/run.sh qwen38-27b tuned";
 
-            # Second belt after the 2 GiB hostkv clamp: throttle at 10G,
-            # hard wall 12G (ninfer.nix oomd history: Psi spikes killed
-            # engines 4x on 2026-10-03).
+            # Second belt after the host-context clamp (0 = on-card):
+            # throttle at 10G, hard wall 12G (ninfer.nix oomd history:
+            # Psi spikes killed engines 4x on 2026-10-03).
             MemoryHigh = "10G";
             MemoryMax = "12G";
             Restart = "on-failure";
@@ -1435,7 +1550,7 @@ FISH
         # on the homelab spec (2026-11-09 user request: turbo is the new
         # default model; DFlash2 moved to on-demand).
         systemd.services.ninfer-df2-turbo = {
-          description = "ninfer 0.15.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
+          description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           wantedBy = ["multi-user.target"];
@@ -1445,24 +1560,42 @@ FISH
             "ninfer-df2.service"
             "ninfer-df2-abliterated.service"
             "ninfer-inkling.service"
+            # 2026-11-29: was missing — with persisted active-model
+            # qwen3.8-27b-coder390, boot started turbo, restore started
+            # coder390 (its Conflicts stops turbo), then turbo's
+            # multi-user.target pull-in re-started turbo over coder390:
+            # boot ended on turbo and `ninfer` showed coder390's entry.
+            "ninfer-df2-coder390.service"
           ];
           serviceConfig = {
             Type = "simple";
             User = "ayin";
-            WorkingDirectory = ninferRoot;
+            WorkingDirectory = ninferRootFork;
             ExecCondition = pkgs.writeShellScript "ninfer-df2-turbo-boot-gate" ''
               i=0
               until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
                 sleep 1
               done
-              echo "794fbbac426e16eb027bb5e683de190346bbd7a38318172553c5e993f7a5a3ce  ${ninferRoot}/models/qwen38_turbo_sm86.ninfer" \
+              echo "794fbbac426e16eb027bb5e683de190346bbd7a38318172553c5e993f7a5a3ce  ${ninferRootFork}/models/qwen38_turbo_sm86.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
             Environment = let
               ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=mtp"
@@ -1474,14 +1607,14 @@ FISH
               "NINFER_CONCURRENCY=6"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=6"
-              "NINFER_SERVER=${ninferRoot}/ninfer-serve.hostkv-shim"
+              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
             EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-turbo.env";
             ExecStart = pkgs.writeShellScript "ninfer-df2-turbo-start" ''
-              export NINFER_MODEL="${ninferRoot}/models/qwen38_turbo_sm86.ninfer"
-              exec ${ninferRoot}/run.sh qwen38-27b tuned
+              export NINFER_MODEL="${ninferRootFork}/models/qwen38_turbo_sm86.ninfer"
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
             '';
             MemoryHigh = "10G";
             MemoryMax = "12G";
@@ -1502,7 +1635,7 @@ FISH
         # contract (C6x65k default; the 2026-10-10 campaign's huihui_abl
         # measured 20 cells on the same recipe).
         systemd.services.ninfer-df2-abliterated = {
-          description = "ninfer 0.15.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
+          description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1515,7 +1648,7 @@ FISH
           serviceConfig = {
             Type = "simple";
             User = "ayin";
-            WorkingDirectory = ninferRoot;
+            WorkingDirectory = ninferRootFork;
             ExecCondition = pkgs.writeShellScript "ninfer-df2-abliterated-boot-gate" ''
               i=0
               until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
@@ -1526,7 +1659,19 @@ FISH
             Environment = let
               ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=mtp"
@@ -1538,14 +1683,14 @@ FISH
               "NINFER_CONCURRENCY=6"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=6"
-              "NINFER_SERVER=${ninferRoot}/ninfer-serve.hostkv-shim"
+              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
             EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-abliterated.env";
             ExecStart = pkgs.writeShellScript "ninfer-df2-abliterated-start" ''
               export NINFER_MODEL="${huihuiAblArtifact}"
-              exec ${ninferRoot}/run.sh qwen38-27b tuned
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
             '';
             MemoryHigh = "10G";
             MemoryMax = "12G";
@@ -1568,7 +1713,7 @@ FISH
         # shape contract (C6x65k default); SHAPES row MEASURED in
         # the 2026-11-14 rerun sweep (see SHAPES comment).
         systemd.services.ninfer-df2-coder390 = {
-          description = "ninfer 0.15.0 Qwen3.8-27B Coder390 (EfficientThink)";
+          description = "ninfer fork-0.21.0 Qwen3.8-27B Coder390 (EfficientThink)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1582,7 +1727,7 @@ FISH
           serviceConfig = {
             Type = "simple";
             User = "ayin";
-            WorkingDirectory = ninferRoot;
+            WorkingDirectory = ninferRootFork;
             ExecCondition = pkgs.writeShellScript "ninfer-df2-coder390-boot-gate" ''
               i=0
               until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
@@ -1593,7 +1738,19 @@ FISH
             Environment = let
               ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=dflash2"
@@ -1612,14 +1769,14 @@ FISH
               "NINFER_CONCURRENCY=6"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=6"
-              "NINFER_SERVER=${ninferRoot}/ninfer-serve.hostkv-shim"
+              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
             EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-coder390.env";
             ExecStart = pkgs.writeShellScript "ninfer-df2-coder390-start" ''
               export NINFER_MODEL="${coder390Artifact}"
-              exec ${ninferRoot}/run.sh qwen38-27b tuned
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
             '';
             MemoryHigh = "10G";
             MemoryMax = "12G";
@@ -1640,7 +1797,7 @@ FISH
         # the 8x262144 champion cell, so the CLI default here is C8 at
         # DEFAULT_CTX with the unit Environment below pinning C8x65536.
         systemd.services.bonsai2 = {
-          description = "ninfer 0.17.2 Ternary Bonsai 2 27B MTP";
+          description = "ninfer fork-0.21.0 Ternary Bonsai 2 27B MTP";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1653,7 +1810,7 @@ FISH
           serviceConfig = {
             Type = "simple";
             User = "ayin";
-            WorkingDirectory = ninferRootV0172;
+            WorkingDirectory = ninferRootFork;
             # Same GPU wait gate as the Qwen units (thunderbolt eGPU
             # enumerates late), then artifact hash verify (manifest
             # 975126774d7e1f9ffa36b654c0a6fc0db42c773ba4dd5f1196a9ddc6a46d4634).
@@ -1663,19 +1820,29 @@ FISH
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
                 sleep 1
               done
-              echo "975126774d7e1f9ffa36b654c0a6fc0db42c773ba4dd5f1196a9ddc6a46d4634  ${ninferRootV0172}/models/bonsai2_27b.ninfer" \
+              echo "975126774d7e1f9ffa36b654c0a6fc0db42c773ba4dd5f1196a9ddc6a46d4634  ${ninferRootFork}/models/bonsai2_27b.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
             Environment = let
-              # v0.17.2 ldd adds libzstd.so.1 vs v0.15.0 (same prism/
-              # driver/ffmpeg/curl pins; zstd from the same nixpkgs rev).
-              ld = lib.concatStringsSep ":" (ninferLibs
-                ++ [
-                  "/run/opengl-driver/lib"
-                  "/nix/store/2a69456iqj6rzzc2ys7l2yypsv1w6l5m-zstd-1.5.7/lib"
-                ]);
+              # 2026-11-28 swap: the old v0.17.2-era zstd store pin is
+              # gone — the fork binary carries its deps via Nix RPATHs
+              # (whether it still links libzstd is decided by its own
+              # pinned nixpkgs closure; see ninferLibs comment).
+              ld = lib.concatStringsSep ":" ninferLibs;
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=mtp"
@@ -1686,11 +1853,12 @@ FISH
               "NINFER_CONCURRENCY=8"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=8"
-              "NINFER_SERVER=${ninferRootV0172}/ninfer-serve.hostkv-shim"
-              # Belt over the shim's --host-context-mib 0 clamp: v0.17.2
-              # defaults this to 8192 MiB pinned host RAM, the oomd
-              # killer shape from 2026-10-08. 0 = everything on card.
+              "NINFER_DEVICE_STATE_SLOTS=8"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
+              # Belt over the shim's --host-context-mib 0 clamp: the
+              # fork's tuned profile defaults this to 8192 MiB pinned
+              # host RAM, the oomd killer shape from 2026-10-08.
+              # 0 = everything on card.
               "NINFER_HOST_CONTEXT_MIB=0"
               "NINFER_MODEL_ID=Ternary-Bonsai-2-27B"
             ];
@@ -1701,8 +1869,8 @@ FISH
               # NINFER_MODEL, so pass the qwen38-27b key and override
               # the artifact — the exact invocation the 2026-11-11
               # VRAM sweep verified for the ternary weights.
-              export NINFER_MODEL="${ninferRootV0172}/models/bonsai2_27b.ninfer"
-              exec ${ninferRootV0172}/run.sh qwen38-27b tuned
+              export NINFER_MODEL="${ninferRootFork}/models/bonsai2_27b.ninfer"
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
             '';
             # Measured worst case 14166 MiB device + engine RSS; the
             # 10G/12G host walls are the second belt after the shim.
@@ -1718,14 +1886,16 @@ FISH
         };
 
         # Ternary Bonsai 2 27B Heretic, CLI id Ternary-Bonsai-2-27B-Heretic-Abliterated
-        # (port 8092), on-demand. Same 0.17.2 engine + shape contract
+        # (port 8092), on-demand. Same fork engine (0.21.0 serves ternary
+        # bonsai2 natively) + shape contract
         # as bonsai2 (MTP3, C8x65536 default, 8x262144 champion); the
         # only delta is the artifact (Heretic LoRA baked into the
         # ternary codes, recipe bonsai2_27b_ternary — see the model
-        # pin comment). MUST stay on 0.17.2: 0.15.0 lacks
-        # t2_g128_fp16 and refuses the container.
+        # pin comment). The 2026-11-28 engine swap removed the old
+        # "MUST stay on 0.17.2" constraint — 0.21.0 has the ternary
+        # t2_g128_fp16 reader the 0.15.0 engine lacked.
         systemd.services.bonsai2-abliterated = {
-          description = "ninfer 0.17.2 Ternary Bonsai 2 27B Heretic MTP";
+          description = "ninfer fork-0.21.0 Ternary Bonsai 2 27B Heretic MTP";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1738,7 +1908,7 @@ FISH
           serviceConfig = {
             Type = "simple";
             User = "ayin";
-            WorkingDirectory = ninferRootV0172;
+            WorkingDirectory = ninferRootFork;
             # Same GPU wait gate, then artifact hash verify (HF LFS oid
             # = repo SHA256SUMS line, audited 2026-11-11).
             ExecCondition = pkgs.writeShellScript "bonsai2-abliterated-boot-gate" ''
@@ -1747,18 +1917,26 @@ FISH
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
                 sleep 1
               done
-              echo "99f94f44bed48892b7c5e1c4dc8349e0db8b4b44d2bd8ad7cd438cfc181de2fd  ${ninferRootV0172}/models/bonsai2_27b_heretic.ninfer" \
+              echo "99f94f44bed48892b7c5e1c4dc8349e0db8b4b44d2bd8ad7cd438cfc181de2fd  ${ninferRootFork}/models/bonsai2_27b_heretic.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
             Environment = let
-              # Identical ldd set to bonsai2 on v0.17.2.
-              ld = lib.concatStringsSep ":" (ninferLibs
-                ++ [
-                  "/run/opengl-driver/lib"
-                  "/nix/store/2a69456iqj6rzzc2ys7l2yypsv1w6l5m-zstd-1.5.7/lib"
-                ]);
+              # Identical ldd set to bonsai2 (fork engine, RPATH-only).
+              ld = lib.concatStringsSep ":" ninferLibs;
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_SPEC=mtp"
@@ -1769,8 +1947,8 @@ FISH
               "NINFER_CONCURRENCY=8"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_HOST_STATE_SLOTS=8"
-              "NINFER_SERVER=${ninferRootV0172}/ninfer-serve.hostkv-shim"
+              "NINFER_DEVICE_STATE_SLOTS=8"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
               # Belt over the shim's --host-context-mib 0 clamp (see
               # bonsai2 unit).
               "NINFER_HOST_CONTEXT_MIB=0"
@@ -1782,8 +1960,8 @@ FISH
               # only) BEFORE honoring NINFER_MODEL — pass the
               # qwen38-27b key and override the artifact (same
               # invocation as the bonsai2 unit).
-              export NINFER_MODEL="${ninferRootV0172}/models/bonsai2_27b_heretic.ninfer"
-              exec ${ninferRootV0172}/run.sh qwen38-27b tuned
+              export NINFER_MODEL="${ninferRootFork}/models/bonsai2_27b_heretic.ninfer"
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
             '';
             # Sibling artifact measured 14166 MiB device peak at
             # C8x262144; identical walls as bonsai2.
@@ -1851,7 +2029,19 @@ FISH
                 "${pkgs.zlib}/lib"
               ];
             in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  # fork run.sh (0.21.0) shells out: profile_value/banner
+                  # sed+grep (245/917/919/922/935), env-name tr (770).
+                  # 0.15.0 unit script needed neither — units on the old
+                  # engine booted with bash+coreutils only.
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
               "NINFER_MODEL_ID=inkling-2-mini"

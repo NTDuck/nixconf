@@ -17,6 +17,37 @@ Z = per-agent decode tok/s (up = faster), X = context, Y = parallelism k. One su
 ![surf3d_qwen3.6-35b-a3b](engines-2026-10/results/surf3d_qwen3.6-35b-a3b.png)
 ![surf3d_qwen3.8-27b](engines-2026-10/results/surf3d_qwen3.8-27b.png)
 
+## NTDuck fork 0.21.0 — bonsai2-27b shape ladder (2026-11-30)
+
+The NTDuck fork (`github.com/NTDuck/ninfer-3090`, `fork-0.21.0-rtx3090-d4acf226`, GDN
+record-capacity-64 patch — commit `c830b1c9`) replaced ashalliants 0.15.0/0.17.2 as the
+host engine generation on 2026-11-28 (see nixconf ninfer module header). C>8 lanes are
+live for the first time on this card; MTP spec enabled (`--spec mtp`, per-C draft-token
+clamp `max(1, min(3, 128/C - 1))`, `NINFER_DEVICE_STATE_SLOTS` per C).
+
+Full conc×ctx ladder for `Ternary-Bonsai-2-27B` (per-agent decode tok/s / peak VRAM MiB;
+greedy; engine-only + ~150 MiB desktop; unit caps MemoryHigh=10G/MemoryMax=12G):
+
+| ctx | C48 | C32 | C24 | C16 | C12 | C8 | C7 | C6 | C5 | C4 | C3 | C2 | C1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 16k | 140.8/16330 | 204.1/13862 | 206.7/12458 | 210.7/11074 | 217.2/10388 | 204.4/9706 | 204.4/9536 | 210.4/9364 | 204.5/9196 | 204.5/9026 | 204.6/8856 | 204.6/8688 | 222.6/8520 |
+| 32k | 131.0/16628 | 168.1/14158 | 168.2/12756 | 169.2/11372 | 168.3/10686 | 168.0/10004 | 169.1/9834 | 169.0/9660 | 168.4/9492 | 169.0/9322 | 170.2/9152 | 169.3/8984 | 169.5/8816 |
+| 65k | 113.6/17222 | 141.1/14754 | 143.2/13352 | 141.8/11966 | 144.1/11280 | 139.5/10598 | 136.0/10428 | 135.3/10256 | 136.1/10088 | 135.5/9918 | 134.9/9748 | 140.7/9580 | 135.2/9412 |
+| 131k | 93.7/18412 | 114.8/15944 | 114.9/14542 | 115.2/13156 | 113.3/12470 | 114.8/11788 | 116.5/11618 | 114.7/11446 | 113.2/11278 | 116.4/11110 | 119.4/10940 | 116.4/10770 | 116.6/10602 |
+| 262k | — | 82.0/18324 | 82.2/16922 | 84.6/15538 | 84.0/14850 | 83.8/14168 | 83.1/13998 | 83.2/13826 | 83.2/13658 | 81.4/13490 | 84.0/13320 | 80.6/13150 | 83.7/12982 |
+
+Failed cells: **C64 refused/OOM-killed at every ctx** (16k = systemd-oomd kill at the 12G
+MemoryMax; larger ctx = engine refusals); **C48 refused at 262k** (peak would exceed the
+12G cap). 327k not measured for bonsai2 (inkling-only column in the CLI matrix).
+
+Frontier: 16k peak C1 222.6 (C12 217.2 at 10.4 GiB is the practical multi-agent pick);
+32k flat ~169 (C3 170.2 peak); 65k C12 144.1; 131k C3 119.4; 262k C16 84.6. Per-agent
+throughput is nearly C-invariant up to the KV-pressure knee (~C24 at 16k, ~C32 at 32k),
+then decays ~20-45% to the max measured C.
+
+Raw data: `engines-2026-10/results/ninfer-fork-shape-sweep.json` (+ `.log`);
+harness: `engines-2026-10/ninfer_fork_shape_sweep.py`.
+
 ## bonsai2-27b
 
 ### `ninfer-all-b2`
