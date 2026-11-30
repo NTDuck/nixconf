@@ -38,6 +38,12 @@
         pkgs.libdrm
         pkgs.libnotify
         pkgs.libuuid
+        # TeraBoxHost (device-info helper) dlopens libpci.so.3 by bare
+        # name at startup; without it on LD_LIBRARY_PATH it exits 0 after
+        # scanning /proc and the main process quits with it (2026-11-30:
+        # 136 openat ENOENT attempts then silent exit — "terabox opens
+        # nothing"). pciutils provides libpci.so.3.
+        pkgs.pciutils
         pkgs.libxkbcommon
         pkgs.mesa
         pkgs.nspr
@@ -104,6 +110,19 @@
           cp unpacked/usr/share/applications/terabox.desktop $out/share/applications/
           cp unpacked/usr/share/icons/hicolor/scalable/apps/terabox.svg \
             $out/share/icons/hicolor/scalable/apps/
+          # browser_engine_global_init runs a version-check helper whose
+          # failure path calls exit(0) mid-'ready' — on this box the
+          # check fails and the app dies silently right after printing
+          # "ndevice name: …" (2026-11-30 forensics: LD_PRELOAD exit()
+          # backtrace → libbrowserengine.so global_init+0x5ee → call
+          # 0x11a050 → test al → jmp exit@plt at 0x11a06c; the check fn
+          # at 0x119480 is a std::string("version") config lookup).
+          # Forcing the check fn to return true (mov eax,1; ret) makes
+          # the app start and run normally (verified: renderer + network
+          # service + engine 2.0.0.30 banner + live web traffic).
+          # Offset = .text vaddr (section maps 1:1 in that region).
+          printf '\xb8\x01\x00\x00\x00\xc3' | dd of=$out/opt/TeraBox/libbrowserengine.so \
+            bs=1 seek=$((0x119480)) conv=notrunc status=none
           # Upstream's own desktop entry ships --no-sandbox (no setuid
           # chrome-sandbox dance on NixOS).
           # libPath (see above) covers the .node addon dlopen class;
