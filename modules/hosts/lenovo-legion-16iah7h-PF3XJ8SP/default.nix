@@ -22,9 +22,9 @@
       den.aspects.apps.editors.zed-editor
       den.aspects.apps.editors.openidea
       # luciole (2026-11-30 user request): replaces nemo as the legion
-      # file manager; nemo remains installed via the umbrella.
+      # file manager (nemo removed from this host list; other hosts
+      # still get it via the file-managers umbrella).
       den.aspects.apps.file-managers.luciole
-      den.aspects.apps.file-managers.nemo
       den.aspects.apps.file-managers.tfm
       den.aspects.apps.file-managers.yazi
       # glow (2026-11-11 user request): markdown renderer (also yazi previewer).
@@ -32,6 +32,9 @@
       # herdr (2026-11-27 user request): terminal multiplexer for coding
       # agents; legion is the agent workstation.
       den.aspects.apps.herdr
+      # openrig (2026-11-28 user request): agent-team harness (rig CLI +
+      # TUI + daemon); legion is the agent workstation.
+      den.aspects.apps.openrig
       # terabox (2026-11-25 user request): official TeraBox desktop client.
       den.aspects.apps.terabox
       den.aspects.apps.gaming.itch
