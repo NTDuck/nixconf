@@ -1,4 +1,4 @@
-{den, ...}: {
+{ den, ... }: {
   den.aspects.apps = {
     includes = [
       den.aspects.apps.browsers
@@ -31,6 +31,9 @@
       # herdr (2026-11-27 user request): agent-terminal multiplexer; HM
       # option vendored here (upstream module is HM-master-only).
       den.aspects.apps.herdr
+      # openrig (2026-11-28 user request): agent-team harness (rig CLI +
+      # TUI + daemon); packaged from source in openrig.nix (not in nixpkgs).
+      den.aspects.apps.openrig
     ];
   };
 }
