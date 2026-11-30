@@ -405,15 +405,19 @@
       # extraction, fish 4.9.3).
       # 2026-11-30: `list` reworked to the measured-matrix layout (user
       # spec): MAX CONCURRENCY / THROUGHPUT (t/s) column groups over the
-      # six canonical ctxs, `│` split, `─` rule with `┼`, `*` active-row
-      # marker (ASCII, byte-pad-safe — `●` was ambiguous-width in narrow
-      # terminals), `-` unmeasured cells; <nil> row + ACTIVE: section
-      # dropped (`switch <nil>` usage text unchanged). shapes_column kept
-      # for the do_switch "measured:" error lines. Same day: SHAPES +
-      # ninferShapeTable filled with the full 2026-11-30 fork ladder
-      # (bonsai2 13 cells x 4 ctxs + 262k C32..C1; engine c830b1c9) and
-      # bonsai2's bare-switch default moved 8x262144 -> 16x262144 (262k
-      # champion: 84.6 t/s).
+      # six canonical ctxs, `│` split, `─` rule with `┼`, `-` unmeasured
+      # cells; <nil> row + ACTIVE: section dropped (`switch <nil>` usage
+      # text unchanged). shapes_column kept for the do_switch "measured:"
+      # error lines. Same day: SHAPES + ninferShapeTable filled with the
+      # full 2026-11-30 fork ladder (bonsai2 13 cells x 4 ctxs + 262k
+      # C32..C1; engine c830b1c9) and bonsai2's bare-switch default moved
+      # 8x262144 -> 16x262144 (262k champion: 84.6 t/s). Later that day
+      # (second user spec): full box borders (┌┐└┘/├┤), CONTEXT label row
+      # under the header, │ separators between MODEL and both groups on
+      # every line, left-aligned labels, `*` marker removed (activity =
+      # bold row), and the active model's LIVE running shape highlighted
+      # reverse-video — conc cell = /props total_slots, tps cell = the
+      # measured tok/s at that exact (conc, ctx), '-' when unmeasured.
       ninfer = pkgs.stdenv.mkDerivation {
         pname = "ninfer";
         version = "1.0.0";
@@ -658,16 +662,21 @@
           # 2026-11-30 matrix rework (user spec): `ninfer list` renders a
           # fixed-column matrix of MEASURED shapes — "MAX CONCURRENCY" and
           # "THROUGHPUT (t/s)" column groups over the six canonical ctxs
-          # (16k 32k 65k 131k 262k 327k), split by `│`, ruled by `─` with a
-          # `┼` at the split, `*` on the active row, numbers right-aligned,
-          # `-` for unmeasured cells. Padding is printf %*s (byte-wise) so
-          # only ASCII is ever padded; the `*` marker and the rule glyphs
-          # are the only non-ASCII output. Same-day alignment fix: column
-          # widths grow to fit the ctx labels (131k+ = 4 chars), and
-          # L1/R1 = Σw + (ctxs-1)*2 + 1 — the exact byte stride the data
-          # rows emit — so header1, sub-header, rule ┼, and row │ share
-          # one column. The <nil> row and the old ACTIVE: section are
-          # gone (`switch <nil>` usage text stays).
+          # (16k 32k 65k 131k 262k 327k). Same-day user rework: full box
+          # drawing — outer borders (┌┐└┘), a │ vertical separator between
+          # the MODEL column and the groups and between the two groups on
+          # EVERY line, a CONTEXT label row under the header separated by
+          # its own rule, left-aligned labels/titles, and no `*` marker on
+          # the active row. The active model's row stays bold; its CURRENT
+          # running shape's two cells (concurrency + throughput at the
+          # running ctx) are reverse-video: the conc cell shows the LIVE
+          # slot count from /props (not the column max), the tps cell shows
+          # the measured tok/s at that exact (conc, ctx) — the "current"
+          # truth, while every other cell keeps the per-ctx maxima. Padding
+          # is printf %*s (byte-wise) so only ASCII is ever padded; escapes
+          # wrap already-padded ASCII, never pad through them. The <nil>
+          # row and the old ACTIVE: section are gone (`switch <nil>` usage
+          # text stays).
           list_contexts=(16384 32768 65536 131072 262144 327680)
           ctx_label() {
             case "$1" in
@@ -695,6 +704,52 @@
             [ -n "$best_c" ] || { echo "- -"; return 0; }
             echo "$best_c ''${best_tps:--}"
           }
+          # Echo the measured tps for the EXACT (mid, conc, ctx) cell, or
+          # fail. Used for the active model's current-shape cell.
+          tps_for_shape() {
+            local specs pair ctxv c peak tps
+            specs="$(shapes_for "$1")" || return 1
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              if [ "$ctxv" = "$3" ] && [ "$c" = "$2" ] && [ -n "$tps" ] && [ "$tps" != 0 ]; then
+                echo "$tps"
+                return 0
+              fi
+            done
+            return 1
+          }
+          # Echo "conc ctx" the ACTIVE model is actually RUNNING: /props is
+          # the engine's own truth (total_slots = concurrency,
+          # default_generation_settings.n_ctx = context); fallback chain:
+          # shape override file → model default shape. Empty on any failure.
+          running_shape() {
+            local mid="$1" svc="$2" port="$3" props c ctx
+            props="$(${pkgs.curl}/bin/curl -s -m 0.5 "http://127.0.0.1:''${port}/props" 2>/dev/null || true)"
+            if [ -n "$props" ]; then
+              c="$(printf '%s' "$props" | ${pkgs.jq}/bin/jq -r '.total_slots // empty' 2>/dev/null || true)"
+              ctx="$(printf '%s' "$props" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true)"
+              if [ -n "$c" ] && [ -n "$ctx" ]; then
+                echo "''${c} ''${ctx}"
+                return 0
+              fi
+            fi
+            local entry emid ename esvc eport
+            for entry in "''${MODELS[@]}"; do
+              IFS='|' read -r emid ename esvc eport <<< "$entry"
+              [ "$emid" = "$mid" ] || continue
+              local env_file="/var/lib/ninfer/shape-''${esvc%.service}.env"
+              if [ -r "$env_file" ]; then
+                c="$(sed -n 's/^NINFER_CONCURRENCY=//p' "$env_file" 2>/dev/null | head -1)"
+                ctx="$(sed -n 's/^NINFER_CONTEXT=//p' "$env_file" 2>/dev/null | head -1)"
+                if [ -n "$c" ] && [ -n "$ctx" ]; then
+                  echo "''${c} ''${ctx}"
+                  return 0
+                fi
+              fi
+              break
+            done
+            echo "$(default_shape_for "$mid")"
+          }
           repeat() { printf -v "''$1" '%*s' "$2" ""; }
           show_list() {
             local active_mid
@@ -705,19 +760,30 @@
               IFS='|' read -r mid name svc port <<< "$entry"
               ids+=("$mid")
             done
+            # Current running shape of the active model (empty if none
+            # active): "conc ctx".
+            local run_conc="" run_ctx="" run_svc="" run_port=""
+            if [ -n "$active_mid" ]; then
+              for entry in "''${MODELS[@]}"; do
+                IFS='|' read -r mid name run_svc run_port <<< "$entry"
+                [ "$mid" = "$active_mid" ] && break
+              done
+              read -r run_conc run_ctx <<< "$(running_shape "$active_mid" "$run_svc" "$run_port" 2>/dev/null || true)"
+            fi
             # Column widths: model col fits IDs; numeric cols start at 3
             # and grow to fit measured cells.
             local w_id=5
             for i in "''${!ids[@]}"; do
               [ ''${#ids[$i]} -gt $w_id ] && w_id=''${#ids[$i]}
             done
-            local model_col=$((2 + w_id))  # * / two-space marker + id
             local ctxs=6 j conc tps lab
             local w_conc=() w_tps=()
             for ((j = 0; j < ctxs; j++)); do
               w_conc[j]=3; w_tps[j]=3
             done
-            # Measure max cell width per column across all rows first.
+            # Measure max cell width per column across all rows first. The
+            # active row's current-shape cell can exceed the column max
+            # (live slot count), so width-scan includes it.
             for i in "''${!ids[@]}"; do
               for ((j = 0; j < ctxs; j++)); do
                 read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
@@ -725,86 +791,111 @@
                 [ ''${#tps} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#tps}
               done
             done
-            # 2026-11-30 fix: grow widths for the ctx labels too
-            # (131k/262k/327k = 4 chars). The old 3-wide columns overflowed
-            # under 4-char labels, pushing every later label and the
-            # closing │ right by one char — the header drifted off the
-            # rule ┼ and the row │s.
+            # Grow widths for the ctx labels too (131k/262k/327k = 4 chars)
+            # and for the running shape's cells (live conc can exceed every
+            # measured max, e.g. slots bumped above the table).
             for ((j = 0; j < ctxs; j++)); do
               lab="$(ctx_label "''${list_contexts[$j]}")"
               [ ''${#lab} -gt ''${w_conc[$j]} ] && w_conc[j]=''${#lab}
               [ ''${#lab} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#lab}
             done
-            # 2026-11-30 fix: L1/R1 are the full region widths from the
-            # first cell to the closing │ — Σw + (ctxs-1)*2 (inter-cell
-            # gutters: each cell printf adds a trailing space, plus the
-            # extra ' ' separator) + 1 (trailing space before │). The old
-            # formula counted one space per non-last cell only, leaving
-            # header1 glued to `│` and the rule ┼ 5 chars left of the row
-            # │s. `pad` right-aligns the title text; max(.., 0) guards
-            # negative widths.
-            local L1=0 R1=0 pad
+            local cur_col=-1
             for ((j = 0; j < ctxs; j++)); do
-              L1=$((L1 + w_conc[j]))
-              R1=$((R1 + w_tps[j]))
+              if [ "$run_ctx" = "''${list_contexts[$j]}" ]; then cur_col=$j; fi
             done
-            L1=$((L1 + (ctxs - 1) * 2 + 1))
-            R1=$((R1 + (ctxs - 1) * 2 + 1))
-            pad=$((model_col + 2 + L1 - 15)); ((pad < 0)) && pad=0
-            printf '%*s%s│ ' "$pad" "" "MAX CONCURRENCY"
-            pad=$((R1 - 16)); ((pad < 0)) && pad=0
-            printf '%*s%s\n' "$pad" "" "THROUGHPUT (t/s)"
-            # Sub-header: ctx labels in both groups, single `│ ` split.
-            printf '%-*s  ' "$model_col" "MODEL"
+            if [ "$cur_col" -ge 0 ]; then
+              [ ''${#run_conc} -gt ''${w_conc[$cur_col]} ] && w_conc[cur_col]=''${#run_conc}
+              local cur_tps="-"
+              cur_tps="$(tps_for_shape "$active_mid" "$run_conc" "$run_ctx" 2>/dev/null || echo "-")"
+              [ ''${#cur_tps} -gt ''${w_tps[$cur_col]} ] && w_tps[cur_col]=''${#cur_tps}
+            fi
+            # Region widths: every cell prints w+1 (text + trailing space),
+            # so L1 = Σ(w+1). Line shape:
+            #   │ <id> │ L-cells…│ R-cells…│
+            # = '│ ' + w_id + ' │ ' + L1 + '│ ' + R1 + '│'. The rules span
+            # the flanking spaces around each │: ─×(w_id+2), ─×(L1+2), etc.
+            local L1=0 R1=0
             for ((j = 0; j < ctxs; j++)); do
-              printf '%*s ' "''${w_conc[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
-              [ $((j + 1)) -lt $ctxs ] && printf ' '
+              L1=$((L1 + w_conc[j] + 1))
+              R1=$((R1 + w_tps[j] + 1))
+            done
+            # Border row: $1=left ┌/├/└, $2..$4=junctions ┬/┼/┴, $5=right ┐/┤/┘.
+            border_row() {
+              local seg_m seg_l seg_r
+              # Spans between junctions: the model region has explicit
+              # spaces both sides of the id ('│ 23 │' → w_id+2), while each
+              # numeric region is ' │ ' + Σ(w+1) + '│' → L1+1/R1+1 (the
+              # cell's own trailing space closes the region).
+              repeat seg_m $((w_id + 2)); seg_m="''${seg_m// /─}"
+              repeat seg_l $((L1 + 1)); seg_l="''${seg_l// /─}"
+              repeat seg_r $((R1 + 1)); seg_r="''${seg_r// /─}"
+              printf '%s%s%s%s%s%s%s\n' "$1" "$seg_m" "$2" "$seg_l" "$3" "$seg_r" "$4"
+            }
+            # Top border + header (titles LEFT-aligned per 2026-11-30 spec).
+            border_row '┌' '┬' '┬' '┐'
+            printf '│ %-*s │ %-*s│ %-*s│\n' "$w_id" "MODEL" "$L1" "MAX CONCURRENCY" "$R1" "THROUGHPUT (t/s)"
+            border_row '├' '┼' '┼' '┤'
+            # CONTEXT row: ctx labels, left-aligned, both groups. Trailing
+            # space after the last label matches the data rows' cell+space
+            # stride (L1 = Σ(w+1)).
+            printf '│ %-*s │ ' "$w_id" ""
+            for ((j = 0; j < ctxs; j++)); do
+              printf '%-*s ' "''${w_conc[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
             done
             printf '│ '
             for ((j = 0; j < ctxs; j++)); do
-              printf '%*s ' "''${w_tps[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
-              [ $((j + 1)) -lt $ctxs ] && printf ' '
+              printf '%-*s ' "''${w_tps[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
             done
-            printf '\n'
-            # Rule: ─ across the model gutter and the left group, ┼ at
-            # the split, ─ across the right group. model_col+2+L1 dashes
-            # puts ┼ exactly under the │ column shared by header1,
-            # sub-header, and rows.
-            printf '─%.0s' $(seq 1 $((model_col + 2 + L1)))
-            printf '┼'
-            repeat rule_r "$R1"; printf '%s\n' "''${rule_r// /─}"
-            # Rows: MODELS order (alphabetical), active row bold. The
-            # active marker is ASCII `* ` (1 byte — byte-pad-safe; the old
-            # `●` is 3-byte UTF-8 and ambiguous-width in common fonts,
-            # which wrapped the bold row in narrow terminals). Both
-            # branches end with the 2-space gutter the sub-header prints,
-            # so the first numeric cell lands under the first ctx label
-            # byte-for-byte.
+            printf '│\n'
+            border_row '├' '┼' '┼' '┤'
+            # Data rows: MODELS order (alphabetical); active row bold, its
+            # current-shape cells reverse-video. The `*` marker is gone
+            # (2026-11-30): activity = bold row + the highlighted live
+            # cells. Every cell is padded to width FIRST via printf -v
+            # (ASCII only, `-` unmeasured cells included — no arithmetic on
+            # cell text), and escapes wrap the already-padded string, so
+            # padding never counts escape bytes and alignment survives.
             for i in "''${!ids[@]}"; do
               local is_active=0
               [ "''${ids[$i]}" = "$active_mid" ] && is_active=1
               if ((is_active)); then
-                printf '* \033[1m%-*s\033[0m  ' "$w_id" "''${ids[$i]}"
+                printf '│ \033[1m%-*s\033[0m │ ' "$w_id" "''${ids[$i]}"
               else
-                printf '  %-*s  ' "$w_id" "''${ids[$i]}"
+                printf '│ %-*s │ ' "$w_id" "''${ids[$i]}"
               fi
+              # Left group: MAX CONCURRENCY cells, then the group
+              # separator, then the THROUGHPUT cells — two passes so the
+              # groups land either side of the mid `│`.
               for ((j = 0; j < ctxs; j++)); do
                 read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
-                printf '%*s ' "''${w_conc[$j]}" "$conc"
-                ((j + 1 < ctxs)) && printf ' '
+                ((is_active)) && [ "$j" = "$cur_col" ] && conc="$run_conc"
+                printf -v cell_c '%*s' "''${w_conc[$j]}" "$conc"
+                if ((is_active)) && [ "$j" = "$cur_col" ]; then
+                  # Current shape: LIVE slot count, reverse-video.
+                  printf '\033[1;7m%s\033[0m ' "$cell_c"
+                elif ((is_active)); then
+                  printf '\033[1m%s\033[0m ' "$cell_c"
+                else
+                  printf '%s ' "$cell_c"
+                fi
               done
               printf '│ '
               for ((j = 0; j < ctxs; j++)); do
                 read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
-                printf '%*s ' "''${w_tps[$j]}" "$tps"
-                ((j + 1 < ctxs)) && printf ' '
+                ((is_active)) && [ "$j" = "$cur_col" ] && tps="$cur_tps"
+                printf -v cell_t '%*s' "''${w_tps[$j]}" "$tps"
+                if ((is_active)) && [ "$j" = "$cur_col" ]; then
+                  # ...and the measured tps of that exact (conc, ctx).
+                  printf '\033[1;7m%s\033[0m ' "$cell_t"
+                elif ((is_active)); then
+                  printf '\033[1m%s\033[0m ' "$cell_t"
+                else
+                  printf '%s ' "$cell_t"
+                fi
               done
-              if ((is_active)); then
-                printf '\033[0m\n'
-              else
-                printf '\n'
-              fi
+              printf '│\n'
             done
+            border_row '└' '┴' '┴' '┘'
           }
 
           service_for() {
