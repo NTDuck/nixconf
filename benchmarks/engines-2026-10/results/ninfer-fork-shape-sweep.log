@@ -1,0 +1,88 @@
+[23:09:41] sweep: stopping any active engine before start
+[09:18:04] sweep: stopping any active engine before start
+[09:23:53] bonsai2-27b 16384: C64 FAILED to start (OOM/refusal)
+[09:27:25] sweep: stopping any active engine before start
+[09:29:42] sweep: stopping any active engine before start
+[09:35:31] bonsai2-27b 16384: C64 FAILED to start (OOM/refusal)
+[09:51:57] bonsai2-27b 16384: C48 OK tps=140.7 peak=16330MiB
+[10:02:58] bonsai2-27b 16384: C32 OK tps=203.3 peak=13862MiB
+[10:11:27] bonsai2-27b 16384: C24 OK tps=209.8 peak=12540MiB
+[10:17:29] bonsai2-27b 16384: C16 OK tps=214.3 peak=11270MiB
+[10:22:17] bonsai2-27b 16384: C12 OK tps=177.9 peak=12504MiB
+[10:25:58] bonsai2-27b 16384: C8 OK tps=155.6 peak=12281MiB
+[10:30:49] bonsai2-27b 16384: C7 FAILED to start (OOM/refusal)
+[10:35:40] bonsai2-27b 16384: C6 FAILED to start (OOM/refusal)
+[10:40:32] bonsai2-27b 16384: C5 FAILED to start (OOM/refusal)
+[10:44:03] sweep: stopping any active engine before start
+[10:49:58] bonsai2-27b 16384: C64 FAILED to start (OOM/refusal)
+[11:06:20] bonsai2-27b 16384: C48 OK tps=140.8 peak=16330MiB
+[11:17:21] bonsai2-27b 16384: C32 OK tps=204.1 peak=13862MiB
+[11:25:53] bonsai2-27b 16384: C24 OK tps=206.7 peak=12458MiB
+[11:31:56] bonsai2-27b 16384: C16 OK tps=210.7 peak=11074MiB
+[11:36:40] bonsai2-27b 16384: C12 OK tps=217.2 peak=10388MiB
+[11:40:12] bonsai2-27b 16384: C8 OK tps=204.4 peak=9706MiB
+[11:43:26] bonsai2-27b 16384: C7 OK tps=204.4 peak=9536MiB
+[11:46:16] bonsai2-27b 16384: C6 OK tps=210.4 peak=9364MiB
+[11:48:47] bonsai2-27b 16384: C5 OK tps=204.5 peak=9196MiB
+[11:51:02] bonsai2-27b 16384: C4 OK tps=204.5 peak=9026MiB
+[11:52:56] bonsai2-27b 16384: C3 OK tps=204.6 peak=8856MiB
+[11:54:31] bonsai2-27b 16384: C2 OK tps=204.6 peak=8688MiB
+[11:55:40] bonsai2-27b 16384: C1 OK tps=222.6 peak=8520MiB
+[12:00:32] bonsai2-27b 32768: C64 FAILED to start (OOM/refusal)
+[12:37:22] bonsai2-27b 32768: C48 OK tps=131.0 peak=16628MiB
+[13:01:45] bonsai2-27b 32768: C32 OK tps=168.1 peak=14158MiB
+[13:20:05] bonsai2-27b 32768: C24 OK tps=168.2 peak=12756MiB
+[13:32:25] bonsai2-27b 32768: C16 OK tps=169.2 peak=11372MiB
+[13:42:00] bonsai2-27b 32768: C12 OK tps=168.3 peak=10686MiB
+[13:48:21] bonsai2-27b 32768: C8 OK tps=168.0 peak=10004MiB
+[13:53:56] bonsai2-27b 32768: C7 OK tps=169.1 peak=9834MiB
+[13:58:46] bonsai2-27b 32768: C6 OK tps=169.0 peak=9660MiB
+[14:03:15] bonsai2-27b 32768: C5 OK tps=168.4 peak=9492MiB
+[14:06:58] bonsai2-27b 32768: C4 OK tps=169.0 peak=9322MiB
+[14:10:07] bonsai2-27b 32768: C3 OK tps=170.2 peak=9152MiB
+[14:12:18] bonsai2-27b 32768: C2 OK tps=169.3 peak=8984MiB
+[14:13:36] bonsai2-27b 32768: C1 OK tps=169.5 peak=8816MiB
+[14:18:24] bonsai2-27b 65536: C64 FAILED to start (OOM/refusal)
+[14:59:45] bonsai2-27b 65536: C48 OK tps=113.6 peak=17222MiB
+[15:41:00] bonsai2-27b 65536: C32 OK tps=141.1 peak=14754MiB
+[16:22:08] bonsai2-27b 65536: C24 OK tps=143.2 peak=13352MiB
+[16:49:47] bonsai2-27b 65536: C16 OK tps=141.8 peak=11966MiB
+[17:10:23] bonsai2-27b 65536: C12 OK tps=144.1 peak=11280MiB
+[17:24:24] bonsai2-27b 65536: C8 OK tps=139.5 peak=10598MiB
+[17:37:03] bonsai2-27b 65536: C7 OK tps=136.0 peak=10428MiB
+[17:47:49] bonsai2-27b 65536: C6 OK tps=135.3 peak=10256MiB
+[17:56:29] bonsai2-27b 65536: C5 OK tps=136.1 peak=10088MiB
+[18:03:15] bonsai2-27b 65536: C4 OK tps=135.5 peak=9918MiB
+[18:08:25] bonsai2-27b 65536: C3 OK tps=134.9 peak=9748MiB
+[18:11:16] bonsai2-27b 65536: C2 OK tps=140.7 peak=9580MiB
+[18:12:52] bonsai2-27b 65536: C1 OK tps=135.2 peak=9412MiB
+[18:17:40] bonsai2-27b 131072: C64 FAILED to start (OOM/refusal)
+[18:59:30] bonsai2-27b 131072: C48 OK tps=93.7 peak=18412MiB
+[19:41:16] bonsai2-27b 131072: C32 OK tps=114.8 peak=15944MiB
+[20:22:25] bonsai2-27b 131072: C24 OK tps=114.9 peak=14542MiB
+[21:03:35] bonsai2-27b 131072: C16 OK tps=115.2 peak=13156MiB
+[21:44:45] bonsai2-27b 131072: C12 OK tps=113.3 peak=12470MiB
+[22:17:59] bonsai2-27b 131072: C8 OK tps=114.8 peak=11788MiB
+[22:48:00] bonsai2-27b 131072: C7 OK tps=116.5 peak=11618MiB
+[23:13:22] bonsai2-27b 131072: C6 OK tps=114.7 peak=11446MiB
+[23:33:13] bonsai2-27b 131072: C5 OK tps=113.2 peak=11278MiB
+[23:48:42] bonsai2-27b 131072: C4 OK tps=116.4 peak=11110MiB
+[23:58:31] bonsai2-27b 131072: C3 OK tps=119.4 peak=10940MiB
+[00:05:46] bonsai2-27b 131072: C2 OK tps=116.4 peak=10770MiB
+[00:08:09] bonsai2-27b 131072: C1 OK tps=116.6 peak=10602MiB
+[00:12:58] bonsai2-27b 262144: C64 FAILED to start (OOM/refusal)
+[00:17:46] bonsai2-27b 262144: C48 FAILED to start (OOM/refusal)
+[00:58:55] bonsai2-27b 262144: C32 OK tps=82.0 peak=18324MiB
+[01:40:04] bonsai2-27b 262144: C24 OK tps=82.2 peak=16922MiB
+[02:21:12] bonsai2-27b 262144: C16 OK tps=84.6 peak=15538MiB
+[03:02:19] bonsai2-27b 262144: C12 OK tps=84.0 peak=14850MiB
+[03:43:26] bonsai2-27b 262144: C8 OK tps=83.8 peak=14168MiB
+[04:24:32] bonsai2-27b 262144: C7 OK tps=83.1 peak=13998MiB
+[05:05:39] bonsai2-27b 262144: C6 OK tps=83.2 peak=13826MiB
+[05:46:46] bonsai2-27b 262144: C5 OK tps=83.2 peak=13658MiB
+[06:25:17] bonsai2-27b 262144: C4 OK tps=81.4 peak=13490MiB
+[06:52:41] bonsai2-27b 262144: C3 OK tps=84.0 peak=13320MiB
+[07:06:07] bonsai2-27b 262144: C2 OK tps=80.6 peak=13150MiB
+[07:10:54] bonsai2-27b 262144: C1 OK tps=83.7 peak=12982MiB
+[07:11:07] sweep: restoring ninfer-df2-turbo (persisted active model: qwen3.8-27b-turbo)
+[07:11:52] sweep complete
