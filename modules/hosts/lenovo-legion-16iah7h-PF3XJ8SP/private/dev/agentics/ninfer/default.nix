@@ -10,9 +10,11 @@
 # 382acbeb81f7fd94, user directive, flake input `ninfer-3090`. The six
 # non-inkling units now run the fork's run.sh + profiles from one
 # engine root (ninferRootFork); the inkling unit stays on ninferRootAll
-# byte-identical. The SHAPES array + ninferShapeTable rows below are
-# the OLD engines' (v0.15.0/v0.17.2) measurements — PENDING RE-SWEEP on
-# the fork engine; values intentionally unchanged until then.
+# byte-identical. The SHAPES array + ninferShapeTable rows below carry
+# the 2026-11-30/12-01 fork granular sweep (engine
+# fork-0.21.0-rtx3090-a9e541485, after the d4acf226→a9e541485 re-rebase
+# picked up upstream #671's dense C>8 refusal); all Qwen units run
+# one champion shape each (defaults 4x65536 dense / 8x65536 MTP).
 # DFlash2 server, added 2026-10-09 from the engines-2026-10 benchmark:
 # the Qwen-arm winner on BOTH criteria — peak 162.7 tok/s per-agent
 # (fresh C1) and high-parallelism x deep-ctx (C6x65k 769.4 agg tok/s,
@@ -273,6 +275,20 @@
         curlOptsList = ["--http1.1"];
       };
 
+      # Inkling-2-Mini ABLITERATED graft adapter (2026-11-30 user request):
+      # satellitedown/Inkling-2-Mini-abliterated-ingine per-visit ablation
+      # file, loaded by the inkling-abliterated unit via `--graft
+      # abliterated=<file> --default-graft abliterated` (fork serving.md
+      # "Inkling-2 uncensoring adapters"). <1 MiB device memory; applies
+      # one direction per attention/MLP write, FP32. C1-ONLY: the engine
+      # refuses `--max-concurrency` above 1 together with --graft
+      # (serving.md:2802) — the variant's shape table is C1 at every ctx.
+      ninferInklingAblAdapter = pkgs.fetchurl {
+        url = "https://huggingface.co/satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors";
+        hash = "sha256-RWhvEUVMmMnjk6rEEpaV0MK4bpAyfn9hQh7/RwvA3Lk=";
+        curlOptsList = ["--http1.1"];
+      };
+
       # 2026-11-11 QWEN3.8-27B-ABLITERATED: locally converted from
       # huihui-ai/Huihui-Qwen3.8-27B-abliterated (bf16, 18 shards) with
       # the ashalliants/ninfer-3090 tools/convert recipe qwen3_8_27b
@@ -317,7 +333,9 @@
       # pins symlinked into models/.
       ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      ninferRootFork = pkgs.runCommand "ninfer-fork-0.21.0-rtx3090-d4acf226" {} ''
+      # Label tracks the flake-pinned fork rev (2026-11-30: a9e541485 —
+      # kMaximumConcurrency 8->64, series re-rebased onto upstream ff334f836).
+      ninferRootFork = pkgs.runCommand "ninfer-fork-0.21.0-rtx3090-a9e541485" {} ''
         mkdir -p $out/bin $out/models $out/profiles
         cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
         cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
@@ -370,17 +388,34 @@
       # (accepts raw and k forms). 2026-11-30: full measured ladders —
       # several C values per ctx are listed.
       ninferShapeTable = [
-        "qwen3.8-27b|8x16k,7x32k,6x65k,4x131k,1x262k"
+        "qwen3.8-27b|8x16k,6x32k,4x65k,3x131k"
+        # turbo/abliterated: 2026-12-01 fork-sweep re-measure (engine
+        # fork-0.21.0-rtx3090-a9e541485, MTP lane). Shapes unchanged from
+        # 2026-11-11 (C8 through 131k, C5 262k for turbo; C8 everywhere for
+        # abliterated); tps and peaks re-measured in the SHAPES rows below.
         "qwen3.8-27b-turbo|8x16k,8x32k,8x65k,8x131k,5x262k"
-        # bonsai2 pair: full 2026-11-30 fork-sweep ladders (engine
-        # fork-0.21.0-rtx3090-d4acf226, record-capacity-64 GDN patch).
-        # C48/C64 fail at every ctx; every listed shape is measured-OK
-        # (JSON: benchmarks/engines-2026-10/results/ninfer-fork-shape-sweep.json).
-        "bonsai2-27b|48x16k,32x16k,24x16k,16x16k,12x16k,8x16k,7x16k,6x16k,5x16k,4x16k,3x16k,2x16k,1x16k,48x32k,32x32k,24x32k,16x32k,12x32k,8x32k,7x32k,6x32k,5x32k,4x32k,3x32k,2x32k,1x32k,48x65k,32x65k,24x65k,16x65k,12x65k,8x65k,7x65k,6x65k,5x65k,4x65k,3x65k,2x65k,1x65k,48x131k,32x131k,24x131k,16x131k,12x131k,8x131k,7x131k,6x131k,5x131k,4x131k,3x131k,2x131k,1x131k,32x262k,24x262k,16x262k,12x262k,8x262k,7x262k,6x262k,5x262k,4x262k,3x262k,2x262k,1x262k"
+        # bonsai2 pair: 2026-12-01 fork-sweep ladders (engine
+        # fork-0.21.0-rtx3090-a9e541485). Upstream #671 (af6f92d44, arrived
+        # with the 11-30 re-rebase) refuses --max-concurrency >8 on DENSE
+        # qwen3_5 models ("above 8 is for mixture-of-experts") — the old
+        # C48..C12 ladder ran on the c830b1c9 one-off record-capacity-64
+        # build and is unreachable now; C8 is the measured ceiling at every
+        # ctx (JSON: benchmarks/engines-2026-10/results/
+        # ninfer-granular-sweep-2026-11-30.json).
+        "bonsai2-27b|8x16k,8x32k,8x65k,8x131k,8x262k"
         "bonsai2-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
         "inkling-2-mini|1x65k,1x131k,1x262k,1x327k"
+        # inkling-2-mini-abliterated: C1-ONLY (engine refuses --max-concurrency
+        # >1 with --graft; fork serving.md:2802). Rows are pre-sweep 2026-11-23.8
+        # values RETAINED (units stay on ninferRootAll): the 2026-11-30 fork
+        # sweep measured zero cells (base probe prompts 400 on the CUDA-13.4
+        # build; abliterated graft JSON won't open — fork reconvert queued).
+        "inkling-2-mini-abliterated|1x65k,1x131k,1x262k,1x327k"
         "qwen3.8-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
-        "qwen3.8-27b-coder390|8x16k,7x32k,6x65k,4x131k,1x262k"
+        # coder390: 2026-12-01 fork sweep — 262144 DEAD even at C1
+        # (DFlash2 runtime reservation + KV outgrows the card), so the
+        # 1x262k cell from 2026-11-13 is gone; 16k-131k re-measured.
+        "qwen3.8-27b-coder390|8x16k,6x32k,4x65k,3x131k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -422,6 +457,13 @@
       # bolding is per-CELL only — plain bold on the active model's
       # maxima cells, bold+underline on its live cells, no reverse video
       # (no background whitening).
+      # 2026-12-01: engine bump a9e541485 (fork series re-rebased onto
+      # upstream ff334f836). Upstream #671 now refuses --max-concurrency
+      # >8 on dense qwen3_5 models, so the 2026-11-30 C48..C12 bonsai2
+      # ladder (c830b1c9 one-off build) is unreachable: table + SHAPES
+      # re-filled from the 2026-12-01 granular sweep (C8 ceiling, fresh
+      # tps/peaks), bonsai2's bare-switch default moved back
+      # 16x262144 -> 8x262144.
       ninfer = pkgs.stdenv.mkDerivation {
         pname = "ninfer";
         version = "1.0.0";
@@ -486,6 +528,7 @@
             "bonsai2-27b|Ternary-Bonsai-2-27B|bonsai2.service|${toString ninferPort}"
             "bonsai2-27b-abliterated|Ternary-Bonsai-2-27B-Heretic-Abliterated|bonsai2-abliterated.service|${toString ninferPort}"
             "inkling-2-mini|Inkling-2-Mini|ninfer-inkling.service|${toString ninferPort}"
+            "inkling-2-mini-abliterated|Inkling-2-Mini-Abliterated-graft|ninfer-inkling-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b|Qwen3.8-27B|ninfer-df2.service|${toString ninferPort}"
             "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
@@ -508,19 +551,32 @@
             # 2026-11-13 sweep (engine v0.17.2): tps = per-agent decode tok/s, median
             # of 2 reps at the pinned max-C shape for each ctx. C8 held at every ctx
             # for the bonsai2 pair (weights 9.5G -> big KV headroom).
-            "qwen3.8-27b|16384:8:21162:155,32768:7:21154:142,65536:6:21472:128,131072:4:22010:113,262144:1:23374:97"
-            "qwen3.8-27b-turbo|16384:8:19572:116,32768:8:19870:107,65536:8:20464:100,131072:8:21654:93,262144:5:23536:70"
-            # bonsai2 on the NTDuck fork (2026-11-30 sweep, engine
-            # fork-0.21.0-rtx3090-d4acf226): FULL measured ladder per ctx —
-            # every listed shape boot-verified; C48/C64 refused at every ctx
-            # (C48 16k would exceed the 12G MemoryMax; C64 oomd-killed).
-            # tps = per-agent decode tok/s at that C (rounded); peaks are
-            # live nvidia-smi MiB. Raw data: results/ninfer-fork-shape-sweep.json.
-            "bonsai2-27b|16384:48:16330:141,16384:32:13862:204,16384:24:12458:207,16384:16:11074:211,16384:12:10388:217,16384:8:9706:204,16384:7:9536:204,16384:6:9364:210,16384:5:9196:205,16384:4:9026:205,16384:3:8856:205,16384:2:8688:205,16384:1:8520:223,32768:48:16628:131,32768:32:14158:168,32768:24:12756:168,32768:16:11372:169,32768:12:10686:168,32768:8:10004:168,32768:7:9834:169,32768:6:9660:169,32768:5:9492:168,32768:4:9322:169,32768:3:9152:170,32768:2:8984:169,32768:1:8816:170,65536:48:17222:114,65536:32:14754:141,65536:24:13352:143,65536:16:11966:142,65536:12:11280:144,65536:8:10598:140,65536:7:10428:136,65536:6:10256:135,65536:5:10088:136,65536:4:9918:136,65536:3:9748:135,65536:2:9580:141,65536:1:9412:135,131072:48:18412:94,131072:32:15944:115,131072:24:14542:115,131072:16:13156:115,131072:12:12470:113,131072:8:11788:115,131072:7:11618:117,131072:6:11446:115,131072:5:11278:113,131072:4:11110:116,131072:3:10940:119,131072:2:10770:116,131072:1:10602:117,262144:32:18324:82,262144:24:16922:82,262144:16:15538:85,262144:12:14850:84,262144:8:14168:84,262144:7:13998:83,262144:6:13826:83,262144:5:13658:83,262144:4:13490:81,262144:3:13320:84,262144:2:13150:81,262144:1:12982:84"
-            # Ternary-Bonsai-2-27B-Heretic-Abliterated: 2026-11-13 sweep measured ladder — same
-            # 9.52 GB ternary container as Ternary-Bonsai-2-27B, C8 held at every ctx
-            # (peaks identical to the sibling; tps ~1-11% lower).
-            "bonsai2-27b-abliterated|16384:8:9706:195,32768:8:10004:161,65536:8:10598:136,131072:8:11788:106,262144:8:14168:78"
+            # qwen3.8-27b: 2026-12-01 rebench on the repaired fork engine
+            # fork-0.21.0-rtx3090-a9e541485 (run 23:55-02:19, JSON cells are
+            # final): C6x16k/32k, C4x65k, C3x131k; 262144 DEAD even at C1
+            # (DFlash2 runtime reservation + KV outgrows the card). Same
+            # ladder as the 11-30 first pass; tps slightly lower on reps.
+            "qwen3.8-27b|16384:6:20727:124,32768:6:21007:114,65536:4:21049:110,131072:3:21891:91"
+            # 2026-12-01 fork-sweep re-measure (engine fork-0.21.0-rtx3090-a9e541485):
+            # tps = per-agent decode tok/s, median of 2 reps at the max-C shape
+            # for each ctx (benchmarks/engines-2026-10/ninfer_granular_sweep.py,
+            # results/ninfer-granular-sweep-2026-11-30.json). Shapes unchanged;
+            # tps shifted vs 2026-11-13 (v0.15.0 engine) measurements.
+            "qwen3.8-27b-turbo|16384:8:19578:142,32768:8:19876:128,65536:8:20470:103,131072:8:21660:93,262144:5:23538:74"
+            # bonsai2 on the NTDuck fork (2026-12-01 sweep, engine
+            # fork-0.21.0-rtx3090-a9e541485): C8 is the measured max at every
+            # ctx — upstream #671 (af6f92d44, pulled in by the 11-30 re-rebase)
+            # refuses --max-concurrency >8 on dense qwen3_5 models, so the old
+            # C48..C12 ladder (c830b1c9 record-capacity-64 build) is unreachable.
+            # tps = per-agent decode tok/s at C8 (median of 2 reps); peaks are
+            # live nvidia-smi MiB. Raw data:
+            # results/ninfer-granular-sweep-2026-11-30.json.
+            "bonsai2-27b|16384:8:9706:214,32768:8:10004:171,65536:8:10598:144,131072:8:11788:115,262144:8:14168:76"
+            # Ternary-Bonsai-2-27B-Heretic-Abliterated: 2026-12-01 fork sweep
+            # re-measured the ladder (same 9.52 GB ternary container as
+            # Ternary-Bonsai-2-27B, C8 held at every ctx; peaks track the
+            # sibling, tps ~1-11% lower).
+            "bonsai2-27b-abliterated|16384:8:9706:198,32768:8:10004:163,65536:8:10598:144,131072:8:11788:111,262144:8:14383:81"
             # Inkling-2-Mini: MEASURED 2026-11-24 local sweep on engine
             # all-2026-11-23.8 (boot peaks via nvidia-smi; tps = engine-reported
             # decode tok/s at ~90%-ctx long prompts, greedy, DSpark auto with
@@ -535,44 +591,52 @@
             # over the 2026-11-22.5 engine (93/69/51/46.5); prefill +50-55%.
             # Raw ladder data: benchmarks/engines-2026-10/results/inkling2-2026-11-24/.
             "inkling-2-mini|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
+            # inkling-2-mini-abliterated (graft): C1-only; placeholder = base
+            # peaks (graft adds <1 MiB device). The 2026-11-30 fork sweep
+            # measured zero cells (graft adapter needs fork reconvert —
+            # queued); values retained from 2026-11-23.8.
+            "inkling-2-mini-abliterated|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
             # Qwen3.8-27B-Huihui-Abliterated: huihui bf16 -> tools/convert
-            # recipe qwen3_8_27b, mtp-only artifact (no dflash2). MEASURED
-            # 2026-11-13 sweep on engine v0.15.0 (fresh GPU re-conversion
-            # artifact, sha256 e6e22d36): like the ternary siblings, C8
-            # (engine hard cap) holds at EVERY context including full 262k.
-            # Peak 22818 MiB = ~1.7 GiB headroom below the 24.5 GiB card.
-            "qwen3.8-27b-abliterated|16384:8:18356:101,32768:8:18654:99,65536:8:19248:101,131072:8:20438:91,262144:8:22818:70"
+            # recipe qwen3_8_27b, mtp-only artifact (no dflash2). RE-MEASURED
+            # 2026-12-01 fork sweep (engine fork-0.21.0-rtx3090-a9e541485,
+            # results/ninfer-granular-sweep-2026-11-30.json): C8 holds at
+            # EVERY context including full 262k (peaks 18186-23189 MiB,
+            # ~1.3-2.4 GiB headroom below the 24.5 GiB card).
+            "qwen3.8-27b-abliterated|16384:8:18186:118,32768:8:18484:111,65536:8:19626:101,131072:8:23189:90,262144:8:22648:71"
             # Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2: nerkyor HF BF16 -> tools/convert
             # recipe qwen3_8_27b (text,vision,mtp,dflash2; imatrix from
             # the abliterated coder390 sibling — conversion-assessment.
             # Dense-family weights (17.2 GiB quantized) + 5-layer dflash2.
-            # MEASURED 2026-11-13/14 rerun sweep on engine v0.15.0, FALLBACK=off
-            # (tokenizer-fixed re-conversion artifact, sha256 5851cb54;
-            # VRAM peaks in MiB; each max-C cell boot-verified, boundary
-            # cells die on the 6.78G runtime reservation):
-            # 16k C8 ok / C9 n/a; 32k C7 ok / C8 8.27G ✗; 65k C6 ok /
-            # C7 7.51G ✗; 131k C4 ok / C5 7.92G ✗; 262k C1 ok / C2 7.21G ✗.
-            "qwen3.8-27b-coder390|16384:8:21162:187,32768:7:21154:137,65536:6:21472:147,131072:4:22010:128,262144:1:23374:95"
+            # RE-MEASURED 2026-12-01 fork sweep (engine
+            # fork-0.21.0-rtx3090-a9e541485, results/
+            # ninfer-granular-sweep-2026-11-30.json): 16k C6, 32k C6, 65k C4,
+            # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
+            # + KV outgrows the card; cell dropped from the 2026-11-13 row).
+            "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
-          # writing one. Per-model: bonsai2's champion default is C16
-          # at 262k (2026-11-30 fork ladder), while both
-          # Qwen units run their Pareto winner C6x65k.
+          # writing one. Per-model: bonsai2's champion default is C8
+          # at 262k (2026-12-01 fork sweep; C>8 now refused upstream),
+          # while both dense Qwen units run their re-measured winner
+          # C4x65k (C6x65k now dies on the DFlash2 runtime
+          # reservation).
           DEFAULT_CTX=65536
-          DEFAULT_CONC=6
+          DEFAULT_CONC=4
           # Per-model unit default shape: what a bare
           # `switch <model>` means.
-          # bonsai2 (2026-11-30 fork ladder): 262k champion is C16
-          # (84.6 t/s, 15538 MiB) — C8 measured 83.8 t/s, C32 82.0; C16
-          # wins on both lanes and speed. The default IS a table cell
+          # bonsai2 (2026-12-01 fork sweep): C16x262k champion of the
+          # 2026-11-30 ladder is unreachable — upstream #671 refuses
+          # --max-concurrency >8 on dense models, so the champion default
+          # moves to C8x262144 (76 t/s, 14168 MiB; the only measured
+          # 262k shape). The default IS a table cell
           # (the shape file is written on switch; the unit
           # Environment C8x65536 only applies if the unit starts with
           # no override). Used by do_switch and as the ACTIVE fallback
           # when neither /props nor the shape file yields values.
           default_shape_for() {
             case "$1" in
-              bonsai2-27b|bonsai2-27b-abliterated) echo "16x262144" ;;
+              bonsai2-27b|bonsai2-27b-abliterated) echo "8x262144" ;;
               # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
               # the champion default (C8x65k 19248 MiB, 101 tok/s).
               qwen3.8-27b-abliterated) echo "8x65536" ;;
@@ -580,11 +644,13 @@
               # (fastest single-lane at 93 t/s with DSpark drafting; 2026-11-23
               # measured ladder adds 131k/262k/320k for long-context switches).
               inkling-2-mini) echo "1x65536" ;;
-              # coder390: measured champion C6x65k (dense 17.2 GiB
-              # weights; 2026-11-14 rerun sweep: C7x65k dies on the
-              # 6.78G runtime reservation — see SHAPES row). C6x65k:
-              # 21472 MiB peak, 147 tok/s.
-              qwen3.8-27b-coder390) echo "6x65536" ;;
+              inkling-2-mini-abliterated) echo "1x65536" ;;
+              # coder390: re-measured champion C4x65k (dense 17.2 GiB
+              # weights; 2026-12-01 fork sweep: 16k/32k C6, 65k C4,
+              # 131k C3 — C6x65k dies on the DFlash2 runtime
+              # reservation; 262144 dead even at C1 — see SHAPES row).
+              qwen3.8-27b-coder390) echo "4x65536" ;;
+              qwen3.8-27b) echo "4x65536" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -761,9 +827,11 @@
             active_mid="$(get_active 2>/dev/null || true)"
             local ids=()
             local entry mid name i
+            local names=()
             for entry in "''${MODELS[@]}"; do
               IFS='|' read -r mid name svc port <<< "$entry"
               ids+=("$mid")
+              names+=("$name")
             done
             # Current running shape of the active model (empty if none
             # active): "conc ctx".
@@ -780,6 +848,56 @@
             local w_id=5
             for i in "''${!ids[@]}"; do
               [ ''${#ids[$i]} -gt $w_id ] && w_id=''${#ids[$i]}
+            done
+            # MODEL column (2026-11-30 fourth user spec): shows the full
+            # model NAME from the MODELS registry, word-wrapped when too
+            # long. Fixed 30-col column (fits ~155 total with the 23-col
+            # ID); names wrap at SPACES, and a token longer than the
+            # column (the hyphenated coder390/turbo registry names are
+            # ONE token) hard-breaks at the 30th char. The data rows
+            # print the pre-wrapped, pre-padded block line by line.
+            local w_model=30
+            local wrapped=()
+            local nm word rest chunk line pad
+            for nm in "''${names[@]}"; do
+              local block="" line=""
+              rest="$nm"
+              while [ -n "$rest" ]; do
+                # Next token: up to the next space, but never longer
+                # than w_model (hard break). Long tokens are the norm
+                # here (the registry names are hyphenated single words),
+                # so when the hard break lands mid-word, backtrack to
+                # the most recent '-' within the chunk and break after
+                # it instead (only when it leaves ≥10 usable chars) —
+                # hyphen boundaries read like real word wrap.
+                word="''${rest%% *}"
+                if (( ''${#word} > w_model )); then
+                  word="''${rest:0:w_model}"
+                  local cut=w_model
+                  local dash="''${word%-*}"
+                  if [[ "$dash" != "$word" ]] && (( ''${#dash} >= 10 )); then
+                    cut=$(( ''${#dash} + 1 ))
+                    word="''${rest:0:cut}"
+                  fi
+                  rest="''${rest:cut}"
+                  rest="''${rest# }" # a break can land on a space
+                elif [ "''${rest%% *}" = "$rest" ]; then
+                  rest=""
+                else
+                  rest="''${rest#* }"
+                fi
+                if [ -z "$line" ]; then
+                  line="$word"
+                elif (( ''${#line} + 1 + ''${#word} <= w_model )); then
+                  line="''${line} ''${word}"
+                else
+                  printf -v pad '%-*s' "$w_model" "$line"
+                  block+="$pad"$'\n'
+                  line="$word"
+                fi
+              done
+              printf -v pad '%-*s' "$w_model" "$line"
+              wrapped+=("$block$pad")
             done
             local ctxs=6 j conc tps lab
             local w_conc=() w_tps=()
@@ -826,26 +944,29 @@
             done
             # Border row: $1=left ┌/├/└, $2..$4=junctions ┬/┼/┴, $5=right ┐/┤/┘.
             border_row() {
-              local seg_m seg_l seg_r
+              local seg_m seg_mdl seg_l seg_r
               # Spans between junctions: the model region has explicit
-              # spaces both sides of the id ('│ 23 │' → w_id+2), while each
-              # numeric region is ' │ ' + Σ(w+1) + '│' → L1+1/R1+1 (the
-              # cell's own trailing space closes the region).
+              # spaces both sides of the id ('│ 23 │' → w_id+2), the name
+              # region likewise (w_model+2), while each numeric region is
+              # ' │ ' + Σ(w+1) + '│' → L1+1/R1+1 (the cell's own trailing
+              # space closes the region).
               repeat seg_m $((w_id + 2)); seg_m="''${seg_m// /─}"
+              repeat seg_mdl $((w_model + 2)); seg_mdl="''${seg_mdl// /─}"
               repeat seg_l $((L1 + 1)); seg_l="''${seg_l// /─}"
               repeat seg_r $((R1 + 1)); seg_r="''${seg_r// /─}"
-              printf '%s%s%s%s%s%s%s\n' "$1" "$seg_m" "$2" "$seg_l" "$3" "$seg_r" "$4"
+              printf '%s%s%s%s%s%s%s%s%s\n' "$1" "$seg_m" "$2" "$seg_mdl" "$2" "$seg_l" "$3" "$seg_r" "$4"
             }
-            # Top border + header. The model column carries no title; the
-            # ctx-label row below it is the CONTEXT row (2026-11-30 third
-            # user spec).
+            # Top border + header. 2026-11-30 fourth user spec: the first
+            # column is titled ID (the old MODEL column renamed) and a new
+            # column shows the full model NAME, word-wrapped; the ctx-label
+            # row below keeps the CONTEXT title in the ID cell.
             border_row '┌' '┬' '┬' '┐'
-            printf '│ %-*s │ %-*s│ %-*s│\n' "$w_id" "" "$L1" "MAX CONCURRENCY" "$R1" "THROUGHPUT (t/s)"
+            printf '│ %-*s │ %-*s │ %-*s│ %-*s│\n' "$w_id" "ID" "$w_model" "MODEL" "$L1" "MAX CONCURRENCY" "$R1" "THROUGHPUT (t/s)"
             border_row '├' '┼' '┼' '┤'
-            # CONTEXT row: the column title in the model cell, ctx labels
+            # CONTEXT row: the column title in the ID cell, ctx labels
             # left-aligned in both groups. Trailing space after the last
             # label matches the data rows' cell+space stride (L1 = Σ(w+1)).
-            printf '│ %-*s │ ' "$w_id" "CONTEXT"
+            printf '│ %-*s │ %-*s │ ' "$w_id" "CONTEXT" "$w_model" ""
             for ((j = 0; j < ctxs; j++)); do
               printf '%-*s ' "''${w_conc[$j]}" "$(ctx_label "''${list_contexts[$j]}")"
             done
@@ -867,40 +988,62 @@
             # escapes wrap the already-padded string, so padding never
             # counts escape bytes and alignment survives.
             for i in "''${!ids[@]}"; do
-              local is_active=0
+              local is_active=0 is_emit=1
+              local name_block="''${wrapped[$i]}" row_line
               [ "''${ids[$i]}" = "$active_mid" ] && is_active=1
-              printf '│ %-*s │ ' "$w_id" "''${ids[$i]}"
-              # Left group: MAX CONCURRENCY cells, then the group
-              # separator, then the THROUGHPUT cells — two passes so the
-              # groups land either side of the mid `│`.
-              for ((j = 0; j < ctxs; j++)); do
-                read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
-                ((is_active)) && [ "$j" = "$cur_col" ] && conc="$run_conc"
-                printf -v cell_c '%*s' "''${w_conc[$j]}" "$conc"
-                if ((is_active)) && [ "$j" = "$cur_col" ]; then
-                  # Current shape: LIVE slot count, bold + underline.
-                  printf '\033[1;4m%s\033[0m ' "$cell_c"
-                elif ((is_active)); then
-                  printf '\033[1m%s\033[0m ' "$cell_c"
+              # The wrapped NAME block: one line per \n. The numeric cells
+              # emit their values on the FIRST line only; continuation
+              # lines repeat them as blank padding so every rendered line
+              # keeps the box geometry.
+              while IFS= read -r row_line; do
+                if ((is_emit)); then
+                  printf '│ %-*s │ %s │ ' "$w_id" "''${ids[$i]}" "$row_line"
                 else
-                  printf '%s ' "$cell_c"
+                  printf '│ %-*s │ %s │ ' "$w_id" "" "$row_line"
                 fi
-              done
-              printf '│ '
-              for ((j = 0; j < ctxs; j++)); do
-                read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
-                ((is_active)) && [ "$j" = "$cur_col" ] && tps="$cur_tps"
-                printf -v cell_t '%*s' "''${w_tps[$j]}" "$tps"
-                if ((is_active)) && [ "$j" = "$cur_col" ]; then
-                  # ...and the measured tps of that exact (conc, ctx).
-                  printf '\033[1;4m%s\033[0m ' "$cell_t"
-                elif ((is_active)); then
-                  printf '\033[1m%s\033[0m ' "$cell_t"
-                else
-                  printf '%s ' "$cell_t"
-                fi
-              done
-              printf '│\n'
+                # Left group: MAX CONCURRENCY cells, then the group
+                # separator, then the THROUGHPUT cells — two passes so the
+                # groups land either side of the mid `│`.
+                for ((j = 0; j < ctxs; j++)); do
+                  local cell_c=""
+                  if ((is_emit)); then
+                    read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
+                    ((is_active)) && [ "$j" = "$cur_col" ] && conc="$run_conc"
+                    printf -v cell_c '%*s' "''${w_conc[$j]}" "$conc"
+                    if ((is_active)) && [ "$j" = "$cur_col" ]; then
+                      # Current shape: LIVE slot count, bold + underline.
+                      printf '\033[1;4m%s\033[0m ' "$cell_c"
+                    elif ((is_active)); then
+                      printf '\033[1m%s\033[0m ' "$cell_c"
+                    else
+                      printf '%s ' "$cell_c"
+                    fi
+                  else
+                    printf '%*s ' "''${w_conc[$j]}" ""
+                  fi
+                done
+                printf '│ '
+                for ((j = 0; j < ctxs; j++)); do
+                  local cell_t=""
+                  if ((is_emit)); then
+                    read -r conc tps <<< "$(shape_cells "''${ids[$i]}" "''${list_contexts[$j]}")"
+                    ((is_active)) && [ "$j" = "$cur_col" ] && tps="$cur_tps"
+                    printf -v cell_t '%*s' "''${w_tps[$j]}" "$tps"
+                    if ((is_active)) && [ "$j" = "$cur_col" ]; then
+                      # ...and the measured tps of that exact (conc, ctx).
+                      printf '\033[1;4m%s\033[0m ' "$cell_t"
+                    elif ((is_active)); then
+                      printf '\033[1m%s\033[0m ' "$cell_t"
+                    else
+                      printf '%s ' "$cell_t"
+                    fi
+                  else
+                    printf '%*s ' "''${w_tps[$j]}" ""
+                  fi
+                done
+                printf '│\n'
+                is_emit=0
+              done <<< "$name_block"
             done
             border_row '└' '┴' '┴' '┘'
           }
@@ -1029,7 +1172,7 @@
 
             if [ -z "''$found_svc" ]; then
               echo "error: unknown model ''$target" >&2
-              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, <nil>" >&2
+              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, inkling-2-mini-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, <nil>" >&2
               exit 1
             fi
 
@@ -1345,6 +1488,7 @@
                         'bonsai2-27b'
                         'bonsai2-27b-abliterated'
                         'inkling-2-mini'
+                        'inkling-2-mini-abliterated'
                         'qwen3.8-27b'
                         'qwen3.8-27b-abliterated'
                         'qwen3.8-27b-coder390'
@@ -1426,7 +1570,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1464,8 +1608,8 @@
                     complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
-                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
-                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -1532,6 +1676,7 @@
                 bonsai2-27b) svc=bonsai2.service ;;
                 bonsai2-27b-abliterated) svc=bonsai2-abliterated.service ;;
                 inkling-2-mini) svc=ninfer-inkling.service ;;
+                inkling-2-mini-abliterated) svc=ninfer-inkling-abliterated.service ;;
                 qwen3.8-27b-abliterated) svc=ninfer-df2-abliterated.service ;;
                 qwen3.8-27b-coder390) svc=ninfer-df2-coder390.service ;;
                 qwen3.8-27b-turbo) svc=ninfer-df2-turbo.service ;;
@@ -1600,6 +1745,7 @@
             "ninfer-df2-turbo.service"
             "ninfer-df2-abliterated.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
           ];
 
           # run.sh resolves bash via `#!/usr/bin/env bash`. The NixOS
@@ -1673,10 +1819,13 @@
               "NINFER_HOST=0.0.0.0"
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_FALLBACK=off"
-              "NINFER_CONCURRENCY=6"
+              # 2026-12-01 fork re-measure: C6x65k boundary cell dies on
+              # the DFlash2 runtime reservation; champion = C4x65k
+              # (109.9 t/s). 262144 dead even at C1.
+              "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_DEVICE_STATE_SLOTS=4"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
               "NINFER_MODEL_ID=qwen3.8-27b"
             ];
@@ -1735,6 +1884,7 @@
             "ninfer-df2.service"
             "ninfer-df2-abliterated.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
             # 2026-11-29: was missing — with persisted active-model
             # qwen3.8-27b-coder390, boot started turbo, restore started
             # coder390 (its Conflicts stops turbo), then turbo's
@@ -1811,7 +1961,7 @@
         # Locally converted artifact (see huihuiAblArtifact): mtp-only
         # (no dflash2 component), so NINFER_SPEC=mtp — the turbo unit's
         # engine spec, NOT the dense unit's dflash2 lane. Same shape
-        # contract (C6x65k default; the 2026-10-10 campaign's huihui_abl
+        # contract (C8x65536 default; the 2026-10-10 campaign's huihui_abl
         # measured 20 cells on the same recipe).
         systemd.services.ninfer-df2-abliterated = {
           description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
@@ -1823,6 +1973,7 @@
             "ninfer-df2.service"
             "ninfer-df2-turbo.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -1859,10 +2010,12 @@
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_FALLBACK=off"
               "NINFER_MODEL_ID=qwen3.8-27b-abliterated"
-              "NINFER_CONCURRENCY=6"
+              # 2026-12-01 fork re-measure: C8 holds at every ctx
+              # (champion default C8x65536, 101 t/s).
+              "NINFER_CONCURRENCY=8"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_DEVICE_STATE_SLOTS=8"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
@@ -1903,6 +2056,7 @@
             "ninfer-df2-abliterated.service"
             "ninfer-df2-turbo.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -1938,18 +2092,18 @@
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_FALLBACK=off"
               "NINFER_MODEL_ID=qwen3.8-27b-coder390"
-              # Measured sweep (2026-11-13, FALLBACK=off, tokenizer-
-              # fixed artifact): 16k→C8 (21338 MiB, 180 tps), 32k→C7
-              # (21330, 138), 65k→C6 (21648, 136), 131k→C4 (22186,
-              # 123), 262k→C1 (23550, 97). Dense 17.2 GiB weights
-              # leave ~6.78 GiB runtime; boundary cells die on the
-              # engine runtime reservation (32k C8 8.27G, 65k C7
-              # 7.51G, 131k C5 7.92G, 262k C2 7.21G). Champion
-              # default = C6x65k (highest-C mid-ctx cell).
-              "NINFER_CONCURRENCY=6"
+              # Measured sweep (2026-12-01 fork re-measure, engine
+              # fork-0.21.0-rtx3090-a9e541485): 16k→C6 (20512 MiB, 154 tps),
+              # 32k→C6 (20792, 123), 65k→C4 (20834, 112), 131k→C3
+              # (21676, 101); 262144 DEAD even at C1 (DFlash2 runtime
+              # reservation + KV outgrows the card). Boundary cells die on
+              # the engine runtime reservation (C7/C8 refused at every
+              # ctx; old 2026-11-13 C8/C7 boundaries gone with the
+              # re-rebase). Champion default = C4x65k.
+              "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_DEVICE_STATE_SLOTS=4"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
@@ -1987,6 +2141,7 @@
             "ninfer-df2-abliterated.service"
             "bonsai2-abliterated.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2086,6 +2241,7 @@
             "ninfer-df2-abliterated.service"
             "bonsai2.service"
             "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2247,6 +2403,102 @@
             '';
             # Device-resident weights (15 GiB VRAM); the host walls
             # stay the sibling belt.
+            MemoryHigh = "10G";
+            MemoryMax = "12G";
+            Restart = "on-failure";
+            RestartSec = "10s";
+            TimeoutStopSec = "5min";
+            ProtectHome = true;
+            ProtectSystem = "strict";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+          };
+        };
+
+        # Inkling-2-Mini ABLITERATED (2026-11-30 user request): the SAME
+        # base .ninfer weights as ninfer-inkling plus the satellitedown
+        # per-visit ablation graft (see ninferInklingAblAdapter), served
+        # by the FORK engine — the per-visit ablation loader is
+        # fork-only (fork serving.md "Inkling-2 uncensoring adapters";
+        # ninfer-all's --graft is a different feature, phantom-KV prefill,
+        # which refuses this adapter file). The fork natively loads
+        # Inkling-2. PLAIN DECODE (no --spec): the engine refuses
+        # DSpark drafting together with a graft (2026-12-01 smoke:
+        # serve applies the DSpark CLI defaults under --spec dspark,
+        # the graft loader forces plain decode, and both the off-route
+        # check engine.cpp:304 and the plain-decode check :781 refuse
+        # the orphaned draft options; the official adapter recipe serves
+        # without --spec). C1-ONLY: the engine refuses --max-concurrency
+        # above 1 together with --graft (serving.md:2802) — the shape
+        # env is clamped to 1 and the shape table keeps C1 cells only.
+        # Every request runs the graft (--default-graft).
+        # Direct ninfer-serve (no run.sh profile: the fork ships no
+        # inkling profile), same flag style as the base inkling unit.
+        systemd.services.ninfer-inkling-abliterated = {
+          description = "Inkling-2-Mini Abliterated (fork engine, ablation graft, plain decode)";
+          after = ["network-online.target"];
+          wants = ["network-online.target"];
+          conflicts = [
+            "bonsai2.service"
+            "bonsai2-abliterated.service"
+            "ninfer-df2.service"
+            "ninfer-df2-turbo.service"
+            "ninfer-df2-abliterated.service"
+            "ninfer-df2-coder390.service"
+            "ninfer-inkling.service"
+          ];
+          serviceConfig = {
+            Type = "simple";
+            User = "ayin";
+            WorkingDirectory = ninferRootFork;
+            ExecCondition = pkgs.writeShellScript "ninfer-inkling-abl-boot-gate" ''
+              i=0
+              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+                i=$((i+1)); [ $i -gt 60 ] && exit 1
+                sleep 1
+              done
+              echo "a4a1bbfbdc1150cecc9df2bc12ae87c076330bff81579e243e7875115329bb54  ${ninferInklingModel}" \
+                | ${pkgs.coreutils}/bin/sha256sum -c -
+            '';
+            Environment = let
+              # Fork binaries: only libcuda/libnvidia-ml come from
+              # /run/opengl-driver (see the 2026-11-28 header entry); the
+              # curl/stdc++/zlib pins were the ALL engine's.
+              ld = "/run/opengl-driver/lib";
+            in [
+              "PATH=${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.coreutils
+                  pkgs.gnused
+                  pkgs.gnugrep
+                ]
+              }"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
+              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+              "LD_LIBRARY_PATH=${ld}"
+              "NINFER_MODEL_ID=inkling-2-mini-abliterated"
+              # Shape contract: C1-only (graft cap). The CLI writes the
+              # shape env; defaults = the base unit's reference recipe.
+              "NINFER_CONCURRENCY=1"
+              "NINFER_CONTEXT=65536"
+              "NINFER_KV_CAPACITY=65536"
+            ];
+            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-inkling-abliterated.env";
+            ExecStart = pkgs.writeShellScript "ninfer-inkling-abl-start" ''
+              exec ${ninferRootFork}/ninfer-serve ${ninferInklingModel} \
+                --model-id inkling-2-mini-abliterated \
+                --host 0.0.0.0 --port ${toString ninferPort} \
+                --max-context "''$NINFER_CONTEXT" \
+                --kv-capacity "''$((NINFER_CONCURRENCY * NINFER_KV_CAPACITY))" \
+                --max-concurrency 1 \
+                --graft abliterated=${ninferInklingAblAdapter} \
+                --default-graft abliterated \
+                --vision \
+                --no-prefix-reuse
+            '';
+            # Same walls as the base inkling unit (C1 shapes stay well
+            # under them; the belt covers a stale env file).
             MemoryHigh = "10G";
             MemoryMax = "12G";
             Restart = "on-failure";
