@@ -640,6 +640,11 @@
               # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
               # the champion default (C8x65k 19248 MiB, 101 tok/s).
               qwen3.8-27b-abliterated) echo "8x65536" ;;
+              # turbo: same MTP lane, C8 through 131k in the 2026-12-01
+              # fork sweep (tps 142@16k → 93@131k; only 262k falls to C5).
+              # Keep its bare `switch` at the champion C8x65k — it must
+              # NOT follow the dense DEFAULT_CONC=4 fallback.
+              qwen3.8-27b-turbo) echo "8x65536" ;;
               # inkling: upstream reference recipe C1 x 64K kept as default
               # (fastest single-lane at 93 t/s with DSpark drafting; 2026-11-23
               # measured ladder adds 131k/262k/320k for long-context switches).
@@ -1932,10 +1937,12 @@
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_FALLBACK=off"
               "NINFER_MODEL_ID=qwen3.8-27b-turbo"
-              "NINFER_CONCURRENCY=6"
+              # 2026-12-01 fork re-measure: C8 holds through 131k
+              # (champion default C8x65536, 103 t/s).
+              "NINFER_CONCURRENCY=8"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=6"
+              "NINFER_DEVICE_STATE_SLOTS=8"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
