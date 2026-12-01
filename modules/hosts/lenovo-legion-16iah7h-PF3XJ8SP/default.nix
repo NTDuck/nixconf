@@ -56,6 +56,9 @@
       den.aspects.remote-desktop.sunshine
       den.aspects.system.network.tailscale
       den.aspects.system.network.wait-online
+      # clamav (2026-12-01 user request): antivirus — freshclam daily, clamd
+      # + nightly clamdscan over /home and /tmp.
+      den.aspects.system.security.clamav
       den.aspects.apps.messaging.discord
       # lark-cli un-included (2026-11-10 user request).
       den.aspects.apps.messaging.telegram
