@@ -90,7 +90,7 @@
     # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
     # NTDuck/ninfer-3090 fork (upstream v0.21.0 + max-concurrency 8->64 in
     # the qwen3_5 runtime), rev-pinned so rebuilds never float.
-    ninfer-3090.url = "github:NTDuck/ninfer-3090/c830b1c9fb3703413727aad90e0c8784f84fcf02";
+    ninfer-3090.url = "github:NTDuck/ninfer-3090/a9e54148535ce264c31c8e088337e4ba40766197";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
