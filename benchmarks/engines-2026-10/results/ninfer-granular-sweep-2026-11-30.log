@@ -1,0 +1,260 @@
+[02:25:37] sweep: stopping any active engine before start
+[02:30:42] qwen3.8-27b 16384: C32 FAILED (OOM/refusal)
+[02:35:34] qwen3.8-27b 16384: C16 FAILED (OOM/refusal)
+[02:40:24] qwen3.8-27b 16384: C8 FAILED (OOM/refusal)
+[02:42:34] qwen3.8-27b 16384: C4 OK tps=130.6 peak=19968MiB
+[02:45:20] qwen3.8-27b 16384: C6 OK tps=126.2 peak=20512MiB
+[02:50:11] qwen3.8-27b 16384: C7 FAILED (OOM/refusal)
+[02:55:02] qwen3.8-27b 32768: C32 FAILED (OOM/refusal)
+[02:59:52] qwen3.8-27b 32768: C16 FAILED (OOM/refusal)
+[03:04:43] qwen3.8-27b 32768: C8 FAILED (OOM/refusal)
+[03:08:18] qwen3.8-27b 32768: C4 OK tps=114.4 peak=20248MiB
+[03:13:04] qwen3.8-27b 32768: C6 OK tps=113.7 peak=20792MiB
+[03:17:55] qwen3.8-27b 32768: C7 FAILED (OOM/refusal)
+[03:22:46] qwen3.8-27b 65536: C32 FAILED (OOM/refusal)
+[03:27:36] qwen3.8-27b 65536: C16 FAILED (OOM/refusal)
+[03:32:27] qwen3.8-27b 65536: C8 FAILED (OOM/refusal)
+[03:38:23] qwen3.8-27b 65536: C4 OK tps=108.0 peak=20834MiB
+[03:43:14] qwen3.8-27b 65536: C6 FAILED (OOM/refusal)
+[03:48:04] qwen3.8-27b 65536: C5 FAILED (OOM/refusal)
+[03:52:55] qwen3.8-27b 131072: C32 FAILED (OOM/refusal)
+[03:57:45] qwen3.8-27b 131072: C16 FAILED (OOM/refusal)
+[04:02:35] qwen3.8-27b 131072: C8 FAILED (OOM/refusal)
+[04:07:25] qwen3.8-27b 131072: C4 FAILED (OOM/refusal)
+[04:14:24] qwen3.8-27b 131072: C2 OK tps=92.5 peak=21492MiB
+[04:23:14] qwen3.8-27b 131072: C3 OK tps=93.3 peak=21676MiB
+[04:28:05] qwen3.8-27b 262144: C32 FAILED (OOM/refusal)
+[04:32:55] qwen3.8-27b 262144: C16 FAILED (OOM/refusal)
+[04:37:45] qwen3.8-27b 262144: C8 FAILED (OOM/refusal)
+[04:42:35] qwen3.8-27b 262144: C4 FAILED (OOM/refusal)
+[04:47:26] qwen3.8-27b 262144: C2 FAILED (OOM/refusal)
+[04:52:17] qwen3.8-27b 262144: C1 FAILED (OOM/refusal)
+[04:57:06] qwen3.8-27b-turbo 16384: C32 FAILED (OOM/refusal)
+[05:01:54] qwen3.8-27b-turbo 16384: C16 FAILED (OOM/refusal)
+[05:05:30] qwen3.8-27b-turbo 16384: C8 OK tps=142.0 peak=19578MiB
+[05:10:19] qwen3.8-27b-turbo 16384: C12 FAILED (OOM/refusal)
+[05:15:07] qwen3.8-27b-turbo 16384: C10 FAILED (OOM/refusal)
+[05:19:56] qwen3.8-27b-turbo 16384: C9 FAILED (OOM/refusal)
+[05:24:44] qwen3.8-27b-turbo 32768: C32 FAILED (OOM/refusal)
+[05:29:33] qwen3.8-27b-turbo 32768: C16 FAILED (OOM/refusal)
+[05:36:10] qwen3.8-27b-turbo 32768: C8 OK tps=127.9 peak=19876MiB
+[05:40:59] qwen3.8-27b-turbo 32768: C12 FAILED (OOM/refusal)
+[05:45:48] qwen3.8-27b-turbo 32768: C10 FAILED (OOM/refusal)
+[05:50:36] qwen3.8-27b-turbo 32768: C9 FAILED (OOM/refusal)
+[05:55:25] qwen3.8-27b-turbo 65536: C32 FAILED (OOM/refusal)
+[06:00:13] qwen3.8-27b-turbo 65536: C16 FAILED (OOM/refusal)
+[06:13:59] qwen3.8-27b-turbo 65536: C8 OK tps=103.0 peak=20470MiB
+[06:18:48] qwen3.8-27b-turbo 65536: C12 FAILED (OOM/refusal)
+[06:23:37] qwen3.8-27b-turbo 65536: C10 FAILED (OOM/refusal)
+[06:28:25] qwen3.8-27b-turbo 65536: C9 FAILED (OOM/refusal)
+[06:33:15] qwen3.8-27b-turbo 131072: C32 FAILED (OOM/refusal)
+[06:38:03] qwen3.8-27b-turbo 131072: C16 FAILED (OOM/refusal)
+[07:10:34] qwen3.8-27b-turbo 131072: C8 OK tps=92.6 peak=21660MiB
+[07:15:24] qwen3.8-27b-turbo 131072: C12 FAILED (OOM/refusal)
+[07:20:12] qwen3.8-27b-turbo 131072: C10 FAILED (OOM/refusal)
+[07:25:00] qwen3.8-27b-turbo 131072: C9 FAILED (OOM/refusal)
+[07:29:49] qwen3.8-27b-turbo 262144: C32 FAILED (OOM/refusal)
+[07:34:37] qwen3.8-27b-turbo 262144: C16 FAILED (OOM/refusal)
+[07:39:25] qwen3.8-27b-turbo 262144: C8 FAILED (OOM/refusal)
+[08:16:32] qwen3.8-27b-turbo 262144: C4 OK tps=73.8 peak=23372MiB
+[08:21:22] qwen3.8-27b-turbo 262144: C6 FAILED (OOM/refusal)
+[09:02:31] qwen3.8-27b-turbo 262144: C5 OK tps=73.5 peak=23538MiB
+[09:06:37] qwen3.8-27b-abliterated 16384: C32 FAILED (OOM/refusal)
+[09:10:41] qwen3.8-27b-abliterated 16384: C16 FAILED (OOM/refusal)
+[09:13:35] qwen3.8-27b-abliterated 16384: C8 OK tps=118.3 peak=18186MiB
+[09:17:41] qwen3.8-27b-abliterated 16384: C12 FAILED (OOM/refusal)
+[09:21:45] qwen3.8-27b-abliterated 16384: C10 FAILED (OOM/refusal)
+[09:25:50] qwen3.8-27b-abliterated 16384: C9 FAILED (OOM/refusal)
+[09:29:55] qwen3.8-27b-abliterated 32768: C32 FAILED (OOM/refusal)
+[09:33:59] qwen3.8-27b-abliterated 32768: C16 FAILED (OOM/refusal)
+[09:39:57] qwen3.8-27b-abliterated 32768: C8 OK tps=110.8 peak=18484MiB
+[09:44:03] qwen3.8-27b-abliterated 32768: C12 FAILED (OOM/refusal)
+[09:48:07] qwen3.8-27b-abliterated 32768: C10 FAILED (OOM/refusal)
+[09:52:12] qwen3.8-27b-abliterated 32768: C9 FAILED (OOM/refusal)
+[09:56:17] qwen3.8-27b-abliterated 65536: C32 FAILED (OOM/refusal)
+[10:00:22] qwen3.8-27b-abliterated 65536: C16 FAILED (OOM/refusal)
+[10:13:27] qwen3.8-27b-abliterated 65536: C8 OK tps=101.1 peak=19626MiB
+[10:17:33] qwen3.8-27b-abliterated 65536: C12 FAILED (OOM/refusal)
+[10:21:38] qwen3.8-27b-abliterated 65536: C10 FAILED (OOM/refusal)
+[10:25:43] qwen3.8-27b-abliterated 65536: C9 FAILED (OOM/refusal)
+[10:29:48] qwen3.8-27b-abliterated 131072: C32 FAILED (OOM/refusal)
+[10:33:53] qwen3.8-27b-abliterated 131072: C16 FAILED (OOM/refusal)
+[11:05:43] qwen3.8-27b-abliterated 131072: C8 OK tps=89.9 peak=23189MiB
+[11:09:50] qwen3.8-27b-abliterated 131072: C12 FAILED (OOM/refusal)
+[11:13:55] qwen3.8-27b-abliterated 131072: C10 FAILED (OOM/refusal)
+[11:18:00] qwen3.8-27b-abliterated 131072: C9 FAILED (OOM/refusal)
+[11:22:05] qwen3.8-27b-abliterated 262144: C32 FAILED (OOM/refusal)
+[11:26:10] qwen3.8-27b-abliterated 262144: C16 FAILED (OOM/refusal)
+[12:06:36] qwen3.8-27b-abliterated 262144: C8 OK tps=71.3 peak=22648MiB
+[12:10:42] qwen3.8-27b-abliterated 262144: C12 FAILED (OOM/refusal)
+[12:14:47] qwen3.8-27b-abliterated 262144: C10 FAILED (OOM/refusal)
+[12:18:51] qwen3.8-27b-abliterated 262144: C9 FAILED (OOM/refusal)
+[12:22:56] qwen3.8-27b-coder390 16384: C32 FAILED (OOM/refusal)
+[12:27:02] qwen3.8-27b-coder390 16384: C16 FAILED (OOM/refusal)
+[12:31:07] qwen3.8-27b-coder390 16384: C8 FAILED (OOM/refusal)
+[12:32:31] qwen3.8-27b-coder390 16384: C4 OK tps=151.7 peak=19968MiB
+[12:34:32] qwen3.8-27b-coder390 16384: C6 OK tps=153.6 peak=20512MiB
+[12:38:38] qwen3.8-27b-coder390 16384: C7 FAILED (OOM/refusal)
+[12:42:43] qwen3.8-27b-coder390 32768: C32 FAILED (OOM/refusal)
+[12:46:48] qwen3.8-27b-coder390 32768: C16 FAILED (OOM/refusal)
+[12:50:53] qwen3.8-27b-coder390 32768: C8 FAILED (OOM/refusal)
+[12:53:41] qwen3.8-27b-coder390 32768: C4 OK tps=122.8 peak=20248MiB
+[12:57:41] qwen3.8-27b-coder390 32768: C6 OK tps=122.8 peak=20792MiB
+[13:01:47] qwen3.8-27b-coder390 32768: C7 FAILED (OOM/refusal)
+[13:05:52] qwen3.8-27b-coder390 65536: C32 FAILED (OOM/refusal)
+[13:09:57] qwen3.8-27b-coder390 65536: C16 FAILED (OOM/refusal)
+[13:14:02] qwen3.8-27b-coder390 65536: C8 FAILED (OOM/refusal)
+[13:20:06] qwen3.8-27b-coder390 65536: C4 OK tps=111.7 peak=20834MiB
+[13:24:12] qwen3.8-27b-coder390 65536: C6 FAILED (OOM/refusal)
+[13:28:16] qwen3.8-27b-coder390 65536: C5 FAILED (OOM/refusal)
+[13:32:21] qwen3.8-27b-coder390 131072: C32 FAILED (OOM/refusal)
+[13:36:26] qwen3.8-27b-coder390 131072: C16 FAILED (OOM/refusal)
+[13:40:31] qwen3.8-27b-coder390 131072: C8 FAILED (OOM/refusal)
+[13:44:35] qwen3.8-27b-coder390 131072: C4 FAILED (OOM/refusal)
+[13:50:47] qwen3.8-27b-coder390 131072: C2 OK tps=95.7 peak=21492MiB
+[13:58:51] qwen3.8-27b-coder390 131072: C3 OK tps=100.8 peak=21676MiB
+[14:02:57] qwen3.8-27b-coder390 262144: C32 FAILED (OOM/refusal)
+[14:07:02] qwen3.8-27b-coder390 262144: C16 FAILED (OOM/refusal)
+[14:11:07] qwen3.8-27b-coder390 262144: C8 FAILED (OOM/refusal)
+[14:15:12] qwen3.8-27b-coder390 262144: C4 FAILED (OOM/refusal)
+[14:19:16] qwen3.8-27b-coder390 262144: C2 FAILED (OOM/refusal)
+[14:23:21] qwen3.8-27b-coder390 262144: C1 FAILED (OOM/refusal)
+[14:27:50] bonsai2-27b 16384: C32 FAILED (OOM/refusal)
+[14:32:18] bonsai2-27b 16384: C16 FAILED (OOM/refusal)
+[14:35:27] bonsai2-27b 16384: C8 OK tps=213.5 peak=9706MiB
+[14:39:56] bonsai2-27b 16384: C12 FAILED (OOM/refusal)
+[14:44:24] bonsai2-27b 16384: C10 FAILED (OOM/refusal)
+[14:48:52] bonsai2-27b 16384: C9 FAILED (OOM/refusal)
+[14:53:19] bonsai2-27b 32768: C32 FAILED (OOM/refusal)
+[14:57:47] bonsai2-27b 32768: C16 FAILED (OOM/refusal)
+[15:04:06] bonsai2-27b 32768: C8 OK tps=171.2 peak=10004MiB
+[15:08:36] bonsai2-27b 32768: C12 FAILED (OOM/refusal)
+[15:13:04] bonsai2-27b 32768: C10 FAILED (OOM/refusal)
+[15:17:34] bonsai2-27b 32768: C9 FAILED (OOM/refusal)
+[15:22:03] bonsai2-27b 65536: C32 FAILED (OOM/refusal)
+[15:26:32] bonsai2-27b 65536: C16 FAILED (OOM/refusal)
+[15:39:36] bonsai2-27b 65536: C8 OK tps=143.7 peak=10598MiB
+[15:44:06] bonsai2-27b 65536: C12 FAILED (OOM/refusal)
+[15:48:34] bonsai2-27b 65536: C10 FAILED (OOM/refusal)
+[15:53:02] bonsai2-27b 65536: C9 FAILED (OOM/refusal)
+[15:57:31] bonsai2-27b 131072: C32 FAILED (OOM/refusal)
+[16:01:59] bonsai2-27b 131072: C16 FAILED (OOM/refusal)
+[16:35:08] bonsai2-27b 131072: C8 OK tps=115.1 peak=11788MiB
+[16:39:37] bonsai2-27b 131072: C12 FAILED (OOM/refusal)
+[16:44:06] bonsai2-27b 131072: C10 FAILED (OOM/refusal)
+[16:48:36] bonsai2-27b 131072: C9 FAILED (OOM/refusal)
+[16:53:05] bonsai2-27b 262144: C32 FAILED (OOM/refusal)
+[16:57:35] bonsai2-27b 262144: C16 FAILED (OOM/refusal)
+[17:38:22] bonsai2-27b 262144: C8 OK tps=75.8 peak=14168MiB
+[17:42:53] bonsai2-27b 262144: C12 FAILED (OOM/refusal)
+[17:47:24] bonsai2-27b 262144: C10 FAILED (OOM/refusal)
+[17:51:53] bonsai2-27b 262144: C9 FAILED (OOM/refusal)
+[17:56:23] bonsai2-27b-abliterated 16384: C32 FAILED (OOM/refusal)
+[18:00:53] bonsai2-27b-abliterated 16384: C16 FAILED (OOM/refusal)
+[18:04:05] bonsai2-27b-abliterated 16384: C8 OK tps=197.6 peak=9706MiB
+[18:08:37] bonsai2-27b-abliterated 16384: C12 FAILED (OOM/refusal)
+[18:13:07] bonsai2-27b-abliterated 16384: C10 FAILED (OOM/refusal)
+[18:17:38] bonsai2-27b-abliterated 16384: C9 FAILED (OOM/refusal)
+[18:22:07] bonsai2-27b-abliterated 32768: C32 FAILED (OOM/refusal)
+[18:26:36] bonsai2-27b-abliterated 32768: C16 FAILED (OOM/refusal)
+[18:32:57] bonsai2-27b-abliterated 32768: C8 OK tps=163.3 peak=10004MiB
+[18:37:28] bonsai2-27b-abliterated 32768: C12 FAILED (OOM/refusal)
+[18:41:56] bonsai2-27b-abliterated 32768: C10 FAILED (OOM/refusal)
+[18:46:24] bonsai2-27b-abliterated 32768: C9 FAILED (OOM/refusal)
+[18:50:52] bonsai2-27b-abliterated 65536: C32 FAILED (OOM/refusal)
+[18:55:21] bonsai2-27b-abliterated 65536: C16 FAILED (OOM/refusal)
+[19:09:03] bonsai2-27b-abliterated 65536: C8 OK tps=143.9 peak=10598MiB
+[19:13:33] bonsai2-27b-abliterated 65536: C12 FAILED (OOM/refusal)
+[19:18:01] bonsai2-27b-abliterated 65536: C10 FAILED (OOM/refusal)
+[19:22:28] bonsai2-27b-abliterated 65536: C9 FAILED (OOM/refusal)
+[19:26:56] bonsai2-27b-abliterated 131072: C32 FAILED (OOM/refusal)
+[19:31:24] bonsai2-27b-abliterated 131072: C16 FAILED (OOM/refusal)
+[20:04:35] bonsai2-27b-abliterated 131072: C8 OK tps=111.4 peak=11788MiB
+[20:09:06] bonsai2-27b-abliterated 131072: C12 FAILED (OOM/refusal)
+[20:13:35] bonsai2-27b-abliterated 131072: C10 FAILED (OOM/refusal)
+[20:18:06] bonsai2-27b-abliterated 131072: C9 FAILED (OOM/refusal)
+[20:22:34] bonsai2-27b-abliterated 262144: C32 FAILED (OOM/refusal)
+[20:27:03] bonsai2-27b-abliterated 262144: C16 FAILED (OOM/refusal)
+[21:07:50] bonsai2-27b-abliterated 262144: C8 OK tps=80.6 peak=14383MiB
+[21:12:21] bonsai2-27b-abliterated 262144: C12 FAILED (OOM/refusal)
+[21:16:50] bonsai2-27b-abliterated 262144: C10 FAILED (OOM/refusal)
+[21:21:18] bonsai2-27b-abliterated 262144: C9 FAILED (OOM/refusal)
+[21:26:04] inkling-2-mini 16384: C32 FAILED (OOM/refusal)
+[21:30:53] inkling-2-mini 16384: C16 FAILED (OOM/refusal)
+[21:31:54] inkling-2-mini 16384: C8 started but probe failed; treating as failure
+[21:32:53] inkling-2-mini 16384: C4 started but probe failed; treating as failure
+[21:33:52] inkling-2-mini 16384: C2 started but probe failed; treating as failure
+[21:34:52] inkling-2-mini 16384: C1 started but probe failed; treating as failure
+[21:39:37] inkling-2-mini 32768: C32 FAILED (OOM/refusal)
+[21:44:23] inkling-2-mini 32768: C16 FAILED (OOM/refusal)
+[21:45:22] inkling-2-mini 32768: C8 started but probe failed; treating as failure
+[21:46:21] inkling-2-mini 32768: C4 started but probe failed; treating as failure
+[21:47:21] inkling-2-mini 32768: C2 started but probe failed; treating as failure
+[21:48:20] inkling-2-mini 32768: C1 started but probe failed; treating as failure
+[21:53:08] inkling-2-mini 65536: C32 FAILED (OOM/refusal)
+[21:57:54] inkling-2-mini 65536: C16 FAILED (OOM/refusal)
+[22:02:42] inkling-2-mini 65536: C8 FAILED (OOM/refusal)
+[22:03:42] inkling-2-mini 65536: C4 started but probe failed; treating as failure
+[22:04:40] inkling-2-mini 65536: C2 started but probe failed; treating as failure
+[22:05:39] inkling-2-mini 65536: C1 started but probe failed; treating as failure
+[22:10:26] inkling-2-mini 131072: C32 FAILED (OOM/refusal)
+[22:15:15] inkling-2-mini 131072: C16 FAILED (OOM/refusal)
+[22:20:03] inkling-2-mini 131072: C8 FAILED (OOM/refusal)
+[22:24:49] inkling-2-mini 131072: C4 FAILED (OOM/refusal)
+[22:25:47] inkling-2-mini 131072: C2 started but probe failed; treating as failure
+[22:26:48] inkling-2-mini 131072: C1 started but probe failed; treating as failure
+[22:31:33] inkling-2-mini 262144: C32 FAILED (OOM/refusal)
+[22:36:22] inkling-2-mini 262144: C16 FAILED (OOM/refusal)
+[22:41:07] inkling-2-mini 262144: C8 FAILED (OOM/refusal)
+[22:45:52] inkling-2-mini 262144: C4 FAILED (OOM/refusal)
+[22:50:37] inkling-2-mini 262144: C2 FAILED (OOM/refusal)
+[22:51:40] inkling-2-mini 262144: C1 started but probe failed; treating as failure
+[22:56:26] inkling-2-mini 327680: C32 FAILED (OOM/refusal)
+[23:01:12] inkling-2-mini 327680: C16 FAILED (OOM/refusal)
+[23:05:57] inkling-2-mini 327680: C8 FAILED (OOM/refusal)
+[23:10:42] inkling-2-mini 327680: C4 FAILED (OOM/refusal)
+[23:15:28] inkling-2-mini 327680: C2 FAILED (OOM/refusal)
+[23:16:28] inkling-2-mini 327680: C1 started but probe failed; treating as failure
+[23:21:13] inkling-2-mini-abliterated 16384: C1 FAILED
+[23:26:01] inkling-2-mini-abliterated 32768: C1 FAILED
+[23:30:46] inkling-2-mini-abliterated 65536: C1 FAILED
+[23:35:32] inkling-2-mini-abliterated 131072: C1 FAILED
+[23:40:20] inkling-2-mini-abliterated 262144: C1 FAILED
+[23:45:05] inkling-2-mini-abliterated 327680: C1 FAILED
+[23:45:07] sweep: restoring ninfer-df2-abliterated (persisted active model: qwen3.8-27b-abliterated)
+[23:45:07] sweep complete
+[23:47:50] sweep: stopping any active engine before start
+[23:48:51] WARN: ninfer-df2: VRAM not idle 60 s after stop (18947 MiB); sleeping 30 more
+[23:50:22] WARN: ninfer-df2-turbo: VRAM not idle 60 s after stop (18947 MiB); sleeping 30 more
+[23:55:56] qwen3.8-27b 16384: C32 FAILED (OOM/refusal)
+[00:00:50] qwen3.8-27b 16384: C16 FAILED (OOM/refusal)
+[00:05:42] qwen3.8-27b 16384: C8 FAILED (OOM/refusal)
+[00:07:53] qwen3.8-27b 16384: C4 OK tps=133.5 peak=20183MiB
+[00:10:34] qwen3.8-27b 16384: C6 OK tps=124.4 peak=20727MiB
+[00:15:26] qwen3.8-27b 16384: C7 FAILED (OOM/refusal)
+[00:20:17] qwen3.8-27b 32768: C32 FAILED (OOM/refusal)
+[00:25:11] qwen3.8-27b 32768: C16 FAILED (OOM/refusal)
+[00:30:01] qwen3.8-27b 32768: C8 FAILED (OOM/refusal)
+[00:33:37] qwen3.8-27b 32768: C4 OK tps=112.4 peak=20463MiB
+[00:38:25] qwen3.8-27b 32768: C6 OK tps=114.3 peak=21007MiB
+[00:43:16] qwen3.8-27b 32768: C7 FAILED (OOM/refusal)
+[00:48:10] qwen3.8-27b 65536: C32 FAILED (OOM/refusal)
+[00:53:04] qwen3.8-27b 65536: C16 FAILED (OOM/refusal)
+[00:57:59] qwen3.8-27b 65536: C8 FAILED (OOM/refusal)
+[01:04:49] qwen3.8-27b 65536: C4 OK tps=109.9 peak=21049MiB
+[01:09:40] qwen3.8-27b 65536: C6 FAILED (OOM/refusal)
+[01:14:32] qwen3.8-27b 65536: C5 FAILED (OOM/refusal)
+[01:19:26] qwen3.8-27b 131072: C32 FAILED (OOM/refusal)
+[01:24:17] qwen3.8-27b 131072: C16 FAILED (OOM/refusal)
+[01:29:10] qwen3.8-27b 131072: C8 FAILED (OOM/refusal)
+[01:34:01] qwen3.8-27b 131072: C4 FAILED (OOM/refusal)
+[01:39:22] qwen3.8-27b 131072: C2 OK tps=97.8 peak=21707MiB
+[01:49:58] qwen3.8-27b 131072: C3 OK tps=91.1 peak=21891MiB
+[01:54:50] qwen3.8-27b 262144: C32 FAILED (OOM/refusal)
+[01:59:43] qwen3.8-27b 262144: C16 FAILED (OOM/refusal)
+[02:04:36] qwen3.8-27b 262144: C8 FAILED (OOM/refusal)
+[02:09:29] qwen3.8-27b 262144: C4 FAILED (OOM/refusal)
+[02:14:22] qwen3.8-27b 262144: C2 FAILED (OOM/refusal)
+[02:19:16] qwen3.8-27b 262144: C1 FAILED (OOM/refusal)
+[02:19:18] sweep: restoring ninfer-df2-abliterated (persisted active model: qwen3.8-27b-abliterated)
+[02:19:18] sweep complete
