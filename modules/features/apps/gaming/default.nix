@@ -9,6 +9,7 @@
       # in darling-lol.nix; re-add explicitly per host to reactivate.
       den.aspects.apps.gaming.roleplaying
       den.aspects.apps.gaming.steam
+      den.aspects.apps.gaming.umu-launcher
       den.aspects.apps.gaming.wine
       den.aspects.apps.gaming.wlib
     ];

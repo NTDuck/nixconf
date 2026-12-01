@@ -48,6 +48,8 @@
       den.aspects.apps.gaming.roleplaying.sillytavern
       den.aspects.apps.gaming.roleplaying.rp
       den.aspects.apps.gaming.steam
+      # umu-launcher (2026-12-01 user request): umu-run Proton launcher.
+      den.aspects.apps.gaming.umu-launcher
       den.aspects.apps.gaming.romi
       # darling-lol un-included (2026-11-15 user request, hours after
       # install — upstream README: the environment currently triggers
