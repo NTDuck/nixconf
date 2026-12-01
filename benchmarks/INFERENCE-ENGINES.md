@@ -48,6 +48,64 @@ then decays ~20-45% to the max measured C.
 Raw data: `engines-2026-10/results/ninfer-fork-shape-sweep.json` (+ `.log`);
 harness: `engines-2026-10/ninfer_fork_shape_sweep.py`.
 
+## NTDuck fork 0.21.0 — 8-model granular sweep (2026-12-01)
+
+Re-benchmark on the repaired fork `fork-0.21.0-rtx3090-a9e541485` (fork series
+re-rebased onto upstream `ff334f836`, rev-pinned in nixconf flake.nix). Harness:
+`engines-2026-10/ninfer_granular_sweep.py` — per model, binary-searched max
+healthy C at each ctx (16k…262k, plus 320k for the inkling pair), metric
+per-agent decode tok/s, median of 2 reps, greedy 256-token streams, engine
+alone on the 3090 (VRAM drained between cells). Raw data:
+`engines-2026-10/results/ninfer-granular-sweep-2026-11-30.json` (+ `.log`).
+
+Key changes vs the 2026-11-30 d4acf226-era ladder:
+
+- **C8 is the dense ceiling.** Upstream #671 (`af6f92d44`, pulled in by the
+  11-30 re-rebase) refuses `--max-concurrency` >8 on dense qwen3_5 models
+  ("above 8 is for mixture-of-experts") and clamps GDN replay
+  `record_capacity` to `min(C, 8)`. The 2026-11-30 C48..C12 bonsai2 ladder
+  ran on the `c830b1c9` one-off record-capacity-64 build and is unreachable
+  on every current engine; bonsai2's shapes are re-pinned at C8.
+- **dflash2 dense models can't fit 262k.** qwen3.8-27b and
+  qwen3.8-27b-coder390 lose 262144 entirely — CONFIRMED by the qwen
+  2026-12-01 rebench: every C1–C32 attempt fails (C1 "started but probe
+  failed" / OOM-refusal; the DFlash2 runtime reservation + KV at 262k
+  exceeds the card).
+- **inkling pair is dark on this engine generation.** Both variants failed
+  every cell: base inkling boots C1 but every probe prompt 400s
+  ("context length exceeded" — the CUDA-13.4 `982ad2afa080` build rejects
+  prompt sizes the 2026-11-23.8 engine accepted; per-seq KV+checkpoint
+  footprint roughly doubled: C1x320k needs 21,958 MiB vs ~10.4 GiB then);
+  the abliterated graft can't even boot (`graft 'abliterated': cannot open
+  …/inkling-2-mini-abliterated.json` — the fork engine needs the re-grafted
+  adapter). Reconversion with the fork converter is queued post-session.
+
+Per-agent decode tok/s at the max measured C per ctx (fresh tps; peaks in
+`results/ninfer-granular-sweep-2026-11-30.json`):
+
+| model | 16k | 32k | 65k | 131k | 262k |
+|---|---|---|---|---|---|
+| qwen3.8-27b (dflash2) | 6:124 | 6:114 | 4:110 | 3:91 | — |
+| qwen3.8-27b-turbo (mtp) | 8:142 | 8:128 | 8:103 | 8:93 | 5:74 |
+| qwen3.8-27b-abliterated (mtp) | 8:118 | 8:111 | 8:101 | 8:90 | 8:71 |
+| qwen3.8-27b-coder390 (dflash2) | 6:154 | 6:123 | 4:112 | 3:101 | — |
+| bonsai2-27b (mtp) | 8:214 | 8:171 | 8:144 | 8:115 | 8:76 |
+| bonsai2-27b-abliterated (mtp) | 8:198 | 8:163 | 8:144 | 8:111 | 8:81 |
+| inkling-2-mini (dspark) | — | — | — | — | — (—) |
+| inkling-2-mini-abliterated (dspark-graft) | — | — | — | — | — |
+
+(qwen3.8-27b cells are the 2026-12-01 rebench finals — run 23:55→02:19,
+ladder identical to the first pass (C6@16k/32k, C4@65k, C3@131k), 262k
+dead even at C1; tps 126.2→124.4 / 113.7→114.3 / 108.0→109.9 / 93.3→91.1
+on the second pass's reps. coder390 cells are first-pass values; the
+rebench re-ran qwen3.8-27b only and confirmed the shared dense ladder.
+Final numbers live in nixconf SHAPES.)
+
+Frontier: bonsai2-27b dominates at every ctx (16k 214 t/s @C8, 262k 76 t/s
+@C8); turbo is the dense qwen leader at 16k/32k (142/128 @C8); dflash2 wins
+nothing on this engine (its 6-lane cap and bigger reservation lose to the
+MTP lane's 8).
+
 ## bonsai2-27b
 
 ### `ninfer-all-b2`
