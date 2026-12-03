@@ -22,7 +22,7 @@
       # aspects stay declared in their files.
       den.aspects.apps.mermaid
       den.aspects.apps.world-monitor
-      den.aspects.apps.gemini-web2api-go
+      # gemini-web2api-go un-included (2026-12-03 user request).
       den.aspects.apps.gnirehtet
       den.aspects.apps.pciutils
       den.aspects.apps.jq

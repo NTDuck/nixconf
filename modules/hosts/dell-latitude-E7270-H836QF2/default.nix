@@ -27,7 +27,7 @@
       den.aspects.remote-desktop.moonlight
       den.aspects.system.network.tailscale
       den.aspects.apps.fastfetch
-      den.aspects.apps.gemini-web2api-go
+      # gemini-web2api-go un-included (2026-12-03 user request).
       den.aspects.apps.gnirehtet
       # DELL terminal stack (2026-09-25): st (suckless, X11 — sed/python
       # patched with the stylix palette; reinstated after one day on
