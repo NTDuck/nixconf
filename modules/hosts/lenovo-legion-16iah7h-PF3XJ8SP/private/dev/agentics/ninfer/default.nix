@@ -1,7 +1,24 @@
 # ninfer (RTX 3090 engines) — Qwen3.8-27B + Ternary Bonsai 2 27B on the
-# NTDuck/ninfer-3090 fork + Inkling-2-Mini on ninfer-all 2026-11-23.8
+# ashalliants/ninfer-3090 upstream + Inkling-2-Mini on ninfer-all 2026-11-23.8
 # (the looped inkling2_loop architecture exists only in the ninfer-all
 # line, release 2026-11-21.3)
+#
+# 2026-12-03 UPSTREAM SWAP (user directive: "use ashalliant's ninfer-3090
+# instead of NTDuck's"): flake input repointed NTDuck/ninfer-3090 ->
+# ashalliants/ninfer-3090 v0.22.0-rtx3090 (3229fcfe). The fork was
+# 0-behind/7-ahead of upstream and its only delta (35B-A3B
+# kMaximumConcurrency 8->64) serves no unit here — every unit pins C4/C8,
+# within upstream's 27B 1-8 limit. Pre-swap parity checks: all six units
+# set NINFER_SPEC explicitly (dflash2 x2, mtp x4 — upstream's tuned
+# dflash2 default is locked out); run.sh/download-model.sh/profiles/
+# byte-identical between 3229fcfe and master beed6429; env passthrough
+# contract unchanged (NINFER_MODEL override after key validation,
+# NINFER_HOT_EMBEDDING_ROWS/NINFER_MODEL_ID/NINFER_DEVICE_STATE_SLOTS in
+# the passthrough lists; the hostkv shim still clamps the tuned profile's
+# --host-context-mib 8192 to 0). Shapes/SWEEPS below were measured on
+# a9e541485 — fork base ff334f836 is 28 commits before 3229fcfe, so tps/
+# peak numbers are advisory until a re-sweep (perf commits in between
+# touched context-cache, grammar compile and ternary paths).
 #
 # 2026-11-28 ENGINE SWAP: the ashalliant v0.15.0/v0.17.2 release-tarball
 # engines were replaced by the NTDuck/ninfer-3090 fork (upstream
@@ -112,10 +129,11 @@
       ...
     }: let
       # Idiomatic Nix store derivations for pinned model artifacts +
-      # the NTDuck/ninfer-3090 fork engine (see 2026-11-28 header entry).
-      # Fork-engine shim. 0.21.0 has NO --host-kv-mib flag (unknown-flag
+      # the ninfer-3090 engine (NTDuck fork 2026-11-28; upstream
+      # ashalliants v0.22.0 since 2026-12-03 — see header entries).
+      # Hostkv shim. 0.21.0+ has NO --host-kv-mib flag (unknown-flag
       # rejection), so only --host-context-mib needs neutralizing: 0 = keep
-      # everything on the card. The fork run.sh passes
+      # everything on the card. run.sh (fork and upstream alike) passes
       # --host-context-mib 8192 by default on tuned profiles (NINFER_HOST_
       # CONTEXT_MIB) — 8 GiB of pinned host RAM, the same shape that
       # systemd-oomd-killed this 15 GiB host on 2026-10-08 (94.4%
@@ -319,13 +337,14 @@
       # add-file OOMs this box; fetchurl file:// streams at ~88 MiB).
       coder390Artifact = "/nix/store/s9nxfh94rgzv0axmk7yzmz740gz0d3xb-coder390_qwen3_8_27b.ninfer";
 
-      # Fork engine root (2026-11-28 swap): binaries from the
-      # NTDuck/ninfer-3090 fork flake package (installs bin/ninfer +
+      # Engine root (2026-11-28 swap to the NTDuck fork; 2026-12-03
+      # repoint to upstream ashalliants v0.22.0 — see header): binaries
+      # from the ninfer-3090 flake package (installs bin/ninfer +
       # bin/ninfer-serve with Nix RPATHs into its pinned nixpkgs
       # ffmpeg/cuda closure — only libcuda/libnvidia-ml need
       # /run/opengl-driver on LD_LIBRARY_PATH, so the units carry no
       # stale prism/ffmpeg/curl/nvidia-x11 store pins anymore), the
-      # fork's run.sh + profiles copied to the release-root layout
+      # engine's run.sh + profiles copied to the release-root layout
       # (mirrors scripts/package-release.sh: run.sh, download-model.sh
       # and profiles/ sit beside ninfer-serve; run.sh resolves its own
       # dir and probes profiles/ beside itself, models/ in both the
@@ -333,9 +352,11 @@
       # pins symlinked into models/.
       ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      # Label tracks the flake-pinned fork rev (2026-11-30: a9e541485 —
-      # kMaximumConcurrency 8->64, series re-rebased onto upstream ff334f836).
-      ninferRootFork = pkgs.runCommand "ninfer-fork-0.21.0-rtx3090-a9e541485" {} ''
+      # Label tracks the flake-pinned engine rev (2026-12-03: upstream
+      # ashalliants v0.22.0-rtx3090, 3229fcfe — was the NTDuck fork
+      # a9e541485; see the 2026-11-28 header entry for the prior swap
+      # and flake.nix for this one).
+      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.22.0-rtx3090-3229fcfe" {} ''
         mkdir -p $out/bin $out/models $out/profiles
         cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
         cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
@@ -422,7 +443,12 @@
       # 2026-11-28: CLI bumped 1.2.0 -> 1.3.0 together with the engine
       # swap (v0.15.0/v0.17.2 tarballs -> the NTDuck fork, see header).
       ninferCliVersion = "1.3.0";
-      engineVersionFork = "fork-0.21.0-rtx3090-d4acf226";
+      # 2026-12-03: upstream swap NTDuck fork -> ashalliants/ninfer-3090
+      # v0.22.0-rtx3090 (flake pin 3229fcfe). The previous
+      # "fork-0.21.0-rtx3090-d4acf226" string was itself stale — the
+      # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
+      # bumping this binding; both corrected together here.
+      engineVersionFork = "upstream-0.22.0-rtx3090-3229fcfe";
       engineVersionAll = "all-2026-11-23.8";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
@@ -1741,7 +1767,7 @@
         # engine so a `ninfer switch` to this model cleanly stops
         # whichever is currently serving.
         systemd.services.ninfer-df2 = {
-          description = "ninfer fork-0.21.0 Qwen3.8-27B DFlash2";
+          description = "ninfer upstream-0.22.0 Qwen3.8-27B DFlash2";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1880,7 +1906,7 @@
         # only the boot path; the activation path stayed broken until
         # this change.
         systemd.services.ninfer-df2-turbo = {
-          description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
+          description = "ninfer upstream-0.22.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -1971,7 +1997,7 @@
         # contract (C8x65536 default; the 2026-10-10 campaign's huihui_abl
         # measured 20 cells on the same recipe).
         systemd.services.ninfer-df2-abliterated = {
-          description = "ninfer fork-0.21.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
+          description = "ninfer upstream-0.22.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -2053,7 +2079,7 @@
         # shape contract (C6x65k default); SHAPES row MEASURED in
         # the 2026-11-14 rerun sweep (see SHAPES comment).
         systemd.services.ninfer-df2-coder390 = {
-          description = "ninfer fork-0.21.0 Qwen3.8-27B Coder390 (EfficientThink)";
+          description = "ninfer upstream-0.22.0 Qwen3.8-27B Coder390 (EfficientThink)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -2139,7 +2165,7 @@
         # the 8x262144 champion cell, so the CLI default here is C8 at
         # DEFAULT_CTX with the unit Environment below pinning C8x65536.
         systemd.services.bonsai2 = {
-          description = "ninfer fork-0.21.0 Ternary Bonsai 2 27B MTP";
+          description = "ninfer upstream-0.22.0 Ternary Bonsai 2 27B MTP";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -2239,7 +2265,7 @@
         # "MUST stay on 0.17.2" constraint — 0.21.0 has the ternary
         # t2_g128_fp16 reader the 0.15.0 engine lacked.
         systemd.services.bonsai2-abliterated = {
-          description = "ninfer fork-0.21.0 Ternary Bonsai 2 27B Heretic MTP";
+          description = "ninfer upstream-0.22.0 Ternary Bonsai 2 27B Heretic MTP";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [

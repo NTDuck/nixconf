@@ -88,9 +88,15 @@
     llm-agents.inputs.nixpkgs.url = "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158";
 
     # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
-    # NTDuck/ninfer-3090 fork (upstream v0.21.0 + max-concurrency 8->64 in
-    # the qwen3_5 runtime), rev-pinned so rebuilds never float.
-    ninfer-3090.url = "github:NTDuck/ninfer-3090/a9e54148535ce264c31c8e088337e4ba40766197";
+    # 2026-12-03: upstream swap (user directive "use ashalliant's ninfer-3090
+    # instead of NTDuck's") — the NTDuck fork (v0.21.0 + 35B kMaximumConcurrency
+    # 8->64) was 0-behind/7-ahead of ashalliants/ninfer-3090, and no legion unit
+    # exceeds the upstream 27B concurrency limit (all pin C4/C8; the fork's only
+    # delta served the 35B-A3B, which this config doesn't run). Pinned to the
+    # v0.22.0-rtx3090 release commit; run.sh/download-model.sh/profiles are
+    # byte-identical to master beed6429 (5 post-release commits are opt-in/
+    # test-side). Rev-pinned so rebuilds never float.
+    ninfer-3090.url = "github:ashalliants/ninfer-3090/3229fcfed790987b73be743dbe88910d399d335c";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
