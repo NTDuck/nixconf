@@ -91,7 +91,7 @@
       den.aspects.apps.sql.tabularis
       den.aspects.apps.world-monitor
       den.aspects.apps.gods-eye-view
-      den.aspects.apps.gemini-web2api-go
+      # gemini-web2api-go un-included (2026-12-03 user request).
       den.aspects.apps.gnirehtet
       den.aspects.apps.fastfetch
       den.aspects.apps.speedtest-cli
