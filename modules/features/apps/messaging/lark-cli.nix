@@ -26,8 +26,8 @@
           "https://github.com/larksuite/cli/releases/download/v${larkVersion}/lark-cli-${larkVersion}-linux-${goArch.${pkgs.stdenv.hostPlatform.parsed.cpu.name}}.tar.gz";
         hash =
           {
-            amd64 = "sha256-faktQmt9AAkIx2o2uHp9A1fCcN6/THFJu8YBCyDSVB4=";
-            arm64 = "sha256-BjASpjuyJHmFXjNdkizFiLiD4A0RXeUdp2qP/iLbmHo=";
+            amd64 = "sha256-zXNj9zHJ5d0r7NkJg3kiz/6oqtIp1YGoTrE8aqDOaAg=";
+            arm64 = "sha256-Fm6V/67DT4ISP1AxZIAlAymITAnnGm+SMTBH4sXD+l0=";
           }.${
             goArch.${pkgs.stdenv.hostPlatform.parsed.cpu.name}
           };

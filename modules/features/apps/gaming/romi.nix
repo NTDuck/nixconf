@@ -20,7 +20,9 @@
 
         src = pkgs.fetchurl {
           url = "https://github.com/TitaniteScale/romi/releases/download/v${version}/romi-v${version}-x86_64-linux.tar.gz";
-          hash = "sha256-CPq2mwkWjdz6m+hqsBBUuFQ3WNYF+uTVq8gJ01En9Ws=";
+          # 2026-12-07: hash for the 0.6.4 bump (updater warns-only on
+          # release-asset hashes; real hash prefetched).
+          hash = "sha256-ivOqWikNl/X3ubEp7FN0K8sfiYwbtxbNaOxTppu4BR4=";
         };
 
         nativeBuildInputs = [pkgs.autoPatchelfHook];

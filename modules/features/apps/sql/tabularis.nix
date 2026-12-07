@@ -18,7 +18,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/TabularisDB/tabularis/releases/download/v${version}/tabularis_${version}_amd64.AppImage";
-        hash = "sha256-ZBUGet7dlinRU6e+XGg8bTMwHaItFHFd7jsRauxgUnc=";
+        hash = "sha256-qzzW2YLzqC+o2TGrRc2fYDpUFhmlIuJ/rCXn33CwuFM=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

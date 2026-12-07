@@ -41,7 +41,7 @@
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
       koboldcppSrc = pkgs.fetchurl {
         url = "https://github.com/LostRuins/koboldcpp/releases/download/v1.126.2/koboldcpp-linux-x64";
-        hash = "sha256-xmrgEGZzx9nEG6/MkslbxaYlZwnp2FPl4iVb9TbBsGk=";
+        hash = "sha256-E8X8m7OziaG2+vOQoIyMbrdEfhYbArABYZGdv+vdZU0=";
         curlOptsList = ["--http1.1"];
       };
 
