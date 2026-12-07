@@ -67,7 +67,6 @@
           platforms = builtins.attrNames codevSources;
         };
       };
-
     in {
       environment.systemPackages = [
         codev-code
