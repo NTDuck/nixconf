@@ -2300,6 +2300,8 @@
               exec ${ninferRootFork}/ninfer-serve "$model" \
                 --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
                 --ngram-volume "$volume" \
+                --ngram-ram-mib 0 \
+                --expert-state /var/lib/ninfer/qwen4-35b-a3b.expert-state \
                 --partial-ram-residency \
                 --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
                 --device-state-slots "$slots" \
@@ -2307,7 +2309,8 @@
                 --spec mtp --draft-tokens 2 --mtp-joint-acceptance \
                 --gdn-async-commit --shared-expert-stream --gdn-head-map \
                 --moe-precast-input --prefill-cpu-share 0.4 \
-                --ram-headroom-mib 1024
+                --ram-headroom-mib 1024 \
+                --vram-headroom-mib 1024
             '';
             # --ram-headroom-mib 1024: the engine's startup ledger
             # refuses when pinned experts + this reserve exceed
@@ -2319,10 +2322,54 @@
             # stays the hard belt. (Sweep/boot tests ran at 0 with
             # Steam closed; the unit carries 1024 so a desktop-open
             # boot degrades honestly instead of thrashing.)
+            # --expert-state /var/lib/ninfer/... (2026-12-07): the
+            # default location is "beside the model" — a READ-ONLY
+            # nix store path, so the state file silently failed to
+            # save and every start was cold. /var/lib/ninfer is the
+            # unit's writable persistent dir (same dir the shape env
+            # lives in); ProtectSystem=strict still guards it.
+            # --mtp-experts-q4 REJECTED (2026-12-07 boot test): this
+            # artifact stores its weights exactly as the GGUF's
+            # (UD-Q4_K_XL), so load-time requant flags are refused
+            # at startup ("remove the load-time weight flags --
+            # lm-head-q4/q6, --embedding-q4/q6, --mtp-experts-q4,
+            # --mlp-a8-decode..."). Only a re-converted artifact
+            # could carry a Q4 drafter bank.
+            # --vram-headroom-mib 1024 (default 512 with a display):
+            # the expert cache leaves this much VRAM for the desktop
+            # (compositing, browsers, CUDA apps).
+            # --model-suspend REJECTED (2026-12-07 boot test): startup
+            # refuses with "this model does not support model
+            # suspend" — the idle-VRAM-release lever does not exist
+            # for qwen4-35b-a3b in v0.24.0. Idle VRAM is only
+            # reclaimed by stopping the unit (CLI `ninfer stop
+            # qwen4-35b-a3b`).
+            # REJECTED levers, decided 2026-12-07 (user constraint:
+            # no RAM/CPU offload):
+            # - --hot-embedding-rows N: keeps the token embedding's
+            #   tail in PINNED RAM — reads weights from RAM, refused.
+            # - --context-nvme-mib/--context-nvme-dir: a
+            #   Qwen3.8-Flash-Next-only feature (this model refuses
+            #   it); also layered "with --host-context-mib as its RAM
+            #   cache" — a RAM tier, refused.
+            # - --engram-dir: DeepSeek-V4.1-Flash-only flag. For THIS
+            #   model the engram table IS the n-gram volume (model
+            #   card: "the model's per-layer-embedding (engram)
+            #   n-gram table"), which already streams from the NVMe
+            #   store path; --ngram-ram-mib 0 makes "no RAM copy of
+            #   the table" explicit (the card warns against auto on
+            #   a 15 GiB box: "do NOT set --ngram-ram-mib auto").
+            # - --cpu-verify-misses/--prefill-cpu-all-columns: CPU
+            #   offload, refused. --prefill-cpu-share 0.4 predates
+            #   this change (existing baseline flag, left alone).
             # Expert residency pins ~5 GiB host RAM (locked); 12G wall
             # would OOM-kill a healthy load on this 15 GiB box — 14G
             # high / 15G max leaves the desktop ~1G headroom before
             # oomd looks here.
+            # ReadWritePaths: the engine writes its expert-cache
+            # state (and nothing else) to /var/lib/ninfer; under
+            # ProtectSystem=strict every other path stays read-only.
+            ReadWritePaths = "/var/lib/ninfer";
             MemoryHigh = "14G";
             MemoryMax = "15G";
             LimitMEMLOCK = "infinity";
