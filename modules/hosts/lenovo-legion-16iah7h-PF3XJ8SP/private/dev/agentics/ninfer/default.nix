@@ -477,13 +477,14 @@
         # (DFlash2 runtime reservation + KV outgrows the card), so the
         # 1x262k cell from 2026-11-13 is gone; 16k-131k re-measured.
         "qwen3.8-27b-coder390|8x16k,6x32k,4x65k,3x131k"
-        # 2026-12-07 IQ4_XS RE-BENCHMARK IN FLIGHT: placeholders,
-        # overwritten by the sweep integration.
-        # (provenance, Q4_K_XL 2026-12-07 local sweep: 16k C1..C4, 32k
-        # C1 at --ram-headroom-mib 0; champion C1x16k 151.5 t/s, agg
-        # tps degrades past C1 — the expert bank, not KV, was the
-        # constraint on that artifact.)
-        "qwen4-35b-a3b|1x16k,1x32k"
+        # qwen4-35b-a3b: 2026-12-07 IQ4_XS sweep (engine a9616fd5, 13
+        # cells, zero refusals — JSON: benchmarks/engines-2026-10/
+        # results/ninfer-qwen4-iq4xs-2026-12-07.json). Every measured
+        # shape holds; 131k C1 246 t/s closes the ladder. Per-agent
+        # tps at C1 stays ~245-256 across the WHOLE ctx range (the
+        # VRAM-resident expert bank removed the Q4_K_XL artifact's
+        # 32k+ cliff); agg scales to 519 t/s at C8x16k.
+        "qwen4-35b-a3b|8x16k,6x32k,4x65k,1x131k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -688,14 +689,14 @@
             # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
             # + KV outgrows the card; cell dropped from the 2026-11-13 row).
             "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
-            # 2026-12-07 IQ4_XS RE-BENCHMARK IN FLIGHT: placeholders,
-            # overwritten by the sweep integration.
-            # (provenance, Q4_K_XL 2026-12-07 local sweep: 16k ladder
-            # C1 151.5 / C2 91.9 / C4 63.1 per-agent t/s (agg
-            # 151.5/183.8/219.1), peaks ~23.6-23.7 GiB; 32k C1 65.0 t/s
-            # only at --ram-headroom-mib 0 on the 15 GiB box; C2+ at
-            # 32k unmeasured; 65k+ unreachable — RAM banks.)
-            "qwen4-35b-a3b|16384:1:0,32768:1:0"
+            # qwen4-35b-a3b: 2026-12-07 IQ4_XS sweep (13 cells, 0
+            # refusals; engine a9616fd5, --partial-ram-residency,
+            # results/ninfer-qwen4-iq4xs-2026-12-07.json):
+            # 16k C1 255.6 / C2 137.4 / C4 102.3 / C6 78.9 / C8 64.6
+            # (agg 255.6/275.0/412.9/477.6/519.2), 32k C1 253.8 /
+            # C2 136.5 / C4 107.8 / C6 72.8, 65k C1 241.4 / C2 136.5 /
+            # C4 87.0, 131k C1 246.1; peaks 21.3-23.8 GiB.
+            "qwen4-35b-a3b|16384:1:21810:255,16384:2:22116:137,16384:4:22778:102,16384:6:23442:78,16384:8:23674:64,32768:1:21980:253,32768:2:22502:136,32768:4:23548:107,32768:6:23784:72,65536:1:22354:241,65536:2:23250:136,65536:4:23826:87,131072:1:23102:246"
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
@@ -739,9 +740,12 @@
               # reservation; 262144 dead even at C1 — see SHAPES row).
               qwen3.8-27b-coder390) echo "4x65536" ;;
               qwen3.8-27b) echo "4x65536" ;;
-              # qwen4: IQ4_XS 2026-12-07 rework: experts VRAM-resident,
-              # 32k C1 default pending the re-benchmark sweep (results
-              # folded into SHAPES after). MTP 2 drafts.
+              # qwen4: IQ4_XS 2026-12-07 sweep (13 cells, 0 refusals):
+              # C1 per-agent tps is FLAT 241-256 across 16k-131k, so
+              # the champion default maximizes per-agent speed at a
+              # generous context — C1x32768 (253.8 t/s, 21.5 GiB peak;
+              # 16k C1 is 255.6 but 32k doubles the window for 2
+              # t/s). 131k C1 246.1 available for long-context work.
               qwen4-35b-a3b) echo "1x32768" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
