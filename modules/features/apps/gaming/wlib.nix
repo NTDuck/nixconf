@@ -15,7 +15,12 @@
       ...
     }: let
       pname = "wlib";
-      version = "1.1.0";
+      # Frozen at v0.3.4: v1.1.0 refactored api.py (2648 lines) into
+      # core/api_mixins/*.py, so every hunk of
+      # wlib-extension-permissions.patch fails to apply. Re-bump only
+      # after regenerating the patch against the mixin layout; until
+      # then update-pins.sh keeps this pin frozen (FROZEN_PINS).
+      version = "0.3.4";
 
       src = pkgs.fetchurl {
         url = "https://github.com/kirin-3/wLib/releases/download/v${version}/wLib-v${version}-linux-x86_64.AppImage";
