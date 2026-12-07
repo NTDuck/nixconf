@@ -15,7 +15,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/kwaroran/RisuAI/releases/download/v${version}/RisuAI_${version}_amd64.AppImage";
-        hash = "sha256-cDEq6jMX1eTcNmbJ63ls+R5SVHavasKRMOBV0fGAaR4=";
+        hash = "sha256-B6oPNdkcHUdgHFTGZwl6dW1j+bZT6un9B4dZFjDHeO8=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

@@ -13,7 +13,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/wordcraft/releases/download/v${version}/wordcraft-${version}-linux-x86_64.AppImage";
-        hash = "sha256-mArB1pGPHB4MJA2Fk3TyKxnlJNOvM3La7xNExaCXrhc=";
+        hash = "sha256-2ToHht8YzPFyEyn7j3zm6OW1W2kYMDDi+AdYfL6n9JA=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

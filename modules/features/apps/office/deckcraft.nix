@@ -13,7 +13,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/deckcraft/releases/download/v${version}/deckcraft-${version}-linux-x86_64.AppImage";
-        hash = "sha256-EhHYtRc3fu0PwDfWTa7xt1t+4njgYgqw1+e+tuhhg/c=";
+        hash = "sha256-VTQ/s7Lcsf/KNWI7D4Mhze5ZY57frSxmowv7qWAFjtA=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

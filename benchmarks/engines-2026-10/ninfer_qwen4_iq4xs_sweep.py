@@ -45,8 +45,8 @@ MID = "qwen4-35b-a3b"
 MODEL_ID = "Qwen4-35B-A3B"
 BOOT_SH = "/tmp/qwen4-iq4xs-boot.sh"    # edited per rung (conc/ctx)
 ENGINE = "/tmp/ninfer-engine-a9616fd5/bin/ninfer-serve"
-MODEL = "/nix/store/QQ4XSPLACEHOLDER-qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer"
-VOLUME = "/nix/store/QQ4XSPLACEHOLDER-qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram"
+MODEL = "/nix/store/xvis4rxb3hvjv4cmyqvd7jgkr53mbvax-qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer"
+VOLUME = "/nix/store/km3w1qw0b31bral123zy19bzpr8b1brw-qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram"
 GPU_UUID = "GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
 LADDER = {16384: [1, 2, 4, 6, 8], 32768: [1, 2, 4, 6],
           65536: [1, 2, 4], 131072: [1]}

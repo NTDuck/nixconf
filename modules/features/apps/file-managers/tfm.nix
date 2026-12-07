@@ -9,7 +9,7 @@
   # source — a source build needs the bun-flake toolchain.
   version = "1.2.0";
   # Published sidecar tfm-x86_64-linux.gz.sha256 (v0.1.0-beta.0).
-  hash = "sha256-RuSDRLI6/6fm3IMysZyFeiAS3F3l6s2olct6nLVQ658=";
+  hash = "sha256-Wz22mVChoSrd0U/DwxD+KYBa0LApX98tSEAExRi8TZ8=";
   tfm = pkgs: lib: # helper taking the module args it needs
     pkgs.stdenvNoCC.mkDerivation {
       pname = "tfm-tui";

@@ -18,7 +18,7 @@
 
         src = pkgs.fetchurl {
           url = "https://github.com/router-for-me/CLIProxyAPI/releases/download/v${version}/CLIProxyAPI_${version}_linux_amd64.tar.gz";
-          hash = "sha256-T4hVZHsxB7g+a0otlBj5XYxTxXgnt/CRDPXunISf+Is=";
+          hash = "sha256-Gcg1KmFrweb4O0B75yxXIARoklUUj6tShD/Yr4ap2OI=";
         };
 
         nativeBuildInputs = [pkgs.autoPatchelfHook];

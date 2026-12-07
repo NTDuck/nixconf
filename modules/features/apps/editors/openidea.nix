@@ -17,7 +17,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/l0ng-ai/openidea/releases/download/v${version}/OpenIDEA_${version}_amd64.AppImage";
-        hash = "sha256-1vNflxcSB7av44zbUtU4C1rglhRwaIYi8iT+cwram5I=";
+        hash = "sha256-TL0C9VoCDaWppQmlLtZyATgXU4Oy669tKt8PuGejrho=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

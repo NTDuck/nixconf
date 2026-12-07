@@ -13,7 +13,7 @@
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/gridcraft/releases/download/v${version}/gridcraft-${version}-linux-x86_64.AppImage";
-        hash = "sha256-BFXIY1NYItlRoakf3ujdApNp4PL5P3rJnEkW73Cod2E=";
+        hash = "sha256-Hbv48Rp6Ovbf8rfQlBB6JuL/KlAU1fualVNwfA8dIjU=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {
