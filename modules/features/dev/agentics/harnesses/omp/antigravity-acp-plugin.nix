@@ -13,17 +13,15 @@
 # imperative `omp plugin install` state this replaced, 2026-11-11).
 # Plugin upgrades: bump the version + hashes here, then re-switch.
 # `omp plugin upgrade` no longer applies (RO store paths).
-{
-  den,
-  ...
-}: let
+{den, ...}: let
   pluginVersion = "0.3.7";
-  ompAntigravityAcpProvider = {pkgs}: pkgs.fetchzip {
-    url = "https://registry.npmjs.org/omp-antigravity-acp-provider/-/omp-antigravity-acp-provider-${pluginVersion}.tgz";
-    hash = "sha512-nVjSbd3kmPC93yxOm6u47Q3rr1AdrxzOG8pfU0A5FcHNWPNNDqw8HmzIvoU4KSmp2E8FAFwP2F868BaJ8DOUJQ==";
-    # npm tarballs have a package/ root; fetchzip strips it only with
-    # stripRoot (default true) — keep default, source is the unpacked tree.
-  };
+  ompAntigravityAcpProvider = {pkgs}:
+    pkgs.fetchzip {
+      url = "https://registry.npmjs.org/omp-antigravity-acp-provider/-/omp-antigravity-acp-provider-${pluginVersion}.tgz";
+      hash = "sha512-gv9niAWUHekRgzR9Tm9p61+YlmAsDgkkD/BKQX9HaFQiE4vz9BtFGBh0Apy0aWf8Q2LuACKtLwm++MBInalZ3A==";
+      # npm tarballs have a package/ root; fetchzip strips it only with
+      # stripRoot (default true) — keep default, source is the unpacked tree.
+    };
 in {
   den.aspects.dev.agentics.harnesses.omp-antigravity-acp-plugin = {
     homeManager = {
@@ -32,7 +30,7 @@ in {
       ...
     }: {
       home.file.".omp/plugins/node_modules/omp-antigravity-acp-provider" = {
-        source = ompAntigravityAcpProvider { inherit pkgs; };
+        source = ompAntigravityAcpProvider {inherit pkgs;};
         force = true;
       };
       home.file.".omp/plugins/package.json" = {

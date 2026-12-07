@@ -90,7 +90,7 @@
             ${pkgs.unstable.jq}/bin/jq '.scripts = {}' package.json > package.json.tmp && mv package.json.tmp package.json
           '';
 
-          npmDepsHash = "sha256-641d5/TMidjxV50RqtWcMTA9Lt39YmJY7caCghe/1G0=";
+          npmDepsHash = "sha256-JGRhI8gAiaO+Jk44okteUzGgecXfXpf3HoKKbF2/c+0=";
           dontNpmBuild = true;
 
           nativeBuildInputs = [pkgs.makeWrapper];
