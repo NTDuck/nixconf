@@ -5,16 +5,22 @@
     )) ["denful"];
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    # Frozen pre-26.11 nixpkgs (the previous nixpkgs lock, rev-pinned so it
+    # never floats). Sole consumer: the gtk2 stack in terabox.nix —
+    # libbrowserengine.so links libgtkmm-2.4/libgtk-x11-2.0 and the whole
+    # 2.4-series mm libs, which 26.11 culled with the GTK 2 deprecation.
+    nixpkgs-2605.url = "github:NixOS/nixpkgs/94c3211b0ee8ba969a3f12eb4aff8ba0f72971dd";
+
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     nur.url = "github:nix-community/NUR";
 
-    stylix.url = "github:nix-community/stylix/release-26.05";
+    stylix.url = "github:nix-community/stylix/release-26.11";
     stylix.inputs.nixpkgs.follows = "nixpkgs";
 
     # Kernel
@@ -82,10 +88,12 @@
     rust-overlay.url = "github:oxalica/rust-overlay";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
-    # Agentics (pinned to numtide CI's nixpkgs rev so packages like omp
-    # resolve directly to cache.numtide.com without failing bun2nix builds)
+    # Agentics. 2026-12-06: dropped the nixpkgs pin (was 885ba4d, numtide CI's
+    # rev, chosen so omp resolved to cache.numtide.com) — omp moved to
+    # download-only release bundles, so nothing here consumes that cache
+    # anymore, and upstream ccusage grew a rust_1_100 arg the frozen rev
+    # lacks, failing eval of the input's own checks on every --update.
     llm-agents.url = "github:numtide/llm-agents.nix";
-    llm-agents.inputs.nixpkgs.url = "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158";
 
     # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
     # 2026-12-03: upstream swap (user directive "use ashalliant's ninfer-3090

@@ -35,6 +35,14 @@
         inputs.noctalia.homeModules.default
       ];
 
+      # stylix.noctalia.target disabled (2026-12-04, HM 26.11): the target
+      # didn't exist in the release-26.05 stylix lock, so on 26.05 this
+      # aspect's explicit theme/font settings were the sole values deployed
+      # (live config.toml verified). release-26.11's stylix injects
+      # custom_palette/source/fonts at plain priority, conflicting with
+      # them — keep 26.05 behavior by not enabling the target at all.
+      stylix.targets.noctalia.enable = false;
+
       # shell.font_family below names "Maple Mono Light" — a family only the
       # plain truetype build registers (NF-CN registers "Maple Mono NF CN
       # Light" instead; fc-scan verified 2026-09-21). The repo-wide stylix
