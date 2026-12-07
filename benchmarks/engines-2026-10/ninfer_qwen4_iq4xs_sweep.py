@@ -3,10 +3,12 @@
 RTX 3090 24 GiB, 15.4 GiB-RAM box).
 
 Artifact swap vs the morning's Q4_K_XL sweep
-(ninfer_qwen4_16k_sweep.py): UD-IQ4_XS (19.5 GiB) puts EVERY routed
-expert in VRAM (upstream 551f8c51), so --partial-ram-residency is gone
-and the ~5 GiB host-RAM expert pin no longer competes with the RAM
-ledger. The n-gram (engram) volume stays disk-streamed
+(ninfer_qwen4_16k_sweep.py): UD-IQ4_XS (19.5 GiB) keeps every routed
+expert's FRAMES in VRAM at decode (97.4% resident per the model card),
+so decode never reads an expert from host RAM; the engine still needs
+--partial-ram-residency (its Run-it line requires it on <64 GB hosts:
+~2 GiB pinned expert slots + 4 GiB prefix cache instead of the full
+16 GiB pin). The n-gram (engram) volume stays disk-streamed
 (--ngram-ram-mib 0). Hypothesis to measure: more concurrency AND more
 context now fit on the card.
 
@@ -93,6 +95,7 @@ exec {ENGINE} {MODEL} \\
   --spec mtp --draft-tokens 2 --mtp-joint-acceptance \\
   --gdn-async-commit --shared-expert-stream --gdn-head-map \\
   --moe-precast-input --prefill-cpu-share 0.4 \\
+  --partial-ram-residency \\
   --ram-headroom-mib 0 --vram-headroom-mib 0
 """
     Path(BOOT_SH).write_text(body)
