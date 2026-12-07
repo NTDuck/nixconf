@@ -149,13 +149,15 @@ npm_integrity() { # pkg version -> dist.integrity (SRI form)
 
 hf_oid() { # hf /resolve path -> LFS sha256 oid (x-linked-etag / etag)
   local h et try
-  for try in 1 2; do
+  for try in 1 2 3; do
     h=$(curl -sI --connect-timeout 10 --max-time 30 -H 'Accept-Encoding: identity' \
           "https://huggingface.co/$1") || { sleep 2; continue; }
     et=$(awk 'tolower($1) == "x-linked-etag:" {print $2; exit}' <<<"$h")
     [ -n "$et" ] || et=$(awk 'tolower($1) == "etag:" {print $2; exit}' <<<"$h")
     [ -n "$et" ] || { sleep 2; continue; }   # HF HEADs are intermittently
-    et=${et#W/}; et=${et%\"}; et=${et#\"}    # dropped on this egress (2026-12-07)
+    # HTTP/1.1 responses carry CRLF line endings (HTTP/2 does not) — strip
+    # CR, quotes and the W/ weak-validator prefix.
+    et=${et%$'\r'}; et=${et#W/}; et=${et%\"}; et=${et#\"}
     printf '%s' "$et"
     return 0
   done
@@ -288,9 +290,9 @@ url_version() { # prefix suffix -> version (uses $CONTENT)
   local n seg
   n=$(printf '%s' "$CONTENT" | grep -cF -- "$1")
   [ "$n" -eq 1 ] || return 1
-  seg=${CONTENT#*"$1"}; seg=${seg%%"$2"*}
-  [[ $seg == *"$2"* ]] || return 1
-  [ -n "$seg" ] || return 1
+  seg=${CONTENT#*"$1"}
+  seg=${seg%%"$2"*}
+  [ -n "$seg" ] && [ "$seg" != "$CONTENT" ] || return 1
   printf '%s' "$seg"
 }
 
@@ -322,6 +324,11 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   local name=$1 file=$2 var=$3 repo=$4 extra=${5:-}
   begin "$name" "$file" || return 0
   local latest old
+  # The pin's URL template as written in the file (first fetchurl URL on
+  # the version binding's fetchurl block): used by the asset-rename probe
+  # below. `ver = "..."` is substituted with the candidate version.
+  local URL_TEMPLATE
+  URL_TEMPLATE=$(printf '%s' "$CONTENT" | grep -oE 'https://github\.com/[^"]*' | head -n1)
   latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
     || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
     || { warn "$name: could not determine latest GitHub release (unreachable?)"; return 0; }
@@ -335,6 +342,32 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   case "$(vercmp "$oldv" "$newv")" in
     1) warn "$name: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
   esac
+  # Asset-rename guard (2026-12-07 wlib lesson): a tag bump can silently
+  # rename the release asset (wlib v1.1.0 dropped "-linux-x86_64" from
+  # the AppImage name), leaving the pinned URL 404 at BUILD time — far
+  # after this script ran. Probe the template URL with the new version
+  # substituted; a 404 keeps the version UNBUMPED (fail so the operator
+  # rewrites the URL template by hand) instead of shipping a broken pin.
+  if [ -n "${URL_TEMPLATE:-}" ]; then
+    # Both spellings used across the repo: ${version} and ${$var}-style
+    # interpolation via the nix string (e.g. ${larkVersion}); substitute
+    # whichever appears.
+    local probe_url=${URL_TEMPLATE//\$\{version\}/$newv}
+    probe_url=${probe_url//\$\{$var\}/$newv}
+    probe_url=${probe_url//\$\{$var\}/$newv}
+    probe_url=${probe_url//v\$/$newv/}
+    # generic ${...} = version (any single-var template)
+    probe_url=${probe_url//\$\{*$\}/$newv}
+    # remaining literal "${" means an unsubstitutable template — probe anyway
+    local code
+    code=$(curl -s -o /dev/null -I -L --connect-timeout 10 --max-time 30 \
+      -w '%{http_code}' -- "$probe_url") || code=000
+    if [ "$code" != 200 ] && [ "$code" != 302 ]; then
+      fail "$name: asset for v$newv not at pinned URL template (HTTP $code); \
+rewrite the URL by hand (asset renamed upstream)"
+      return 0
+    fi
+  fi
   bump_var "$var" "$old" "$latest" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "$name: bumped v$oldv -> v$newv"
@@ -733,6 +766,12 @@ pin_nvidia-utils()     { info "nvidia-utils: static nv binding (archive.archlinu
 # dispatch
 # ---------------------------------------------------------------------------
 
+# Frozen pins: listed in PINS (so --lint still reports their drift) but
+# never edited. wlib v1.1.0 refactored api.py into core/api_mixins/*.py,
+# which breaks every hunk of wlib-extension-permissions.patch; bumping
+# back onto that refactor requires a patch rework first (2026-12-07).
+FROZEN_PINS=(wlib)
+
 run_pin() {
   local name=$1 o found=""
   if [ "${#ONLY[@]}" -gt 0 ]; then
@@ -740,6 +779,9 @@ run_pin() {
     [ -n "$found" ] || return 0
   fi
   ONLYHIT=1
+  for o in "${FROZEN_PINS[@]}"; do
+    [ "$o" = "$name" ] && { info "$name: frozen (patch rework pending) — not bumped"; return 0; }
+  done
   "pin_$name"
 }
 
