@@ -2238,6 +2238,17 @@
         # 10.9 GiB volume stays disk-streamed from the NVMe store
         # path). Single lane: C1 is the default pending the
         # re-benchmark sweep on this 24.5 GiB card.
+        #
+        # 2026-12-07 CORRECTION (boot failure: "RAM: 11.4 of 15.4 GiB
+        # free, but Qwen3.8-Flash-Next pins 16.2 GiB of experts and
+        # weights"): "every routed expert fits in VRAM" is about the
+        # expert FRAMES on the GPU — the engine still keeps a pinned
+        # host-RAM staging of the expert banks unless told otherwise,
+        # and the card's Run it line REQUIRES --partial-ram-residency
+        # on hosts without 64 GB RAM (2 GiB pinned expert slots + 4 GiB
+        # prefix cache instead of the full 15.8-16.2 GiB pin). It is
+        # NOT a weights-offload flag: decoding still reads experts
+        # from VRAM (97.4% frames resident per the card). Restored.
         systemd.services.ninfer-qwen4 = {
           description = "ninfer upstream-0.24.0+ Qwen4-35B-A3B MTP (UD-IQ4_XS)";
           after = ["network-online.target"];
@@ -2304,9 +2315,15 @@
                 --spec mtp --draft-tokens 2 --mtp-joint-acceptance \
                 --gdn-async-commit --shared-expert-stream --gdn-head-map \
                 --moe-precast-input --prefill-cpu-share 0.4 \
+                --partial-ram-residency \
                 --ram-headroom-mib 1024 \
                 --vram-headroom-mib 1024
             '';
+            # --partial-ram-residency (2026-12-07 restore): the card's
+            # Run it line REQUIRES it — pins ~2 GiB expert slots + a 4 GiB
+            # prefix cache in host RAM instead of the full 16 GiB expert
+            # pin the engine defaults to on this model. Not weights
+            # offload: experts stay GPU-resident for decode.
             # --ram-headroom-mib 1024: belt for the desktop session;
             # IQ4_XS experts no longer pin host RAM. The cgroup
             # MemoryMax=15G above stays the hard belt.
