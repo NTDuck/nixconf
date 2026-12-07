@@ -117,7 +117,23 @@
     # env contracts (NINFER_SPEC, NINFER_CONCURRENCY, ...) are unchanged;
     # parity re-verified on this bump below (run.sh/download-model.sh/
     # profiles diff + engine boot).
-    ninfer-3090.url = "github:ashalliants/ninfer-3090/687dc24aec26e719aa711f1fcad9add34319f1a5";
+    # 2026-12-07 SAME-DAY FOLLOW-UP (user request: qwen4 re-benchmark on
+    # optimised configs): pin moved 687dc24a -> a9616fd5 (master HEAD,
+    # 16 post-v0.24.0 commits, all merged 2026-12-07). Perf-relevant for
+    # qwen4 on the 3090: 59426a03 int8 mixers + faster routing/register
+    # gate/up (3090 decode), 9fa26cc9 n-gram copy drafting beside DFlash2
+    # (+18-29% on file edits, V100; run.sh NINFER_NGRAM), a9616fd5
+    # follow-up turns resume from the GPU without a Host restore,
+    # 821bb412 fresh-start expert fill on slow links (1m58s -> 12.6s),
+    # 551f8c51 NEW UD-IQ4_XS artifact (19.5 GiB vs 23.6 GiB — "every
+    # routed expert fits in the 3090's VRAM", so no host-RAM expert
+    # residency). scripts/ diff is additive only (run.sh NINFER_NGRAM
+    # handling + download-model.sh qwen4-35b-a3b-iq4-xs entry); serve
+    # flag surface unchanged. The pin updater (scripts/update-pins.sh)
+    # tracks RELEASE tags (latest v*-rtx3090); this master pin leads the
+    # next release and the updater will not move it backwards until
+    # v0.25.0-rtx3090 publishes.
+    ninfer-3090.url = "github:ashalliants/ninfer-3090/a9616fd5150d721798de31cfc49bae1abc5225d9";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling

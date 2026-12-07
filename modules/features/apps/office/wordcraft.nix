@@ -9,7 +9,7 @@
       ...
     }: let
       pname = "wordcraft";
-      version = "0.16.0";
+      version = "0.20.2";
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/wordcraft/releases/download/v${version}/wordcraft-${version}-linux-x86_64.AppImage";

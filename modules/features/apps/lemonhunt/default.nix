@@ -23,7 +23,7 @@
           src = pkgs.fetchFromGitHub {
             owner = "thebanri";
             repo = "limoni";
-            rev = "29959f28b2f47a6e8be564ef70a5be8daad3fb36";
+            rev = "13caf285ccad294ed445350728aff875230ee6b1";
             hash = "sha256-WmNHmxIgCZHP0mPYI1JqNl40/NnxeMKvvnJyhfbbCeY=";
           };
 

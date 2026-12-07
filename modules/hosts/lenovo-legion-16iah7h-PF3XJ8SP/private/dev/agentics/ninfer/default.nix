@@ -318,27 +318,25 @@
       };
 
       # 2026-12-07 QWEN4-35B-A3B (user request, engine v0.24.0-rtx3090):
-      # Unsloth UD-Q4_K_XL converted by upstream (WarlaxZ/
-      # Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090 @ 0c189f42, recipe
-      # qwen4_exp_gguf) — the ONLY 3090-validated Qwen4 build (25.3 GB
-      # model, sha256 59b6b8ec...; 11.7 GB n-gram volume
-      # 6164d003..., bound to the artifact by id — the server refuses
-      # any other volume). 256 routed experts/8 active, K-quant expert
-      # records read in place on the sm_86 build; MTP drafter bundled,
-      # NO vision tower (text only), INT8 KV only. RAM note (upstream
-      # card): ~5 GiB experts pin in HOST RAM (--partial-ram-residency,
-      # LimitMEMLOCK=infinity needed — service carries it), the n-gram
-      # volume is read per-prompt from disk (15 GiB box: do NOT set
-      # --ngram-ram-mib auto). Hashes = upstream download-model.sh pins
-      # + the model card's SHA256SUMS; verified at ingest.
+      # Unsloth UD-IQ4_XS converted by upstream (WarlaxZ/
+      # Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090 @ c4a9e5e0, recipe
+      # qwen4_exp_gguf; pinned by upstream download-model.sh) —
+      # 19.5 GiB model + 10.9 GiB n-gram volume (bound by id — the
+      # server refuses any other volume; ngram sha256 49ed1369...).
+      # IQ4_XS: every routed expert fits in the 3090's VRAM (upstream
+      # 551f8c51) so NO host-RAM expert residency. MTP drafter bundled,
+      # NO vision tower (text only), INT8 KV only. The n-gram volume
+      # stays disk-streamed from the NVMe store path (15 GiB box: keep
+      # --ngram-ram-mib 0). Hashes = upstream download-model.sh pins;
+      # verified at ingest.
       ninferQwen4Model = pkgs.fetchurl {
-        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090/resolve/0c189f42c57f8e98d11dc801a76a3f6fd58b4e3b/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer";
-        hash = "sha256-Wba47HGxxex9yh4ldQaXk9cEIdAlMJqG8pTPUv/N0rk=";
+        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090/resolve/c4a9e5e06fd93c8802c24879b4460f4a8704fa71/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer";
+        hash = "sha256-PmWQwu6DQPKR0lHg86NTAAdshcusEdMLuf4qx8VFyzI=";
         curlOptsList = ["--http1.1"];
       };
       ninferQwen4Ngram = pkgs.fetchurl {
-        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090/resolve/0c189f42c57f8e98d11dc801a76a3f6fd58b4e3b/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram";
-        hash = "sha256-YWTQAyRIi0VlkHEJEN6jz0qbN5FAQG/lCw/WtKRLEQI=";
+        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090/resolve/c4a9e5e06fd93c8802c24879b4460f4a8704fa71/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram";
+        hash = "sha256-Se0TadfIIi5nGOH60EbUKoG0pefj8qYpR7rO6RhPsBc=";
         curlOptsList = ["--http1.1"];
       };
 
@@ -412,12 +410,13 @@
         ln -s ${ninferTurboModel} $out/models/qwen38_turbo_sm86.ninfer
         ln -s ${ninferBonsai2Model} $out/models/bonsai2_27b.ninfer
         ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
-        # Qwen4-35B-A3B (2026-12-07, engine v0.24.0): the .ninfer + its
-        # BOUND n-gram volume beside it — run.sh resolves the volume as
-        # NINFER_NGRAM_VOLUME or <model-folder>/qwen4-35b-a3b-ud-q4_k_xl-
-        # mtp.ninfer.ngram; the server refuses a volume with a foreign id.
-        ln -s ${ninferQwen4Model} $out/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer
-        ln -s ${ninferQwen4Ngram} $out/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram
+        # Qwen4-35B-A3B (2026-12-07 IQ4_XS same-day rework, engine
+        # v0.24.0): the .ninfer + its BOUND n-gram volume beside it —
+        # run.sh resolves the volume as NINFER_NGRAM_VOLUME or
+        # <model-folder>/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram;
+        # the server refuses a volume with a foreign id.
+        ln -s ${ninferQwen4Model} $out/models/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer
+        ln -s ${ninferQwen4Ngram} $out/models/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram
         # huihui_abl + coder390 artifacts NOT in the store: referenced
         # by literal path (see huihuiAblArtifact / coder390Artifact).
       '';
@@ -478,12 +477,13 @@
         # (DFlash2 runtime reservation + KV outgrows the card), so the
         # 1x262k cell from 2026-11-13 is gone; 16k-131k re-measured.
         "qwen3.8-27b-coder390|8x16k,6x32k,4x65k,3x131k"
-        # qwen4-35b-a3b: 2026-12-07 local sweep measured (16k C1..C4,
-        # 32k C1 at --ram-headroom-mib 0; see the SHAPES row for the
-        # full ladder + peaks). Champion: C1x16k (151.5 t/s, agg tps
-        # degrades past C1 — the expert bank, not KV, is the
-        # constraint on this box).
-        "qwen4-35b-a3b|1x16k,2x16k,4x16k,1x32k"
+        # 2026-12-07 IQ4_XS RE-BENCHMARK IN FLIGHT: placeholders,
+        # overwritten by the sweep integration.
+        # (provenance, Q4_K_XL 2026-12-07 local sweep: 16k C1..C4, 32k
+        # C1 at --ram-headroom-mib 0; champion C1x16k 151.5 t/s, agg
+        # tps degrades past C1 — the expert bank, not KV, was the
+        # constraint on that artifact.)
+        "qwen4-35b-a3b|1x16k,1x32k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -607,7 +607,7 @@
             "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
             "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
-            "qwen4-35b-a3b|Qwen4-35B-A3B-UD-Q4_K_XL-MTP|ninfer-qwen4.service|${toString ninferPort}"
+            "qwen4-35b-a3b|Qwen4-35B-A3B-UD-IQ4_XS-MTP|ninfer-qwen4.service|${toString ninferPort}"
           )
 
           # Measured max concurrency per context on the RTX 3090 (2026-11-11,
@@ -688,17 +688,14 @@
             # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
             # + KV outgrows the card; cell dropped from the 2026-11-13 row).
             "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
-            # Qwen4-35B-A3B (UD-Q4_K_XL): 2026-12-07 LOCAL sweep
-            # (benchmarks/engines-2026-10/ninfer_qwen4_16k_sweep.py,
-            # results/ninfer-qwen4-16k-2026-12-07.json, engine
-            # upstream-0.24.0-rtx3090-687dc24a, boot-test verified
-            # end-to-end). 16k ladder C1 151.5 / C2 91.9 / C4 63.1
-            # per-agent t/s (agg 151.5/183.8/219.1), peaks ~23.6-23.7 GiB;
-            # 32k C1 fits only at --ram-headroom-mib 0 on this 15 GiB
-            # box (65.0 t/s) — C2+ at 32k unmeasured (ledger). Upstream's
-            # card rig (32 GB RAM, 210.8 t/s at C1x32k) is not
-            # reproducible here; 65k+ ctxs unreachable (RAM banks).
-            "qwen4-35b-a3b|16384:1:23666:152,16384:2:23740:92,16384:4:23588:63,32768:1:23718:65"
+            # 2026-12-07 IQ4_XS RE-BENCHMARK IN FLIGHT: placeholders,
+            # overwritten by the sweep integration.
+            # (provenance, Q4_K_XL 2026-12-07 local sweep: 16k ladder
+            # C1 151.5 / C2 91.9 / C4 63.1 per-agent t/s (agg
+            # 151.5/183.8/219.1), peaks ~23.6-23.7 GiB; 32k C1 65.0 t/s
+            # only at --ram-headroom-mib 0 on the 15 GiB box; C2+ at
+            # 32k unmeasured; 65k+ unreachable — RAM banks.)
+            "qwen4-35b-a3b|16384:1:0,32768:1:0"
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
@@ -742,10 +739,10 @@
               # reservation; 262144 dead even at C1 — see SHAPES row).
               qwen3.8-27b-coder390) echo "4x65536" ;;
               qwen3.8-27b) echo "4x65536" ;;
-              # qwen4: local 2026-12-07 sweep champion — C1x16k (151.5
-              # t/s per-agent; C2/C4 lower per-agent, higher agg; 32k C1
-              # fits only at --ram-headroom-mib 0). MTP 2 drafts.
-              qwen4-35b-a3b) echo "1x16384" ;;
+              # qwen4: IQ4_XS 2026-12-07 rework: experts VRAM-resident,
+              # 32k C1 default pending the re-benchmark sweep (results
+              # folded into SHAPES after). MTP 2 drafts.
+              qwen4-35b-a3b) echo "1x32768" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -2222,28 +2219,27 @@
           };
         };
 
-        # Qwen4-35B-A3B (Unsloth UD-Q4_K_XL, upstream-converted) daemon
-        # (port 8092), on-demand (2026-12-07 user request). Engine
-        # v0.24.0 is the FIRST with qwen4_exp support (#707). Upstream
-        # has NO run.sh key/profile for the 3090 build (the
-        # qwen4-35b-a3b key resolves to the Q8_0 V100 artifact), so
-        # this unit execs ninfer-serve DIRECTLY with the model card's
-        # measured command (hostkv shim keeps the --host-context-mib
-        # 8192 clamp-out contract — the card command sets no host pin
-        # and the shim leaves everything else untouched). Flags from
-        # upstream model-cards/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090:
-        # --partial-ram-residency (79-83% of experts on card, ~5 GiB
-        # pinned host RAM — LimitMEMLOCK=infinity, the card's own
-        # advice), INT8 KV only, --mtp-draft-vocab is the model's
-        # default (short drafter list, -144 MiB VRAM), NO
-        # --moe-gate-up-registers (refused by this model's expert
-        # shape), NO --ngram-ram-mib auto (the 11.7 GB volume would
-        # pin host RAM this 15 GiB box does not have; it is read
-        # per-prompt from the store path on NVMe). Single lane: C1 is
-        # what upstream measured (210.8 t/s mean) and what fits
-        # beside the expert residency on this 24.5 GiB card.
+        # Qwen4-35B-A3B (Unsloth UD-IQ4_XS, upstream-converted) daemon
+        # (port 8092), on-demand (2026-12-07 user request; IQ4_XS
+        # same-day rework). Engine v0.24.0 is the FIRST with qwen4_exp
+        # support (#707). Upstream has NO run.sh key/profile for the
+        # 3090 build (the qwen4-35b-a3b key resolves to the Q8_0 V100
+        # artifact), so this unit execs ninfer-serve DIRECTLY with the
+        # model card's measured command (hostkv shim keeps the
+        # --host-context-mib 8192 clamp-out contract — the card
+        # command sets no host pin and the shim leaves everything else
+        # untouched). Flags from upstream
+        # model-cards/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090: IQ4_XS puts
+        # every routed expert in VRAM (upstream 551f8c51) so NO
+        # --partial-ram-residency / host-RAM pinning, INT8 KV only,
+        # --mtp-draft-vocab is the model's default (short drafter
+        # list, -144 MiB VRAM), NO --moe-gate-up-registers (refused by
+        # this model's expert shape), NO --ngram-ram-mib auto (the
+        # 10.9 GiB volume stays disk-streamed from the NVMe store
+        # path). Single lane: C1 is the default pending the
+        # re-benchmark sweep on this 24.5 GiB card.
         systemd.services.ninfer-qwen4 = {
-          description = "ninfer upstream-0.24.0 Qwen4-35B-A3B MTP (UD-Q4_K_XL)";
+          description = "ninfer upstream-0.24.0+ Qwen4-35B-A3B MTP (UD-IQ4_XS)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
           conflicts = [
@@ -2266,7 +2262,7 @@
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
                 sleep 1
               done
-              echo "59b6b8ec71b1c5ec7dca1e2575069793d70421d025309a86f294cf52ffcdd2b9  ${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer" \
+              echo "3e6590c2ee8340f291d251e0f3a35300076c85cbac11d30bb9fe2ac7c545cb32  ${ninferRootFork}/models/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
             Environment = let
@@ -2285,14 +2281,14 @@
             # serve flags.
             EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-qwen4.env";
             ExecStart = pkgs.writeShellScript "ninfer-qwen4-start" ''
-              model="${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer"
+              model="${ninferRootFork}/models/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer"
               # The n-gram volume is a SEPARATE store path (both are
               # fetchurl pins in the models/ dir), NOT <model>.ngram —
               # the boot tests caught the direct-exec variant of this
               # bug ("open ...mtp.ninfer.ngram: No such file or
               # directory"). The store path pairs model+volume by hash
               # id; the server refuses a foreign volume anyway.
-              volume="${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram"
+              volume="${ninferRootFork}/models/qwen4-35b-a3b-ud-iq4_xs-mtp.ninfer.ngram"
               conc="''${NINFER_CONCURRENCY:-1}"
               ctx="''${NINFER_CONTEXT:-16384}"
               kv="''${NINFER_KV_CAPACITY:-$ctx}"
@@ -2302,7 +2298,6 @@
                 --ngram-volume "$volume" \
                 --ngram-ram-mib 0 \
                 --expert-state /var/lib/ninfer/qwen4-35b-a3b.expert-state \
-                --partial-ram-residency \
                 --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
                 --device-state-slots "$slots" \
                 --kv-dtype int8 --prefill-chunk 1024 \
@@ -2312,60 +2307,30 @@
                 --ram-headroom-mib 1024 \
                 --vram-headroom-mib 1024
             '';
-            # --ram-headroom-mib 1024: the engine's startup ledger
-            # refuses when pinned experts + this reserve exceed
-            # MemAvailable. Default 2048 assumes a 32 GB rig (the
-            # model card's); this box is 15 GiB with a desktop
-            # session — measured 2026-12-07: available 8.1, banks
-            # 5.3 + margin 1.0, 1.9 GiB short at the default. 1024
-            # keeps a real cushion; the cgroup MemoryMax=15G above
-            # stays the hard belt. (Sweep/boot tests ran at 0 with
-            # Steam closed; the unit carries 1024 so a desktop-open
-            # boot degrades honestly instead of thrashing.)
+            # --ram-headroom-mib 1024: belt for the desktop session;
+            # IQ4_XS experts no longer pin host RAM. The cgroup
+            # MemoryMax=15G above stays the hard belt.
             # --expert-state /var/lib/ninfer/... (2026-12-07): the
             # default location is "beside the model" — a READ-ONLY
             # nix store path, so the state file silently failed to
             # save and every start was cold. /var/lib/ninfer is the
             # unit's writable persistent dir (same dir the shape env
             # lives in); ProtectSystem=strict still guards it.
-            # --mtp-experts-q4 REJECTED (2026-12-07 boot test): this
-            # artifact stores its weights exactly as the GGUF's
-            # (UD-Q4_K_XL), so load-time requant flags are refused
-            # at startup ("remove the load-time weight flags --
-            # lm-head-q4/q6, --embedding-q4/q6, --mtp-experts-q4,
-            # --mlp-a8-decode..."). Only a re-converted artifact
-            # could carry a Q4 drafter bank.
+            # --mtp-experts-q4 remains rejected (artifact stores weights
+            # as converted; load-time requant refused).
+            # --engram/--ngram notes: the engram table is the bound
+            # n-gram volume, streamed from the NVMe store path;
+            # --ngram-ram-mib 0 explicit.
+            # IQ4_XS artifact (2026-12-07): experts fully VRAM-resident;
+            # --partial-ram-residency dropped.
             # --vram-headroom-mib 1024 (default 512 with a display):
-            # the expert cache leaves this much VRAM for the desktop
-            # (compositing, browsers, CUDA apps).
-            # --model-suspend REJECTED (2026-12-07 boot test): startup
-            # refuses with "this model does not support model
-            # suspend" — the idle-VRAM-release lever does not exist
-            # for qwen4-35b-a3b in v0.24.0. Idle VRAM is only
-            # reclaimed by stopping the unit (CLI `ninfer stop
-            # qwen4-35b-a3b`).
-            # REJECTED levers, decided 2026-12-07 (user constraint:
-            # no RAM/CPU offload):
-            # - --hot-embedding-rows N: keeps the token embedding's
-            #   tail in PINNED RAM — reads weights from RAM, refused.
-            # - --context-nvme-mib/--context-nvme-dir: a
-            #   Qwen3.8-Flash-Next-only feature (this model refuses
-            #   it); also layered "with --host-context-mib as its RAM
-            #   cache" — a RAM tier, refused.
-            # - --engram-dir: DeepSeek-V4.1-Flash-only flag. For THIS
-            #   model the engram table IS the n-gram volume (model
-            #   card: "the model's per-layer-embedding (engram)
-            #   n-gram table"), which already streams from the NVMe
-            #   store path; --ngram-ram-mib 0 makes "no RAM copy of
-            #   the table" explicit (the card warns against auto on
-            #   a 15 GiB box: "do NOT set --ngram-ram-mib auto").
-            # - --cpu-verify-misses/--prefill-cpu-all-columns: CPU
-            #   offload, refused. --prefill-cpu-share 0.4 predates
-            #   this change (existing baseline flag, left alone).
-            # Expert residency pins ~5 GiB host RAM (locked); 12G wall
-            # would OOM-kill a healthy load on this 15 GiB box — 14G
-            # high / 15G max leaves the desktop ~1G headroom before
-            # oomd looks here.
+            # leaves this much VRAM for the desktop (compositing,
+            # browsers, CUDA apps).
+            # MemoryHigh 14G / MemoryMax 15G: with the IQ4_XS artifact
+            # (2026-12-07) expert residency no longer pins ~5 GiB —
+            # the engine needs much less host RAM (KV spill only).
+            # The limits stay as the desktop belt before oomd looks
+            # here.
             # ReadWritePaths: the engine writes its expert-cache
             # state (and nothing else) to /var/lib/ninfer; under
             # ProtectSystem=strict every other path stays read-only.

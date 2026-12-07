@@ -9,7 +9,7 @@
       ...
     }: let
       pname = "gridcraft";
-      version = "0.17.0";
+      version = "0.20.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/gridcraft/releases/download/v${version}/gridcraft-${version}-linux-x86_64.AppImage";

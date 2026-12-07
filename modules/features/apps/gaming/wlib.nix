@@ -15,7 +15,7 @@
       ...
     }: let
       pname = "wlib";
-      version = "0.3.4";
+      version = "1.1.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/kirin-3/wLib/releases/download/v${version}/wLib-v${version}-linux-x86_64.AppImage";

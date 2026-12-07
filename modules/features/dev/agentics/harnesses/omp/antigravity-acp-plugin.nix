@@ -17,10 +17,10 @@
   den,
   ...
 }: let
-  pluginVersion = "0.3.1";
+  pluginVersion = "0.3.7";
   ompAntigravityAcpProvider = {pkgs}: pkgs.fetchzip {
     url = "https://registry.npmjs.org/omp-antigravity-acp-provider/-/omp-antigravity-acp-provider-${pluginVersion}.tgz";
-    hash = "sha256-vSumFgtHDoU8Cw0tIWed2KfenOg7iYXIShqPO5QMNDU=";
+    hash = "sha512-nVjSbd3kmPC93yxOm6u47Q3rr1AdrxzOG8pfU0A5FcHNWPNNDqw8HmzIvoU4KSmp2E8FAFwP2F868BaJ8DOUJQ==";
     # npm tarballs have a package/ root; fetchzip strips it only with
     # stripRoot (default true) — keep default, source is the unpacked tree.
   };

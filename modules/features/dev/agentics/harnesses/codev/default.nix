@@ -9,23 +9,23 @@
       lib,
       ...
     }: let
-      codevVersion = "1.18.4-11";
+      codevVersion = "1.18.23-8";
       codevSources = {
         x86_64-linux = {
           pkgName = "codev-code-linux-x64";
-          hash = "sha256-Iass12pHr9E1pJImvn3AQOjN2K26vtuOHEvqdbPiRXQ=";
+          hash = "sha512-i2pJ/ypnRBdqPHlUZ7vyMz0P4dRT0bisTAMI6+OZMVcEn5+c1kcty53Dnp9b87l2zC+DOx+YZ1jbXiJpKxoAkw==";
         };
         aarch64-linux = {
           pkgName = "codev-code-linux-arm64";
-          hash = "sha256-U/TIbt5skWyPjecT0iJ3/USQp+OZN7irphl5F4LM+Fg=";
+          hash = "sha512-zmyyQ3S5HAsAJTNCdMBLdRF1Vy+IX05IrNKsBcr1YThFWGsv8creherNsh1LcUsFtRya9YrFV+VXhFMSmyGqVQ==";
         };
         aarch64-darwin = {
           pkgName = "codev-code-darwin-arm64";
-          hash = "sha256-DncbMzCXwJh6Zu66T/9aEegJWdWNVMla186tDvMbn+4=";
+          hash = "sha512-pNjg6uHQoIJPf1S0Ru//uFiMEd8O/c2ZAQfw/FDk1RszXQuf18jkhox/v91vix6EfEIrwcu4O0Uj9FeODOdfnA==";
         };
         x86_64-darwin = {
           pkgName = "codev-code-darwin-x64";
-          hash = "sha256-Ul1djN32bVN3SN2zPwqjzw1PUQLFM8hWSbV/Eqs0SXI=";
+          hash = "sha512-IH/iAIxVQMX2E5qlk02lSygvV5ZykUnz7U8y3nMuviESebPcyneS10MYrt7h+IlVdfum5HOklXglbwW+jk1Cxg==";
         };
       };
 
@@ -73,11 +73,11 @@
         codev-code
         (pkgs.unstable.buildNpmPackage rec {
           pname = "codev-ai";
-          version = "0.5.17";
+          version = "0.6.4";
 
           src = pkgs.fetchurl {
             url = "https://registry.npmjs.org/codev-ai/-/codev-ai-${version}.tgz";
-            hash = "sha256-IqfzdXYIAwyPnpANBWo/dmCkwlkbFtMDfQYReleW7/4=";
+            hash = "sha512-riSRLTHswviXdEaiS9t6jooaYWpt82X72zVlmHpqQ1EwaeG4LekXnVJC1e6NK7SbWJO/dt51ZCjozDpy+qiEkg==";
           };
 
           postPatch = ''
