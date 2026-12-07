@@ -59,6 +59,12 @@ Now that everything is in order, I simply allow full potential (which is faster)
 $ nh os switch . -H ${HOSTNAME} --update
 ```
 
+`--update` also bumps the omp release pin: a zsh wrapper runs
+`modules/features/dev/agentics/harnesses/omp/_update.sh` (refreshes
+`_pin.json` to the latest upstream release) before delegating to `nh`.
+Run from the repo root, as above; a failed pin fetch only warns and keeps
+the current pin.
+
 ### 4. Secrets Management with [agenix](https://github.com/ryantm/agenix)
 
 #### 4.1. Configuring Recipients
