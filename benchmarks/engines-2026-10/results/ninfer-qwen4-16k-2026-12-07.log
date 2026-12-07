@@ -1,0 +1,9 @@
+[15:01:43] sweep: start (single engine at a time)
+[15:02:06] sweep: start (single engine at a time)
+[15:03:22] sweep: start (single engine at a time)
+[15:05:12] sweep: start (single engine at a time)
+[15:06:07] 16k C1: OK tps=151.5 agg=151.5 peak=23666MiB
+[15:07:16] 16k C2: OK tps=91.9 agg=183.8 peak=23740MiB
+[15:09:32] 16k C4: OK tps=63.1 agg=219.1 peak=23588MiB
+[15:10:33] 32k C1: OK tps=65.0
+[15:10:39] sweep complete
