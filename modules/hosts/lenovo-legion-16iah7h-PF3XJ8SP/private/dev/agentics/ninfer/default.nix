@@ -742,10 +742,10 @@
               qwen3.8-27b) echo "4x65536" ;;
               # qwen4: IQ4_XS 2026-12-07 sweep (13 cells, 0 refusals):
               # C1 per-agent tps is FLAT 241-256 across 16k-131k, so
-              # the champion default maximizes per-agent speed at a
-              # generous context — C1x32768 (253.8 t/s, 21.5 GiB peak;
-              # 16k C1 is 255.6 but 32k doubles the window for 2
-              # t/s). 131k C1 246.1 available for long-context work.
+              # context no longer costs speed — the champion default is
+              # the largest per-request window at full C1 speed:
+              # C1x32768, 253.8 t/s, 21.5 GiB peak (131k C1 246.1 is
+              # one `ninfer switch qwen4-35b-a3b 131k` away).
               qwen4-35b-a3b) echo "1x32768" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
