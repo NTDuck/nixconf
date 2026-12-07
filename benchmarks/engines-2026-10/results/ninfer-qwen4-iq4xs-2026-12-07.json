@@ -1,0 +1,101 @@
+{
+  "box_ram_gib": 15.4,
+  "engine": "a9616fd5150d721798de31cfc49bae1abc5225d9",
+  "artifact": "UD-IQ4_XS",
+  "ram_headroom_mib": 0,
+  "vram_headroom_mib": 0,
+  "note": "IQ4_XS: experts VRAM-resident, n-gram disk-streamed; ladder extended to C8@16k + 65k/131k probes",
+  "qwen4-35b-a3b": {
+    "16384_C1": {
+      "conc": 1,
+      "ctx": 16384,
+      "tps": 255.6,
+      "agg_tps": 255.6,
+      "peak_mib": 21810
+    },
+    "16384_C2": {
+      "conc": 2,
+      "ctx": 16384,
+      "tps": 137.4,
+      "agg_tps": 275.0,
+      "peak_mib": 22116
+    },
+    "16384_C4": {
+      "conc": 4,
+      "ctx": 16384,
+      "tps": 102.3,
+      "agg_tps": 412.9,
+      "peak_mib": 22778
+    },
+    "16384_C6": {
+      "conc": 6,
+      "ctx": 16384,
+      "tps": 78.9,
+      "agg_tps": 477.6,
+      "peak_mib": 23442
+    },
+    "16384_C8": {
+      "conc": 8,
+      "ctx": 16384,
+      "tps": 64.6,
+      "agg_tps": 519.2,
+      "peak_mib": 23674
+    },
+    "32768_C1": {
+      "conc": 1,
+      "ctx": 32768,
+      "tps": 253.8,
+      "agg_tps": 253.8,
+      "peak_mib": 21980
+    },
+    "32768_C2": {
+      "conc": 2,
+      "ctx": 32768,
+      "tps": 136.5,
+      "agg_tps": 273.0,
+      "peak_mib": 22502
+    },
+    "32768_C4": {
+      "conc": 4,
+      "ctx": 32768,
+      "tps": 107.8,
+      "agg_tps": 432.2,
+      "peak_mib": 23548
+    },
+    "32768_C6": {
+      "conc": 6,
+      "ctx": 32768,
+      "tps": 72.8,
+      "agg_tps": 434.2,
+      "peak_mib": 23784
+    },
+    "65536_C1": {
+      "conc": 1,
+      "ctx": 65536,
+      "tps": 241.4,
+      "agg_tps": 241.4,
+      "peak_mib": 22354
+    },
+    "65536_C2": {
+      "conc": 2,
+      "ctx": 65536,
+      "tps": 136.5,
+      "agg_tps": 272.9,
+      "peak_mib": 23250
+    },
+    "65536_C4": {
+      "conc": 4,
+      "ctx": 65536,
+      "tps": 87.0,
+      "agg_tps": 350.7,
+      "peak_mib": 23826
+    },
+    "131072_C1": {
+      "conc": 1,
+      "ctx": 131072,
+      "tps": 246.1,
+      "agg_tps": 246.1,
+      "peak_mib": 23102
+    }
+  }
+}

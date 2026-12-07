@@ -1,0 +1,15 @@
+[23:44:04] sweep: start (single engine at a time)
+[23:44:36] 16384 C1: OK tps=255.6 agg=255.6 peak=21810MiB
+[23:45:20] 16384 C2: OK tps=137.4 agg=275.0 peak=22116MiB
+[23:46:20] 16384 C4: OK tps=102.3 agg=412.9 peak=22778MiB
+[23:47:35] 16384 C6: OK tps=78.9 agg=477.6 peak=23442MiB
+[23:49:06] 16384 C8: OK tps=64.6 agg=519.2 peak=23674MiB
+[23:49:49] 32768 C1: OK tps=253.8 agg=253.8 peak=21980MiB
+[23:50:48] 32768 C2: OK tps=136.5 agg=273.0 peak=22502MiB
+[23:52:17] 32768 C4: OK tps=107.8 agg=432.2 peak=23548MiB
+[23:54:30] 32768 C6: OK tps=72.8 agg=434.2 peak=23784MiB
+[23:55:27] 65536 C1: OK tps=241.4 agg=241.4 peak=22354MiB
+[23:56:55] 65536 C2: OK tps=136.5 agg=272.9 peak=23250MiB
+[23:59:55] 65536 C4: OK tps=87.0 agg=350.7 peak=23826MiB
+[00:01:20] 131072 C1: OK tps=246.1 agg=246.1 peak=23102MiB
+[00:01:26] sweep complete
