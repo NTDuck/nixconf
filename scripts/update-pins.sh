@@ -368,14 +368,18 @@ drv_ghrev() { # name file owner/repo [ref]
 
 # HuggingFace /resolve/main pin: HEAD metadata only; big artifact -> warn-only
 # never edited here.
-drv_hf() { # name file url_anchor pinned_sri
-  local name=$1 file=$2 anchor=$3 old=$4
+drv_hf() { # name file url_anchor
+  local name=$1 file=$2 anchor=$3
   begin "$name" "$file" || return 0
   printf '%s' "$CONTENT" | grep -qF -- "$anchor" \
     || { fail "$name" "URL anchor not found in $FILE"; return 0; }
-  printf '%s' "$CONTENT" | grep -qF -- "$old" \
-    || { fail "$name" "pinned hash $old not found in $FILE"; return 0; }
-  local oid hex
+  local old oid hex
+  # the SRI hash attr on the line after the URL is the pinned LFS oid
+  old=$(hash_after "$anchor")
+  if ! is_sri "$old"; then
+    fail "$name" "no SRI hash attr found after the pinned URL in $FILE"
+    return 0
+  fi
   oid=$(cached "hf:$anchor" hf_oid "$anchor")
   if ! [[ $oid =~ ^[0-9a-f]{64}$ ]]; then
     warn "$name: could not read HF LFS oid (HEAD metadata unavailable); manual re-pin required"
@@ -533,20 +537,25 @@ pin_pi-reasonix() {
   local f1=$MF/dev/agentics/harnesses/omp/_pi-reasonix.nix
   local f2=$MD/dev/agentics/harnesses/oh-my-pi.nix
   local f3=$ML/dev/agentics/harnesses/oh-my-pi.nix
-  local cur=1.1.0 pkg=pi-reasonix
+  local pkg=pi-reasonix
   local latest int
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "pi-reasonix: npm registry unreachable"; return 0; }
+  # current version + hash from the first file; all three must carry the
+  # same binding/hash (they are kept in lockstep).
+  begin pi-reasonix "$f1" || return 0
+  local cur oldhash
+  cur=$(var_binding version) \
+    || { fail "pi-reasonix: 'version' binding not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "pi-reasonix: up-to-date (v$cur)"; return 0; fi
   case "$(vercmp "$cur" "$latest")" in
-    1) warn "$name: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
+    1) warn "pi-reasonix: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
   esac
   int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
   is_sri "$int" || { fail pi-reasonix "registry integrity malformed: '$int'"; return 0; }
-  local oldhash c1 c2 c3
-  begin pi-reasonix "$f1" || return 0
   oldhash=$(first_hash_attr)
   [ -n "$oldhash" ] || { fail pi-reasonix "no sha512 hash attr found in $FILE"; return 0; }
+  local c1 c2 c3
   bump_var version "$cur" "$latest" && rep "hash = \"$oldhash\"" "hash = \"$int\"" || return 0
   c1=$CONTENT
   begin pi-reasonix "$f2" || return 0
@@ -563,15 +572,17 @@ pin_pi-reasonix() {
 }
 
 pin_omp-antigravity-acp-provider() {
-  local file=$MF/dev/agentics/harnesses/omp/antigravity-acp-plugin.nix cur=0.3.1
+  local file=$MF/dev/agentics/harnesses/omp/antigravity-acp-plugin.nix
   local pkg=omp-antigravity-acp-provider
   begin omp-antigravity-acp-provider "$file" || return 0
-  local latest int oldh
+  local latest int oldh cur
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "omp-antigravity-acp-provider: npm registry unreachable"; return 0; }
+  cur=$(var_binding pluginVersion) \
+    || { fail "omp-antigravity-acp-provider: 'pluginVersion' binding not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "omp-antigravity-acp-provider: up-to-date (v$cur)"; return 0; fi
   case "$(vercmp "$cur" "$latest")" in
-    1) warn "$name: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
+    1) warn "omp-antigravity-acp-provider: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
   esac
   int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
   is_sri "$int" || { fail omp-antigravity-acp-provider "registry integrity malformed: '$int'"; return 0; }
@@ -588,20 +599,22 @@ pin_omp-antigravity-acp-provider() {
 # pins — git revs and mixed
 # ---------------------------------------------------------------------------
 
-pin_rp()        { drv_ghrev rp          $MF/apps/gaming/roleplaying/rp.nix 7a87835192728a89a69cf1a6fb09eeddc4172a51 pnotisdev/rp; }
-pin_lemonhunt() { drv_ghrev lemonhunt   $MF/apps/lemonhunt/default.nix 29959f28b2f47a6e8be564ef70a5be8daad3fb36 thebanri/limoni; }
-pin_gpu-unlock() { drv_ghrev gpu-unlock $ML/firmware/gpu-unlock.nix 1799023e1d16dd1e58a7fc85823579fe93281e1a Zagitta/gpu-unlock; }
+pin_rp()        { drv_ghrev rp          $MF/apps/gaming/roleplaying/rp.nix pnotisdev/rp; }
+pin_lemonhunt() { drv_ghrev lemonhunt   $MF/apps/lemonhunt/default.nix thebanri/limoni; }
+pin_gpu-unlock() { drv_ghrev gpu-unlock $ML/firmware/gpu-unlock.nix Zagitta/gpu-unlock; }
 
 # gods-eye-view: rev IS the release tag string.
-pin_gods-eye-view() { drv_ghver gods-eye-view $MF/apps/gods-eye-view/default.nix rev v0.2.1 bilawalsidhu/gods-eye-view; }
+pin_gods-eye-view() { drv_ghver gods-eye-view $MF/apps/gods-eye-view/default.nix rev bilawalsidhu/gods-eye-view; }
 
 # koboldcpp: version is a literal in the URL (no version binding).
 pin_koboldcpp() {
-  local file=$ML/dev/agentics/koboldcpp.nix cur=v1.124.2 repo=LostRuins/koboldcpp
+  local file=$ML/dev/agentics/koboldcpp.nix repo=LostRuins/koboldcpp
   begin koboldcpp "$file" || return 0
-  local latest
+  local latest cur
   latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
     || { warn "koboldcpp: could not determine latest GitHub release (unreachable?)"; return 0; }
+  cur=$(url_version "releases/download/" "/koboldcpp-linux-x64") \
+    || { fail "koboldcpp: version segment not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "koboldcpp: up-to-date ($cur)"; return 0; fi
   case "$(vercmp "${cur#v}" "${latest#v}")" in
     1) warn "koboldcpp: upstream $latest sorts below pinned $cur; not bumping"; return 0 ;;
@@ -615,19 +628,22 @@ pin_koboldcpp() {
 }
 
 pin_pi-antigravity() {
-  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix cur=0.11.0 pkg=pi-antigravity
+  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix pkg=pi-antigravity
   begin pi-antigravity "$file" || return 0
-  local latest int oldh
+  local latest int oldh cur
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "pi-antigravity: npm registry unreachable"; return 0; }
+  # pname-anchored: this file has two `version =` bindings (reasonix + this).
+  cur=$(var_binding_after 'pname = "pi-antigravity";' version) \
+    || { fail "pi-antigravity: 'version' binding after pname not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "pi-antigravity: up-to-date (v$cur)"; return 0; fi
   case "$(vercmp "$cur" "$latest")" in
-    1) warn "$name: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
+    1) warn "pi-antigravity: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
   esac
   int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
   is_sri "$int" || { fail pi-antigravity "registry integrity malformed: '$int'"; return 0; }
   oldh=$(hash_after 'url = "https://registry.npmjs.org/pi-antigravity/-/pi-antigravity-${version}.tgz"')
-  [ -n "$oldh" ] || { fail pi-antigravity "no hash attr found after pi-antigravity-$cur.tgz URL"; return 0; }
+  [ -n "$oldh" ] || { fail "pi-antigravity: no hash attr found after the pi-antigravity URL"; return 0; }
   bump_var version "$cur" "$latest" || return 0
   rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
   apply_file "$file" "$CONTENT" || return 0
@@ -637,19 +653,21 @@ pin_pi-antigravity() {
 
 # undici: literal version in URL + hash, runtime dep of pi-antigravity.
 pin_undici() {
-  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix cur=8.11.2 pkg=undici
+  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix pkg=undici
   begin undici "$file" || return 0
-  local latest int oldh
+  local latest int oldh cur
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "undici: npm registry unreachable"; return 0; }
+  cur=$(url_version "undici/-/undici-" ".tgz") \
+    || { fail "undici: version segment not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "undici: up-to-date (v$cur)"; return 0; fi
   case "$(vercmp "$cur" "$latest")" in
-    1) warn "$name: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
+    1) warn "undici: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
   esac
   int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
   is_sri "$int" || { fail undici "registry integrity malformed: '$int'"; return 0; }
-  oldh=$(hash_after 'url = "https://registry.npmjs.org/undici/-/undici-8.11.2.tgz"')
-  [ -n "$oldh" ] || { fail undici "no hash attr found after undici-$cur.tgz URL"; return 0; }
+  oldh=$(hash_after "undici/-/undici-${cur}.tgz")
+  [ -n "$oldh" ] || { fail "undici: no hash attr found after the undici URL"; return 0; }
   rep "undici/-/undici-${cur}.tgz" "undici/-/undici-${latest}.tgz" || return 0
   rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
   apply_file "$file" "$CONTENT" || return 0
@@ -663,32 +681,28 @@ pin_undici() {
 # ---------------------------------------------------------------------------
 
 pin_ninfer-turbo-v2() { drv_hf ninfer-turbo-v2 "$NINFER" \
-  "amynporb/Qwen3.8-27B-TURBO-NInfer/resolve/main/qwen38_turbo_sm86.ninfer" \
-  "sha256-/4LLBv22ph2Vd4+CmcdPO55HTgSHURoVO0LwepXlmuE="; }
+  "amynporb/Qwen3.8-27B-TURBO-NInfer/resolve/main/qwen38_turbo_sm86.ninfer"; }
 
 pin_ninfer-bonsai2() { drv_hf ninfer-bonsai2 "$NINFER" \
-  "WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/main/bonsai2_27b.ninfer" \
-  "sha256-l1Emd01+H5/6NrZUwKb8DbQsdzuk3V8RlqndxqRtRjQ="; }
+  "WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/main/bonsai2_27b.ninfer"; }
 
 pin_ninfer-bonsai2-heretic() { drv_hf ninfer-bonsai2-heretic "$NINFER" \
-  "emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer" \
-  "sha256-mflPRL7UiJK3xeHE3INJ4NuLS0TSvYrXzUOM/Bgd4v0="; }
+  "emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer"; }
 
 pin_ninfer-inkling() { drv_hf ninfer-inkling "$NINFER" \
-  "WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/main/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer" \
-  "sha256-pKG7+9wRUM7MnfK8Eq6HwHYzC/+BV54kPnh1EVMpu1Q="; }
+  "WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/main/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer"; }
 
 pin_ninfer-inkling-abl() { drv_hf ninfer-inkling-abl "$NINFER" \
-  "satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors" \
-  "sha256-RWhvEUVMmMnjk6rEEpaV0MK4bpAyfn9hQh7/RwvA3Lk="; }
+  "satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors"; }
 
 # ninfer-all tarball: literal dated release tag; upstream deletes releases —
 # report-only either way (multi-GB artifact).
 pin_ninfer-all-tarball() {
-  local pinned=2026-12-05.2 repo=iamwavecut/ninfer-all
+  local repo=iamwavecut/ninfer-all
   begin ninfer-all-tarball "$NINFER" || return 0
-  printf '%s' "$CONTENT" | grep -qF "releases/download/$pinned/" \
-    || { fail ninfer-all-tarball "pinned tag $pinned not found in $FILE"; return 0; }
+  local pinned
+  pinned=$(url_version "releases/download/" "/ninfer-linux-x64-") \
+    || { fail "ninfer-all-tarball: pinned tag not found/unambiguous in $FILE"; return 0; }
   local latest
   latest=$(cached "ghtag:$repo" gh_latest_tag "$repo")
   if [ -z "$latest" ]; then
