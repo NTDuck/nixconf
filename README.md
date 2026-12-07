@@ -2,7 +2,7 @@
 
 ## Overview
 
-OS: [NixOS 26.05 (Yarara)](https://nixos.org/blog/announcements/2026/nixos-2605/) <br>
+OS: [NixOS 26.11 (Zokor)](https://nixos.org/blog/announcements/2026/nixos-2611/) <br>
 Compositor: [Mango](https://mangowm.github.io/) <br>
 Shell: [zsh](https://www.zsh.org/) 5.9.1, [starship](https://starship.rs/) / [Powerlevel10k](https://powerlevel10k.org/) <br>
 Other Shell: [Noctalia v4.7.7](https://github.com/noctalia-dev/noctalia) <br>
@@ -29,7 +29,7 @@ Sometimes you have to do this instead:
 $ sudo NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --flake ".#${HOSTNAME}"
 ```
 
-Current supported hosts are `dell-latitude-E7270-H836QF2`, `hp-probook-450-g3-5CD8132YC3` (headless worker), and `lenovo-legion-16iah7h-PF3XJ8SP`.
+Current supported hosts are `dell-latitude-E7270-H836QF2` and `lenovo-legion-16iah7h-PF3XJ8SP`. `hp-probook-450-g3-5CD8132YC3` (headless worker) is retired (2026-12-04) — files kept but no longer referenced by other hosts.
 
 ### 2. Rebuild
 

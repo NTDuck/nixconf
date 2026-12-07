@@ -79,6 +79,7 @@
         done
       '';
 
+      kernelPackages = config.boot.kernelPackages;
       kernel = config.boot.kernelPackages.kernel;
 
       # Out-of-tree modules must be built with kernel.stdenv (GCC 16 on CachyOS
@@ -95,21 +96,30 @@
         # Upstream Makefile's `all` delegates: make -C "$(KDIR)" M="$(CURDIR)"
         # modules. kernel.makeFlags must NOT be forwarded — those are in-tree
         # flags (O=$(buildRoot) …) that break the delegation make.
-        makeFlags = [
+        # kernelPackages.kernelModuleMakeFlags (26.11, broadcom-sta pattern)
+        # brings commonMakeFlags' kmodigest cmd_sign override: without it,
+        # modules_install emits no <name>.ko.cer and 26.11's kernel-modules
+        # aggregator aborts ("cat: kernel/drivers/misc/gpu_unlock.ko.cer:
+        # No such file or directory", hit 2026-12-04).
+        makeFlags = kernelPackages.kernelModuleMakeFlags ++ [
           "KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+          "INSTALL_MOD_PATH=${placeholder "out"}"
+          "INSTALL_MOD_DIR=kernel/drivers/misc"
         ];
-        installPhase = ''
-          runHook preInstall
-          # NOT extra/: nvidia.ko (kernel/drivers/video/) reaches the initrd,
-          # but every module installed under extra/ (gpu_unlock, lenovo_legion,
-          # acpi_call) was silently dropped from the initrd copy list — the
-          # stage-1 module resolution saw only paths inside kernel/. Installing
-          # into the kernel/ subtree mirrors the nvidia out-of-tree precedent
-          # and depmod indexes it identically.
-          install -Dm644 gpu_unlock.ko \
-            $out/lib/modules/${kernel.modDirVersion}/kernel/drivers/misc/gpu_unlock.ko
-          runHook postInstall
-        '';
+        # kbuild's modules_install (not a bare `install`) is the step that
+        # signs and emits the .ko.cer certificate. The path stays inside
+        # kernel/ — NOT extra/: nvidia.ko (kernel/drivers/video/) reaches
+        # the initrd, but every module installed under extra/ (gpu_unlock,
+        # lenovo_legion, acpi_call) was silently dropped from the initrd
+        # copy list — the stage-1 module resolution saw only paths inside
+        # kernel/. Installing into the kernel/ subtree mirrors the nvidia
+        # out-of-tree precedent and depmod indexes it identically.
+        installTargets = [ "modules_install" ];
+        installFlags = [
+          "-C"
+          "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+          "M=$(PWD)"
+        ];
 
         passthru = {inherit gpu-unlock-firmware;};
         meta = with lib; {

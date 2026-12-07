@@ -3,16 +3,12 @@
     nixos = {pkgs, ...}: {
       programs.nh = {
         enable = true;
-        # 2026-11-23: nh 4.5.0 passes systemd-run --output=cat, which requires
-        # systemd 261. NixOS currently runs systemd 260, which rejects this flag.
-        # Upstream fix probes systemd version; until that is packaged, patch nh
-        # to fall back to --pipe. Cargo.lock is untouched so cargoHash is unchanged.
-        package = pkgs.unstable.nh.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            substituteInPlace crates/nh-remote/src/remote.rs \
-              --replace-fail '"--output=cat",' '"--pipe",'
-          '';
-        });
+        # 2026-11-23: nh 4.5.0 passed systemd-run --output=cat, which needs
+        # systemd 261 (NixOS ran 260); nh was patched to fall back to
+        # --pipe. 2026-12-04: patch REMOVED — 26.11 ships nh 4.5.2 with
+        # the upstream probe (remote_systemd_run_output_args queries
+        # systemd-run --version, source-verified), so the patched
+        # literal no longer exists and --replace-fail aborted the build.
 
         clean = {
           enable = true;

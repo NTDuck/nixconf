@@ -10,6 +10,7 @@
 {den, ...}: {
   den.aspects.apps.terabox = {
     nixos = {
+      inputs',
       pkgs,
       lib,
       ...
@@ -17,9 +18,21 @@
       pname = "terabox";
       version = "1.7.0";
 
+      # gtk2 stack from the frozen pre-26.11 nixpkgs (flake input
+      # nixpkgs-2605): libbrowserengine.so DT_NEEDEDs libgtkmm-2.4,
+      # libgtk-x11-2.0, libgdk-x11-2.0 and the 2.4-series mm libs
+      # (readelf-verified 2026-12-04 on the 1.7.0 deb), and 26.11 culled
+      # the entire gtk2 ecosystem with the GTK 2 deprecation. gtkmm2
+      # propagates glibmm/atkmm/cairomm/pangomm, so these two attrs cover
+      # every missing soname — all prebuilt on cache.nixos.org (this is
+      # exactly the stack the deb ran on under 26.05).
+      # inputs' = flake-parts per-system shim: .legacyPackages is already
+      # selected for this system.
+      gtk2-pkgs = inputs'.nixpkgs-2605.legacyPackages;
+
       # Electron runtime deps plus the deb's declared Depends
-      # (libgtkmm-2.4 → gtkmm2, TeraBoxHost tray helper) and
-      # Recommends (libappindicator3 → libappindicator-gtk3).
+      # (TeraBoxHost tray helper) and Recommends (libappindicator3 →
+      # libappindicator-gtk3).
       deps = [
         pkgs.alsa-lib
         pkgs.at-spi2-atk
@@ -33,7 +46,8 @@
         pkgs.gdk-pixbuf
         pkgs.glib
         pkgs.gtk3
-        pkgs.gtkmm2
+        gtk2-pkgs.gtk2
+        gtk2-pkgs.gtkmm2
         pkgs.libappindicator-gtk3
         pkgs.libdrm
         pkgs.libnotify

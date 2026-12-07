@@ -1,5 +1,5 @@
 # ninfer (RTX 3090 engines) — Qwen3.8-27B + Ternary Bonsai 2 27B on the
-# ashalliants/ninfer-3090 upstream + Inkling-2-Mini on ninfer-all 2026-11-23.8
+# ashalliants/ninfer-3090 upstream + Inkling-2-Mini on ninfer-all 2026-12-05.2
 # (the looped inkling2_loop architecture exists only in the ninfer-all
 # line, release 2026-11-21.3)
 #
@@ -211,12 +211,22 @@
       # C1 decode 93->120 @58k, 69->92 @115k, 51->72 @230k, 46.5->63
       # @288k; C2 aggregate 110->137 @65k, 94->128 @131k; prefill
       # +50% across the ladder. Text identical (explicit roundings).
+      # 2026-12-04: release 2026-11-23.8 DELETED upstream (recurring
+      # pattern, see 2026-11-22 note) — re-pinned to 2026-12-03.2
+      # (5e19e3d50f57), same single-part cuda13.4-sm75-80-86-89-120a
+      # package shape; hash from the release's SHA256SUMS manifest.
+      # 2026-12-05: 2026-12-03.2 deleted upstream hours later —
+      # re-pinned to 2026-12-05.2 (3dc64a751a99), same single-part
+      # shape; hash from the release's SHA256SUMS manifest. NOT
+      # benchmarked yet (commit moved 5e19e3d50f57 → 3dc64a751a99) —
+      # rerun the inking ladder before trusting the numbers above on
+      # this build.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-11-23.8/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-982ad2afa080.tar.gz.001";
-        hash = "sha256-/JOoUol4Ik5Jz/MmbacZhFW7YyW6svDVB1mu5HWKmMM=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-05.2/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-3dc64a751a99.tar.gz.001";
+        hash = "sha256-3J3578gp/8kt65k1Biuu8ZFq+NXcCQTxZLYEMJZ7YZ8=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-982ad2afa080" {} ''
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-3dc64a751a99" {} ''
         tar -xzf ${ninferAllTarball}
         d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
         cd "''$d"
@@ -449,7 +459,7 @@
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
       engineVersionFork = "upstream-0.22.0-rtx3090-3229fcfe";
-      engineVersionAll = "all-2026-11-23.8";
+      engineVersionAll = "all-2026-12-05.2";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
