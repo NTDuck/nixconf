@@ -11,7 +11,7 @@
       # Pinned to the 2026.8.250 release so the store hash stays reproducible;
       # bump both strings together when updating.
       pname = "risuai";
-      version = "2026.8.250";
+      version = "2026.10.295";
 
       src = pkgs.fetchurl {
         url = "https://github.com/kwaroran/RisuAI/releases/download/v${version}/RisuAI_${version}_amd64.AppImage";

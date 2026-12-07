@@ -37,10 +37,10 @@
       koboldcppPort = 5001;
       modelsDir = "/var/lib/koboldcpp/models";
 
-      # Upstream GitHub release binary (v1.124.2).
+      # Upstream GitHub release binary (v1.126.2).
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
       koboldcppSrc = pkgs.fetchurl {
-        url = "https://github.com/LostRuins/koboldcpp/releases/download/v1.124.2/koboldcpp-linux-x64";
+        url = "https://github.com/LostRuins/koboldcpp/releases/download/v1.126.2/koboldcpp-linux-x64";
         hash = "sha256-xmrgEGZzx9nEG6/MkslbxaYlZwnp2FPl4iVb9TbBsGk=";
         curlOptsList = ["--http1.1"];
       };

@@ -13,7 +13,7 @@
       lib,
       ...
     }: let
-      version = "0.5.0";
+      version = "0.6.4";
       romiPkg = pkgs.stdenv.mkDerivation {
         pname = "romi";
         inherit version;

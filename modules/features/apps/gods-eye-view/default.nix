@@ -91,7 +91,7 @@
             pkgs.fetchFromGitHub {
               owner = "bilawalsidhu";
               repo = "gods-eye-view";
-              rev = "v0.2.1";
+              rev = "v0.4.0";
               hash = "sha256-V4MXFts1h5XUKMGTu0MZg+SE4Hb2m7CpFBeyVOF2is0=";
             }
           }

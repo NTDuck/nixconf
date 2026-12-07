@@ -37,7 +37,7 @@
   lib,
   ...
 }: let
-  version = "0.7.24";
+  version = "0.7.30";
   srcHash = "sha256-l41FjJkbNCMH0MOi9Q5GtMApAfIwpOTdaxvmUmMufC8=";
   npmDepsHash = "sha256-3dAwQTbqGHjuqP6O6w5SM0/5JeSKs3gTh9Ex06vsiIU=";
 in {

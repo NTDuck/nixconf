@@ -9,7 +9,7 @@
       ...
     }: let
       pname = "deckcraft";
-      version = "0.16.0";
+      version = "0.20.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/deckcraft/releases/download/v${version}/deckcraft-${version}-linux-x86_64.AppImage";

@@ -498,16 +498,16 @@
       # shared aspect.
       antigravityPkg = pkgs.stdenv.mkDerivation rec {
         pname = "pi-antigravity";
-        version = "0.11.0";
+        version = "0.16.0";
 
         src = pkgs.fetchurl {
           url = "https://registry.npmjs.org/pi-antigravity/-/pi-antigravity-${version}.tgz";
-          hash = "sha512-oCiwNp6yQ8B1hPbQTqdTUsKJOiG7o5RSJmqLsS3wgYXg9y+2goL/TjaF0xZHLgN/S7zSBv7hX3ksnug1fNhabw==";
+          hash = "sha512-VQkHHAWwrFpTwAfyn2+6MqEBYD5Iq5nHTGdajQAFOC/A8x8tElx3ktQI92gq2ltFRukNhJnbc8jCXZJqEkT16g==";
         };
 
         undiciSrc = pkgs.fetchurl {
-          url = "https://registry.npmjs.org/undici/-/undici-8.11.2.tgz";
-          hash = "sha512-u4UB2/IrKdU6lFxumHmmo1a3fCQO5tzQllRorfoRS63txhrB7xTpSn1PftwC4qEHkOaqP95fCWW4lJzwErwzhQ==";
+          url = "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz";
+          hash = "sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==";
         };
 
         dontBuild = true;

@@ -7,7 +7,7 @@
   # Bun app; we install the official prebuilt release binary
   # (bun-compiled, mostly self-contained) rather than rebuilding from
   # source — a source build needs the bun-flake toolchain.
-  version = "0.1.0-beta.0";
+  version = "1.2.0";
   # Published sidecar tfm-x86_64-linux.gz.sha256 (v0.1.0-beta.0).
   hash = "sha256-RuSDRLI6/6fm3IMysZyFeiAS3F3l6s2olct6nLVQ658=";
   tfm = pkgs: lib: # helper taking the module args it needs

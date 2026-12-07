@@ -4,7 +4,7 @@
   # prebuilt Go binary from GitHub releases — undeclarative. Package the
   # release tarball directly instead; the binary is fully static
   # (`not a dynamic executable`), so no patching is needed.
-  larkVersion = "1.0.95";
+  larkVersion = "1.0.100";
 
   # Release asset names use Go arch names (amd64/arm64), not Nix's x86_64/aarch64.
   goArch = {

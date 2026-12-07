@@ -7,7 +7,7 @@
       ...
     }: let
       pname = "world-monitor";
-      version = "2.5.23";
+      version = "2.11.11";
 
       src =
         let

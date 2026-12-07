@@ -10,7 +10,7 @@
       config,
       ...
     }: let
-      version = "8.0.52";
+      version = "8.1.17";
 
       cli-proxy-api = pkgs.stdenv.mkDerivation {
         pname = "cli-proxy-api";

@@ -10,7 +10,7 @@
       ...
     }: let
       pname = "learnharness";
-      version = "0.3.7";
+      version = "0.8.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-x86_64.AppImage";
