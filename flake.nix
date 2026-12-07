@@ -104,7 +104,20 @@
     # v0.22.0-rtx3090 release commit; run.sh/download-model.sh/profiles are
     # byte-identical to master beed6429 (5 post-release commits are opt-in/
     # test-side). Rev-pinned so rebuilds never float.
-    ninfer-3090.url = "github:ashalliants/ninfer-3090/3229fcfed790987b73be743dbe88910d399d335c";
+    # 2026-12-07 ENGINE BUMP (user request: "pull latest ashalliant ninfer,
+    # add qwen4-35b"): v0.22.0 (3229fcfe) -> v0.24.0-rtx3090, flake input
+    # pinned to the release commit 687dc24a (annotated tag
+    # v0.24.0-rtx3090 dereferences to it — do NOT pin the tag object
+    # e4d3f13e, the lock rejects it). Headline: Qwen4-35B-A3B support on
+    # the 3090 (UD-Q4_K_XL, in-place K-quant expert rows, short drafter
+    # vocabulary, DFlash2 drafter beside MTP), batched prefill
+    # (--prefill-batch-tokens), KV value centring (--kv-value-means, on
+    # by default), dashboard work. Upstream's own v0.24.0 flag-diff: no
+    # flag/endpoint/launcher-variable removed — the existing six units'
+    # env contracts (NINFER_SPEC, NINFER_CONCURRENCY, ...) are unchanged;
+    # parity re-verified on this bump below (run.sh/download-model.sh/
+    # profiles diff + engine boot).
+    ninfer-3090.url = "github:ashalliants/ninfer-3090/687dc24aec26e719aa711f1fcad9add34319f1a5";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling

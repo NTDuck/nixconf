@@ -317,6 +317,31 @@
         curlOptsList = ["--http1.1"];
       };
 
+      # 2026-12-07 QWEN4-35B-A3B (user request, engine v0.24.0-rtx3090):
+      # Unsloth UD-Q4_K_XL converted by upstream (WarlaxZ/
+      # Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090 @ 0c189f42, recipe
+      # qwen4_exp_gguf) — the ONLY 3090-validated Qwen4 build (25.3 GB
+      # model, sha256 59b6b8ec...; 11.7 GB n-gram volume
+      # 6164d003..., bound to the artifact by id — the server refuses
+      # any other volume). 256 routed experts/8 active, K-quant expert
+      # records read in place on the sm_86 build; MTP drafter bundled,
+      # NO vision tower (text only), INT8 KV only. RAM note (upstream
+      # card): ~5 GiB experts pin in HOST RAM (--partial-ram-residency,
+      # LimitMEMLOCK=infinity needed — service carries it), the n-gram
+      # volume is read per-prompt from disk (15 GiB box: do NOT set
+      # --ngram-ram-mib auto). Hashes = upstream download-model.sh pins
+      # + the model card's SHA256SUMS; verified at ingest.
+      ninferQwen4Model = pkgs.fetchurl {
+        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090/resolve/0c189f42c57f8e98d11dc801a76a3f6fd58b4e3b/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer";
+        hash = "sha256-Wba47HGxxex9yh4ldQaXk9cEIdAlMJqG8pTPUv/N0rk=";
+        curlOptsList = ["--http1.1"];
+      };
+      ninferQwen4Ngram = pkgs.fetchurl {
+        url = "https://huggingface.co/WarlaxZ/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090/resolve/0c189f42c57f8e98d11dc801a76a3f6fd58b4e3b/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram";
+        hash = "sha256-YWTQAyRIi0VlkHEJEN6jz0qbN5FAQG/lCw/WtKRLEQI=";
+        curlOptsList = ["--http1.1"];
+      };
+
       # 2026-11-11 QWEN3.8-27B-ABLITERATED: locally converted from
       # huihui-ai/Huihui-Qwen3.8-27B-abliterated (bf16, 18 shards) with
       # the ashalliants/ninfer-3090 tools/convert recipe qwen3_8_27b
@@ -362,11 +387,11 @@
       # pins symlinked into models/.
       ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      # Label tracks the flake-pinned engine rev (2026-12-03: upstream
-      # ashalliants v0.22.0-rtx3090, 3229fcfe — was the NTDuck fork
-      # a9e541485; see the 2026-11-28 header entry for the prior swap
-      # and flake.nix for this one).
-      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.22.0-rtx3090-3229fcfe" {} ''
+      # Label tracks the flake-pinned engine rev (2026-12-07: upstream
+      # ashalliants v0.24.0-rtx3090, 687dc24a — was v0.22.0 3229fcfe,
+      # itself a swap from the NTDuck fork a9e541485; see flake.nix and
+      # the 2026-11-28 header entry for the prior swaps).
+      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.24.0-rtx3090-687dc24a" {} ''
         mkdir -p $out/bin $out/models $out/profiles
         cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
         cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
@@ -387,6 +412,12 @@
         ln -s ${ninferTurboModel} $out/models/qwen38_turbo_sm86.ninfer
         ln -s ${ninferBonsai2Model} $out/models/bonsai2_27b.ninfer
         ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
+        # Qwen4-35B-A3B (2026-12-07, engine v0.24.0): the .ninfer + its
+        # BOUND n-gram volume beside it — run.sh resolves the volume as
+        # NINFER_NGRAM_VOLUME or <model-folder>/qwen4-35b-a3b-ud-q4_k_xl-
+        # mtp.ninfer.ngram; the server refuses a volume with a foreign id.
+        ln -s ${ninferQwen4Model} $out/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer
+        ln -s ${ninferQwen4Ngram} $out/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram
         # huihui_abl + coder390 artifacts NOT in the store: referenced
         # by literal path (see huihuiAblArtifact / coder390Artifact).
       '';
@@ -447,6 +478,12 @@
         # (DFlash2 runtime reservation + KV outgrows the card), so the
         # 1x262k cell from 2026-11-13 is gone; 16k-131k re-measured.
         "qwen3.8-27b-coder390|8x16k,6x32k,4x65k,3x131k"
+        # qwen4-35b-a3b: 2026-12-07 local sweep measured (16k C1..C4,
+        # 32k C1 at --ram-headroom-mib 0; see the SHAPES row for the
+        # full ladder + peaks). Champion: C1x16k (151.5 t/s, agg tps
+        # degrades past C1 — the expert bank, not KV, is the
+        # constraint on this box).
+        "qwen4-35b-a3b|1x16k,2x16k,4x16k,1x32k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -458,7 +495,7 @@
       # "fork-0.21.0-rtx3090-d4acf226" string was itself stale — the
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
-      engineVersionFork = "upstream-0.22.0-rtx3090-3229fcfe";
+      engineVersionFork = "upstream-0.24.0-rtx3090-687dc24a";
       engineVersionAll = "all-2026-12-05.2";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
@@ -489,10 +526,11 @@
       # active model's LIVE running shape highlighted — conc cell =
       # /props total_slots, tps cell = the measured tok/s at that exact
       # (conc, ctx), '-' when unmeasured. Third pass: no MODEL title in
-      # the header (the CONTEXT row carries the column title), and
-      # bolding is per-CELL only — plain bold on the active model's
-      # maxima cells, bold+underline on its live cells, no reverse video
-      # (no background whitening).
+      # the header (the CONTEXT row carries the column title); bolding
+      # is per-CELL only — bold on the active model's live
+      # running-shape cells only, plain maxima cells, no reverse video
+      # (no background whitening). 2026-12-07: dropped the underline and the
+      # maxima bold — ONLY the current running shape's two cells are bold.
       # 2026-12-01: engine bump a9e541485 (fork series re-rebased onto
       # upstream ff334f836). Upstream #671 now refuses --max-concurrency
       # >8 on dense qwen3_5 models, so the 2026-11-30 C48..C12 bonsai2
@@ -569,6 +607,7 @@
             "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
             "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
+            "qwen4-35b-a3b|Qwen4-35B-A3B-UD-Q4_K_XL-MTP|ninfer-qwen4.service|${toString ninferPort}"
           )
 
           # Measured max concurrency per context on the RTX 3090 (2026-11-11,
@@ -649,6 +688,17 @@
             # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
             # + KV outgrows the card; cell dropped from the 2026-11-13 row).
             "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
+            # Qwen4-35B-A3B (UD-Q4_K_XL): 2026-12-07 LOCAL sweep
+            # (benchmarks/engines-2026-10/ninfer_qwen4_16k_sweep.py,
+            # results/ninfer-qwen4-16k-2026-12-07.json, engine
+            # upstream-0.24.0-rtx3090-687dc24a, boot-test verified
+            # end-to-end). 16k ladder C1 151.5 / C2 91.9 / C4 63.1
+            # per-agent t/s (agg 151.5/183.8/219.1), peaks ~23.6-23.7 GiB;
+            # 32k C1 fits only at --ram-headroom-mib 0 on this 15 GiB
+            # box (65.0 t/s) — C2+ at 32k unmeasured (ledger). Upstream's
+            # card rig (32 GB RAM, 210.8 t/s at C1x32k) is not
+            # reproducible here; 65k+ ctxs unreachable (RAM banks).
+            "qwen4-35b-a3b|16384:1:23666:152,16384:2:23740:92,16384:4:23588:63,32768:1:23718:65"
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
@@ -692,6 +742,10 @@
               # reservation; 262144 dead even at C1 — see SHAPES row).
               qwen3.8-27b-coder390) echo "4x65536" ;;
               qwen3.8-27b) echo "4x65536" ;;
+              # qwen4: local 2026-12-07 sweep champion — C1x16k (151.5
+              # t/s per-agent; C2/C4 lower per-agent, higher agg; 32k C1
+              # fits only at --ram-headroom-mib 0). MTP 2 drafts.
+              qwen4-35b-a3b) echo "1x16384" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -780,11 +834,12 @@
           # its own rule, left-aligned labels/titles, and no `*` marker.
           # The header's model cell is empty; the CONTEXT row carries the
           # column title. Third same-day pass: the active model is marked
-          # by bold on its CELLS ONLY (plain bold for the per-ctx maxima,
-          # bold+underline for the CURRENT running shape's two cells —
-          # the conc cell shows the LIVE slot count from /props, the tps
-          # cell the measured tok/s at that exact (conc, ctx)) — no
-          # reverse-video anywhere, so no background whitening. Padding
+          # by bold on its CELLS ONLY (bold for the CURRENT running
+          # shape's two cells — the conc cell shows the LIVE slot count
+          # from /props, the tps cell the measured tok/s at that exact
+          # (conc, ctx); maxima cells plain — 2026-12-07 dropped the
+          # per-ctx maxima bold and the underline) — no reverse-video
+          # anywhere, so no background whitening. Padding
           # is printf %*s (byte-wise) so only ASCII is ever padded; escapes
           # wrap already-padded ASCII, never pad through them. The <nil>
           # row and the old ACTIVE: section are gone (`switch <nil>` usage
@@ -1022,8 +1077,8 @@
             # ONLY — never the model id, and NO reverse/video background
             # (the old row-wise \033[1m…\033[0m + reverse-video current
             # cells "whitened" the terminal background). The live running
-            # shape's two cells carry bold + UNDERLINE (distinct from the
-            # bold-only maxima cells) instead of reverse. Every cell is
+            # shape's two cells carry bold (2026-12-07: no underline, and
+            # the per-ctx maxima cells are plain, per user request). Every cell is
             # padded to width FIRST via printf -v (ASCII only, `-`
             # unmeasured cells included — no arithmetic on cell text), and
             # escapes wrap the already-padded string, so padding never
@@ -1052,9 +1107,8 @@
                     ((is_active)) && [ "$j" = "$cur_col" ] && conc="$run_conc"
                     printf -v cell_c '%*s' "''${w_conc[$j]}" "$conc"
                     if ((is_active)) && [ "$j" = "$cur_col" ]; then
-                      # Current shape: LIVE slot count, bold + underline.
-                      printf '\033[1;4m%s\033[0m ' "$cell_c"
-                    elif ((is_active)); then
+                      # Current shape: LIVE slot count, bold only
+                      # (2026-12-07: no underline, no maxima bold).
                       printf '\033[1m%s\033[0m ' "$cell_c"
                     else
                       printf '%s ' "$cell_c"
@@ -1071,9 +1125,8 @@
                     ((is_active)) && [ "$j" = "$cur_col" ] && tps="$cur_tps"
                     printf -v cell_t '%*s' "''${w_tps[$j]}" "$tps"
                     if ((is_active)) && [ "$j" = "$cur_col" ]; then
-                      # ...and the measured tps of that exact (conc, ctx).
-                      printf '\033[1;4m%s\033[0m ' "$cell_t"
-                    elif ((is_active)); then
+                      # ...and the measured tps of that exact (conc, ctx):
+                      # bold only (2026-12-07: no underline, no maxima bold).
                       printf '\033[1m%s\033[0m ' "$cell_t"
                     else
                       printf '%s ' "$cell_t"
@@ -1193,7 +1246,7 @@
                   dump_journal "''$stop_cursor" "''$svc"
                 fi
               done
-              rm -f "''$state_file" "''$(shape_env_for ninfer-df2)" "''$(shape_env_for ninfer-df2-turbo)" "''$(shape_env_for ninfer-df2-abliterated)" "''$(shape_env_for ninfer-df2-coder390)" "''$(shape_env_for bonsai2)" "''$(shape_env_for bonsai2-abliterated)" "''$(shape_env_for ninfer-inkling)" 2>/dev/null || true
+              rm -f "''$state_file" "''$(shape_env_for ninfer-df2)" "''$(shape_env_for ninfer-df2-turbo)" "''$(shape_env_for ninfer-df2-abliterated)" "''$(shape_env_for ninfer-df2-coder390)" "''$(shape_env_for bonsai2)" "''$(shape_env_for bonsai2-abliterated)" "''$(shape_env_for ninfer-inkling)" "''$(shape_env_for ninfer-qwen4)" 2>/dev/null || true
               return 0
             fi
 
@@ -1213,7 +1266,7 @@
 
             if [ -z "''$found_svc" ]; then
               echo "error: unknown model ''$target" >&2
-              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, inkling-2-mini-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, <nil>" >&2
+              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, inkling-2-mini-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, qwen4-35b-a3b, <nil>" >&2
               exit 1
             fi
 
@@ -1722,6 +1775,7 @@
                 qwen3.8-27b-coder390) svc=ninfer-df2-coder390.service ;;
                 qwen3.8-27b-turbo) svc=ninfer-df2-turbo.service ;;
                 qwen3.8-27b) svc=ninfer-df2.service ;;
+                qwen4-35b-a3b) svc=ninfer-qwen4.service ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -2162,6 +2216,120 @@
             TimeoutStopSec = "5min";
             # NO ProtectHome: the artifact lives at ~/models (see
             # coder390Artifact) and the engine + boot gate must read it.
+            ProtectSystem = "strict";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+          };
+        };
+
+        # Qwen4-35B-A3B (Unsloth UD-Q4_K_XL, upstream-converted) daemon
+        # (port 8092), on-demand (2026-12-07 user request). Engine
+        # v0.24.0 is the FIRST with qwen4_exp support (#707). Upstream
+        # has NO run.sh key/profile for the 3090 build (the
+        # qwen4-35b-a3b key resolves to the Q8_0 V100 artifact), so
+        # this unit execs ninfer-serve DIRECTLY with the model card's
+        # measured command (hostkv shim keeps the --host-context-mib
+        # 8192 clamp-out contract — the card command sets no host pin
+        # and the shim leaves everything else untouched). Flags from
+        # upstream model-cards/Qwen4-35B-A3B-UD-Q4_K_XL-NInfer-3090:
+        # --partial-ram-residency (79-83% of experts on card, ~5 GiB
+        # pinned host RAM — LimitMEMLOCK=infinity, the card's own
+        # advice), INT8 KV only, --mtp-draft-vocab is the model's
+        # default (short drafter list, -144 MiB VRAM), NO
+        # --moe-gate-up-registers (refused by this model's expert
+        # shape), NO --ngram-ram-mib auto (the 11.7 GB volume would
+        # pin host RAM this 15 GiB box does not have; it is read
+        # per-prompt from the store path on NVMe). Single lane: C1 is
+        # what upstream measured (210.8 t/s mean) and what fits
+        # beside the expert residency on this 24.5 GiB card.
+        systemd.services.ninfer-qwen4 = {
+          description = "ninfer upstream-0.24.0 Qwen4-35B-A3B MTP (UD-Q4_K_XL)";
+          after = ["network-online.target"];
+          wants = ["network-online.target"];
+          conflicts = [
+            "bonsai2.service"
+            "bonsai2-abliterated.service"
+            "ninfer-df2.service"
+            "ninfer-df2-abliterated.service"
+            "ninfer-df2-turbo.service"
+            "ninfer-df2-coder390.service"
+            "ninfer-inkling.service"
+            "ninfer-inkling-abliterated.service"
+          ];
+          serviceConfig = {
+            Type = "simple";
+            User = "ayin";
+            WorkingDirectory = ninferRootFork;
+            ExecCondition = pkgs.writeShellScript "ninfer-qwen4-boot-gate" ''
+              i=0
+              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+                i=$((i+1)); [ $i -gt 60 ] && exit 1
+                sleep 1
+              done
+              echo "59b6b8ec71b1c5ec7dca1e2575069793d70421d025309a86f294cf52ffcdd2b9  ${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer" \
+                | ${pkgs.coreutils}/bin/sha256sum -c -
+            '';
+            Environment = let
+              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+            in [
+              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+              "LD_LIBRARY_PATH=${ld}"
+              "NINFER_HOST=0.0.0.0"
+              "NINFER_PORT=${toString ninferPort}"
+              "NINFER_MODEL_ID=qwen4-35b-a3b"
+            ];
+            # The CLI's switch writes NINFER_CONCURRENCY/CONTEXT/
+            # KV_CAPACITY/DEVICE_STATE_SLOTS here (same contract as the
+            # other units); the start script maps them to the direct
+            # serve flags.
+            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-qwen4.env";
+            ExecStart = pkgs.writeShellScript "ninfer-qwen4-start" ''
+              model="${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer"
+              # The n-gram volume is a SEPARATE store path (both are
+              # fetchurl pins in the models/ dir), NOT <model>.ngram —
+              # the boot tests caught the direct-exec variant of this
+              # bug ("open ...mtp.ninfer.ngram: No such file or
+              # directory"). The store path pairs model+volume by hash
+              # id; the server refuses a foreign volume anyway.
+              volume="${ninferRootFork}/models/qwen4-35b-a3b-ud-q4_k_xl-mtp.ninfer.ngram"
+              conc="''${NINFER_CONCURRENCY:-1}"
+              ctx="''${NINFER_CONTEXT:-16384}"
+              kv="''${NINFER_KV_CAPACITY:-$ctx}"
+              slots="''${NINFER_DEVICE_STATE_SLOTS:-$conc}"
+              exec ${ninferRootFork}/ninfer-serve "$model" \
+                --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
+                --ngram-volume "$volume" \
+                --partial-ram-residency \
+                --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
+                --device-state-slots "$slots" \
+                --kv-dtype int8 --prefill-chunk 1024 \
+                --spec mtp --draft-tokens 2 --mtp-joint-acceptance \
+                --gdn-async-commit --shared-expert-stream --gdn-head-map \
+                --moe-precast-input --prefill-cpu-share 0.4 \
+                --ram-headroom-mib 1024
+            '';
+            # --ram-headroom-mib 1024: the engine's startup ledger
+            # refuses when pinned experts + this reserve exceed
+            # MemAvailable. Default 2048 assumes a 32 GB rig (the
+            # model card's); this box is 15 GiB with a desktop
+            # session — measured 2026-12-07: available 8.1, banks
+            # 5.3 + margin 1.0, 1.9 GiB short at the default. 1024
+            # keeps a real cushion; the cgroup MemoryMax=15G above
+            # stays the hard belt. (Sweep/boot tests ran at 0 with
+            # Steam closed; the unit carries 1024 so a desktop-open
+            # boot degrades honestly instead of thrashing.)
+            # Expert residency pins ~5 GiB host RAM (locked); 12G wall
+            # would OOM-kill a healthy load on this 15 GiB box — 14G
+            # high / 15G max leaves the desktop ~1G headroom before
+            # oomd looks here.
+            MemoryHigh = "14G";
+            MemoryMax = "15G";
+            LimitMEMLOCK = "infinity";
+            Restart = "on-failure";
+            RestartSec = "10s";
+            TimeoutStopSec = "5min";
+            ProtectHome = true;
             ProtectSystem = "strict";
             NoNewPrivileges = true;
             PrivateTmp = true;
