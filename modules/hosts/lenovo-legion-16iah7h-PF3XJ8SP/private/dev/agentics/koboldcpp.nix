@@ -57,13 +57,14 @@
       # to be dlopened and nvidia-smi to be called without mount-over-bind collision.
       koboldcppFhs = pkgs.buildFHSEnv {
         name = "koboldcpp";
-        targetPkgs = pkgs: with pkgs; [
-          stdenv.cc.cc.lib
-          glibc
-          zlib
-          openssl
-          curl
-        ];
+        targetPkgs = pkgs:
+          with pkgs; [
+            stdenv.cc.cc.lib
+            glibc
+            zlib
+            openssl
+            curl
+          ];
         extraBwrapArgs = [
           "--tmpfs /run"
           "--ro-bind /run/opengl-driver /run/opengl-driver"
