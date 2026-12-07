@@ -1,0 +1,35 @@
+{
+  "box_ram_gib": 15.4,
+  "engine": "v0.24.0-rtx3090-687dc24a",
+  "ram_headroom_mib": 0,
+  "note": "16k ladder; 32k+ probed, ledger-refused on the 15 GiB box",
+  "qwen4-35b-a3b": {
+    "16384_C1": {
+      "conc": 1,
+      "ctx": 16384,
+      "tps": 151.5,
+      "agg_tps": 151.5,
+      "peak_mib": 23666
+    },
+    "16384_C2": {
+      "conc": 2,
+      "ctx": 16384,
+      "tps": 91.9,
+      "agg_tps": 183.8,
+      "peak_mib": 23740
+    },
+    "16384_C4": {
+      "conc": 4,
+      "ctx": 16384,
+      "tps": 63.1,
+      "agg_tps": 219.1,
+      "peak_mib": 23588
+    },
+    "32768": {
+      "conc": 1,
+      "tps": 65.0,
+      "agg_tps": 65.0,
+      "peak_mib": 23718
+    }
+  }
+}
