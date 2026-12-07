@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# 2026-12-07: d65354b (empty-subject WIP commit) reached origin/indev. It was
+# created by the user's deliberate WIP alias `git nccommit`
+# (commit -a --allow-empty-message -m ''), so a commit-time ban would break
+# that workflow. This hook only stops empty subjects from LEAVING the machine:
+# reword (amend/rebase/commit-tree) or consciously bypass with --no-verify.
+
+zero=0000000000000000000000000000000000000000
+fail=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue  # ref deletion, nothing to check
+    if [ "$remote_sha" = "$zero" ]; then
+        commits=$(git rev-list "$local_sha" --not --all 2>/dev/null)
+    else
+        commits=$(git rev-list "$remote_sha..$local_sha" 2>/dev/null)
+    fi
+    for sha in $commits; do
+        subject=$(git log -1 --format=%s "$sha")
+        if [ -z "$subject" ]; then
+            echo "pre-push: refusing to push $sha on $remote_ref (empty subject)" >&2
+            echo "  it is a local WIP marker; reword it first" >&2
+            echo "  (git commit --amend / rebase -i, or the commit-tree reword procedure)" >&2
+            echo "  or bypass once with: git push --no-verify" >&2
+            fail=1
+        fi
+    done
+done
+exit $fail

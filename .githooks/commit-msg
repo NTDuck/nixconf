@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 2026-12-07: warn (never block) on empty commit subjects. The WIP checkpoint
+# alias `git nccommit` relies on --allow-empty-message; the hard gate is the
+# pre-push hook, which refuses to publish empty-subject commits.
+subject=$(head -1 "$1")
+if [ -z "$subject" ]; then
+    echo "commit-msg: WARNING empty subject (WIP checkpoint?) — pre-push will refuse to publish it" >&2
+fi
+exit 0
