@@ -133,6 +133,16 @@
     # tracks RELEASE tags (latest v*-rtx3090); this master pin leads the
     # next release and the updater will not move it backwards until
     # v0.25.0-rtx3090 publishes.
+    # 2026-12-08 RE-BENCH of 662bfb092 (master HEAD, 5 commits past
+    # a9616fd5; results/ninfer-qwen4-iq4xs-rebench-2026-12-08.json):
+    # every measurable cell beat the 12-07 baseline (16k C1-C6 agg
+    # 260.2/301.8/428.9/491.3 vs 255.6/275.0/412.9/477.6, +1.8..+9.8%),
+    # but the other 9 cells refused on the engine RAM ledger — sweep-day
+    # desktop pressure left 2.4-3.2 GiB available vs the ~4.2 needed
+    # (the 12-07 sweep ran on a fresh idle boot; the artifact keeps
+    # 1555 MiB of expert slots in host RAM by design). PIN HELD at
+    # a9616fd5 (user decision): bump after the full 13-cell ladder
+    # reproduces on a quiet window.
     ninfer-3090.url = "github:ashalliants/ninfer-3090/a9616fd5150d721798de31cfc49bae1abc5225d9";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
