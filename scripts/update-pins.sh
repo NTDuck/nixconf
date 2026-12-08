@@ -29,7 +29,7 @@
 #       ninfer/default.nix rows 36/43/44 (pinned-commit artifacts) — the file
 #       is owned by the ninfer module task; this script only READS it.
 #     - sillytavern.nix container digest pin (out of scope).
-#     - omp (harnesses/omp/_release.nix): has its own updater, run first by
+#     - omp (packages/omp/release.nix): has its own updater, run first by
 #       the nh wrapper.
 #
 # Semantics:
@@ -568,7 +568,7 @@ pin_codev-ai() {
 # bump all three atomically or none — the in-memory transforms all run before
 # the first write, so a missing anchor anywhere leaves every file untouched.
 pin_pi-reasonix() {
-  local f1=$MF/dev/agentics/harnesses/omp/_pi-reasonix.nix
+  local f1=packages/omp/pi-reasonix.nix
   local f2=$MD/dev/agentics/harnesses/oh-my-pi.nix
   local f3=$ML/dev/agentics/harnesses/oh-my-pi.nix
   local pkg=pi-reasonix
@@ -755,7 +755,7 @@ pin_ninfer-all-tarball() {
 
 pin_terabox()          { info "terabox: static pin (plain-site, no upstream API) — skipped"; }
 pin_f95zone-library()  { info "f95zone-library: static pin (Cloudflare-fronted, no upstream API) — skipped"; }
-pin_omp()              { info "omp: own updater (_release.nix/_update.sh, run by nh wrapper) — skipped"; }
+pin_omp()              { info "omp: own updater (packages/omp/release.nix + update.sh, run by nh wrapper) — skipped"; }
 pin_emeraldian()       { info "emeraldian: static rev pin, not automated — skipped"; }
 pin_ninfer-qwen38()    { info "ninfer-qwen38: pinned-commit HF artifact — static, skipped"; }
 pin_ninfer-qwen4()     { info "ninfer-qwen4: pinned-commit HF artifact — static, skipped (ninfer/default.nix is NEVER edited here)"; }

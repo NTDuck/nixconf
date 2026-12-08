@@ -27,13 +27,13 @@
       yaml = pkgs.formats.yaml {};
 
       # omp release binary (2026-11-09): upstream omp-linux-x64, hash-
-      # pinned in _omp-release.nix, interpreter-only patchelf to the
+      # pinned in packages/omp/release.nix, interpreter-only patchelf to the
       # store glibc (autoPatchelfHook corrupts the bun-embedded bundle —
-      # see _omp-release.nix header). Replaces the patched llm-agents
+      # see packages/omp/release.nix header). Replaces the patched llm-agents
       # source build (vibe patch cancelled 2026-11-09, so no source
       # build is needed anywhere anymore).
       ompBinPath =
-        import "${inputs.self}/modules/features/dev/agentics/harnesses/omp/_release.nix" {inherit pkgs lib inputs;};
+        import "${inputs.self}/packages/omp/release.nix" {inherit pkgs lib inputs;};
 
       # Port the ninfer-serve listens on. Single source of
       # truth for this host; remote hosts (dell) duplicate the value
@@ -249,7 +249,7 @@
       # skill, which probes /v1/models.
       # Caps Gemini models from default 1M to 256k contextWindow across all active
       # Gemini-bearing providers (2026-10-18 user request).
-      geminiOverrides = import "${inputs.self}/modules/features/dev/agentics/harnesses/omp/_gemini-overrides.nix";
+      geminiOverrides = import "${inputs.self}/packages/omp/gemini-overrides.nix";
 
       models = {
         providers =
@@ -599,7 +599,7 @@
       # serves whatever shape `ninfer switch` applied (65k/131k/262k...).
       # omp reads modelOverrides ONLY from models.yml (verified: the same
       # block via PI_CONFIG_FILES overlay is ignored; the Gemini caps in
-      # _gemini-overrides.nix live in models.yml for the same reason), so
+      # gemini-overrides.nix (packages/omp) lives in models.yml for the same reason), so
       # the HM-managed symlink is atomically replaced by a patched copy
       # (yq-go) on every launch; next switch re-patches. If /props is
       # unreachable the file is left untouched and the 262k pin stands.
@@ -786,7 +786,7 @@
         # design for `omp` — see its comment).
         #
         # 2026-11-09: all aliases now run the upstream release binary
-        # (ompBinPath, _omp-release.nix). The former ompVibePkg source
+        # (ompBinPath, packages/omp/release.nix). The former ompVibePkg source
         # patch (vibe.defaultOnStartup) was cancelled — see the
         # omplOverlay comment.
         ompl = "${omplWrapper}/bin/ompl";

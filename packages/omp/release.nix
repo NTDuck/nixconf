@@ -2,8 +2,9 @@
 # glibc-linked bun single-file executable per GitHub release
 # (omp-linux-x64, only libc/libm/libpthread/libdl per ldd).
 #
-# PIN (_pin.json): version and hash are pinned in _pin.json (updated via
-# _update.sh or passthru.updateScript) instead of mutable flake inputs.
+# PIN (packages/omp/pin.json): version and hash are pinned in pin.json
+# (same dir), updated via update.sh or passthru.updateScript — instead of
+# mutable flake inputs.
 # Note: Declaring mutable URLs (releases.atom / SHA256SUMS.txt) as flake
 # inputs breaks hermetic evaluation and triggers NAR hash mismatch on
 # nh os switch whenever upstream publishes a new release.
@@ -12,7 +13,7 @@
 # - 2026-11-09: hand-pinned literals replaced source build
 # - 2026-11-14: attempted flake inputs for auto-update; proved broken
 #   because mutable URLs violate flake lock narHash once content changes
-# - 2026-11-17: decoupled from flake inputs to _pin.json + _update.sh
+# - 2026-11-17: decoupled from flake inputs to pin.json + update.sh (same dir)
 #
 # CRITICAL (2026-11-09 breakage, fixed): this is a BUN STANDALONE — the
 # JS bundle is embedded in the ELF with a self-locating trailer
@@ -31,7 +32,7 @@
   pkgs,
   inputs ? null,
 }: let
-  pin = builtins.fromJSON (builtins.readFile ./_pin.json);
+  pin = builtins.fromJSON (builtins.readFile ./pin.json);
   inherit (pin) version hash;
 in
   pkgs.stdenv.mkDerivation {
@@ -59,7 +60,7 @@ in
       runHook postInstall
     '';
 
-    passthru.updateScript = ./_update.sh;
+    passthru.updateScript = ./update.sh;
 
     meta = {
       description = "Oh-My-Pi (omp) agent harness, upstream release binary";

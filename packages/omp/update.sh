@@ -15,7 +15,7 @@ fi
 
 sri_hash=$(nix hash to-sri --type sha256 "$hex_hash")
 
-cat > _pin.json <<EOF
+cat > pin.json <<EOF
 {
   "version": "$version",
   "hash": "$sri_hash"
