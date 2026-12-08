@@ -1,0 +1,25 @@
+[11:35:50] sweep: start (single engine at a time)
+[11:36:29] 16384 C1: OK tps=260.2 agg=260.2 peak=21798MiB
+[11:37:25] 16384 C2: OK tps=150.9 agg=301.8 peak=22000MiB
+[11:38:53] 16384 C4: OK tps=107.5 agg=428.9 peak=22520MiB
+[11:40:44] 16384 C6: OK tps=81.1 agg=491.3 peak=23080MiB
+[11:55:51] 16384 C8: FAILED (ledger/OOM/refusal)
+[12:10:57] 32768 C1: FAILED (ledger/OOM/refusal)
+[12:13:24] production restore rc=0
+[12:15:51] seeded 4 cells from the aborted run
+[12:15:51] sweep: start (single engine at a time)
+[12:15:53] 16384 C1: already measured
+[12:15:53] 16384 C2: already measured
+[12:15:53] 16384 C4: already measured
+[12:15:53] 16384 C6: already measured
+[12:15:57] 16384 C8: SKIP RAM 2440 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:01] 32768 C1: SKIP RAM 2893 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:05] 32768 C2: SKIP RAM 2961 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:10] 32768 C4: SKIP RAM 2936 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:14] 32768 C6: SKIP RAM 2958 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:18] 65536 C1: SKIP RAM 3203 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:22] 65536 C2: SKIP RAM 3218 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:26] 65536 C4: SKIP RAM 3206 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:30] 131072 C1: SKIP RAM 3202 MiB available < 4300 (ledger needs ~4.2 GiB)
+[12:16:55] production restore rc=0
+[12:16:55] sweep complete

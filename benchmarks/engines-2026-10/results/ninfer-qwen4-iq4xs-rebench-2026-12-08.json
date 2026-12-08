@@ -1,0 +1,120 @@
+{
+  "box_ram_gib": 15.4,
+  "engine": "662bfb092718b00872c0c58cb1fd6145d6446788",
+  "artifact": "UD-IQ4_XS",
+  "ram_headroom_mib": 0,
+  "vram_headroom_mib": 0,
+  "baseline": "results/ninfer-qwen4-iq4xs-2026-12-07.json",
+  "note": "RE-benchmark: engine 662bfb092 = 5 commits past the 12-07 sweep's a9616fd5; protocol identical (headroom 0/0, no expert-state, raw engine). 2026-12-08 sweep ran under desktop RAM pressure (14 GiB swapped, HypnoWorker/Wine 3.7 GiB); cells marked ledger_refused/skipped_low_ram could not boot \u2014 the 12-07 sweep ran on a fresh idle boot at 23:44. Page cache dropped before each boot to compensate.",
+  "qwen4-35b-a3b": {
+    "16384_C1": {
+      "conc": 1,
+      "ctx": 16384,
+      "tps": 260.2,
+      "agg_tps": 260.2,
+      "peak_mib": 21798
+    },
+    "16384_C2": {
+      "conc": 2,
+      "ctx": 16384,
+      "tps": 150.9,
+      "agg_tps": 301.8,
+      "peak_mib": 22000
+    },
+    "16384_C4": {
+      "conc": 4,
+      "ctx": 16384,
+      "tps": 107.5,
+      "agg_tps": 428.9,
+      "peak_mib": 22520
+    },
+    "16384_C6": {
+      "conc": 6,
+      "ctx": 16384,
+      "tps": 81.1,
+      "agg_tps": 491.3,
+      "peak_mib": 23080
+    },
+    "16384_C8": {
+      "conc": 8,
+      "ctx": 16384,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 2440
+    },
+    "32768_C1": {
+      "conc": 1,
+      "ctx": 32768,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 2893
+    },
+    "32768_C2": {
+      "conc": 2,
+      "ctx": 32768,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 2961
+    },
+    "32768_C4": {
+      "conc": 4,
+      "ctx": 32768,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 2936
+    },
+    "32768_C6": {
+      "conc": 6,
+      "ctx": 32768,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 2958
+    },
+    "65536_C1": {
+      "conc": 1,
+      "ctx": 65536,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 3203
+    },
+    "65536_C2": {
+      "conc": 2,
+      "ctx": 65536,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 3218
+    },
+    "65536_C4": {
+      "conc": 4,
+      "ctx": 65536,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 3206
+    },
+    "131072_C1": {
+      "conc": 1,
+      "ctx": 131072,
+      "tps": null,
+      "agg_tps": null,
+      "peak_mib": 0,
+      "status": "skipped_low_ram",
+      "ram_available_mib": 3202
+    }
+  }
+}
