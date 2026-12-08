@@ -501,98 +501,23 @@
       # metrics) and the ctrl+v pasteImage remap (app.clipboard.pasteImage
       # -> alt+v, 2026-09-25 user bug: image chip instead of paste).
       #
-      # Re-derived here rather than plucked from osConfig's
-      # environment.systemPackages: the homeManager aspect's osConfig
-      # does not carry systemPackages (findFirst returned null — build
-      # error 2026-10-11). Same fetchurl+hash as the shared aspect
-      # (oh-my-pi.nix:24-53), so content cannot diverge; keep the
-      # version in sync.
-      reasonixPkg = pkgs.stdenv.mkDerivation rec {
-        pname = "pi-reasonix";
-        version = "1.1.0";
-
-        src = pkgs.fetchurl {
-          url = "https://registry.npmjs.org/pi-reasonix/-/pi-reasonix-${version}.tgz";
-          hash = "sha512-pK9ig80y8l8shFoWGJx+ylg+dQ2qj9a/3z+nIkCDcsCW+3TsbqyeNrm0B/Pb4YcaczUjDBnVJHtByzbh+JJVzQ==";
-        };
-
-        dontBuild = true;
-
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out/lib/node_modules/pi-reasonix
-          cp -r * $out/lib/node_modules/pi-reasonix/
-          mkdir -p $out/share/omp/extensions
-          ln -s $out/lib/node_modules/pi-reasonix/dist/extensions/index.js $out/share/omp/extensions/pi-reasonix.js
-          runHook postInstall
-        '';
-
-        meta = {
-          description = "DeepSeek-native optimizations for Pi / Oh-My-Pi: cache-first prefix stabilization, tool-call repair, and cost control";
-          homepage = "https://github.com/TheTrebor/pi-reasonix";
-          license = pkgs.lib.licenses.mit;
-        };
-      };
+      # Pulled from the shared derivation (packages/omp/pi-reasonix.nix)
+      # rather than plucked from osConfig's environment.systemPackages:
+      # the homeManager aspect's osConfig does not carry systemPackages
+      # (findFirst returned null — build error 2026-10-11). One copy, so
+      # the version cannot drift from the shared aspect's.
+      reasonixPkg = import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;};
 
       # pi-antigravity (2026-10-20): Antigravity / Cloud Code Assist
-      # provider extension — wire-format parity for gemini-3.8-flash
-      # "Request was aborted" watchdog loops (user guideline request).
-      # Ships TS SOURCE ONLY (package.json main = ./src/index.ts, no
-      # dist, no build script): omp 18.12.3 loads .ts extension entries
-      # directly (Bun transpiles; probe-verified against this exact
-      # layout, including the .js-named symlink), so no tsc build —
-      # just materialize the package + its ONE runtime dep. Runtime
-      # deps: undici 8.11.2 (zero transitive deps), copied flat into a
-      # package-root node_modules. The @earendil-works/* peers are
-      # omp-provided: the loader rewrites those specifiers onto its
-      # bundled pi-ai/pi-coding-agent APIs (probe-verified: the full
-      # antigravity.{doctor,models,accounts,refresh,search,usage,image}
-      # command set registers with exactly this layout). Plugin's own
-      # stream watchdogs (ANTIGRAVITY_STREAM_{HEADER,STALL}_TIMEOUT_MS)
-      # default to 180s/120s — no env needed; the abort was omp's
-      # generic first-event watchdog, fixed via PI_STREAM_* in the
-      # shared aspect.
-      antigravityPkg = pkgs.stdenv.mkDerivation rec {
-        pname = "pi-antigravity";
-        version = "0.16.0";
-
-        src = pkgs.fetchurl {
-          url = "https://registry.npmjs.org/pi-antigravity/-/pi-antigravity-${version}.tgz";
-          hash = "sha512-VQkHHAWwrFpTwAfyn2+6MqEBYD5Iq5nHTGdajQAFOC/A8x8tElx3ktQI92gq2ltFRukNhJnbc8jCXZJqEkT16g==";
-        };
-
-        undiciSrc = pkgs.fetchurl {
-          url = "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz";
-          hash = "sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==";
-        };
-
-        dontBuild = true;
-
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out/lib/node_modules/pi-antigravity/node_modules
-          cp -r . $out/lib/node_modules/pi-antigravity/
-          # npm tarballs unpack under a package/ prefix (no strip):
-          # rename to the module id undici resolves from.
-          tar xzf ${undiciSrc} -C $out/lib/node_modules/pi-antigravity/node_modules
-          mv $out/lib/node_modules/pi-antigravity/node_modules/package \
-            $out/lib/node_modules/pi-antigravity/node_modules/undici
-          mkdir -p $out/share/omp/extensions
-          # Entry is TS; omp discovers and transpiles it regardless of
-          # the .js name (probe-verified both spellings).
-          ln -s $out/lib/node_modules/pi-antigravity/src/index.ts $out/share/omp/extensions/pi-antigravity.js
-          runHook postInstall
-        '';
-
-        meta = {
-          description = "Personal Antigravity / Cloud Code Assist provider for Pi Coding Agent";
-          homepage = "https://github.com/Rahularya01/pi-antigravity";
-          license = pkgs.lib.licenses.mit;
-        };
-      };
-      # ompl wrapper (2026-10-30): dynamically queries active model via ninfer active,
-      # generates a runtime overlay in $XDG_RUNTIME_DIR/omp/ompl-active.yml,
-      # and sets modelRoles to the active model instead of hardcoding Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP.
+      # provider extension — gemini-3.8-flash wire-format fix. Shared
+      # derivation, full rationale in packages/omp/pi-antigravity.nix.
+      antigravityPkg = import "${inputs.self}/packages/omp/pi-antigravity.nix" {inherit pkgs lib;};
+      # Profile wrappers: ompl (2026-10-30), omprp (2026-11-01,
+      # roleplay-optimized) share one body. Dynamically queries the
+      # active model via ninfer, generates a runtime overlay in
+      # $XDG_RUNTIME_DIR/omp/<profile>-active.yml, and sets modelRoles
+      # to the active model instead of hardcoding
+      # Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP.
       # 2026-11-14: also patches the profile's models.yml with the live
       # served context (default_generation_settings.n_ctx from /props):
       # models.yml pins contextWindow=262144 per variant, but ninfer
@@ -603,80 +528,44 @@
       # the HM-managed symlink is atomically replaced by a patched copy
       # (yq-go) on every launch; next switch re-patches. If /props is
       # unreachable the file is left untouched and the 262k pin stands.
-      omplWrapper = pkgs.writeShellScriptBin "ompl" ''
-        set -euo pipefail
+      mkProfileWrapper = profile:
+        pkgs.writeShellScriptBin profile ''
+          set -euo pipefail
 
-        active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-        if [ -z "$active_model" ]; then
-          active_model="$( ninfer active 2>/dev/null || true )"
-        fi
-        active_model="''${active_model:-qwen3.8-27b-turbo}"
+          active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
+          if [ -z "$active_model" ]; then
+            active_model="$( ninfer active 2>/dev/null || true )"
+          fi
+          active_model="''${active_model:-qwen3.8-27b-turbo}"
 
-        live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
 
-        runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
-        mkdir -p "$runtime_dir"
-        active_overlay="$runtime_dir/ompl-active.yml"
+          runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
+          mkdir -p "$runtime_dir"
+          active_overlay="$runtime_dir/${profile}-active.yml"
 
-        {
-          echo "modelRoles:"
-          for role in default smol slow vision plan commit task advisor judge; do
-            echo "  $role: ninfer/$active_model:high"
-          done
-        } > "$active_overlay"
+          {
+            echo "modelRoles:"
+            for role in default smol slow vision plan commit task advisor judge; do
+              echo "  $role: ninfer/$active_model:high"
+            done
+          } > "$active_overlay"
 
-        if [ -n "$live_ctx" ]; then
-          models_yml="$HOME/.omp/profiles/ompl/agent/models.yml"
-          models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
-          cp "$models_src" "''${models_yml}.tmp"
-          chmod +w "''${models_yml}.tmp"
-          ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
-          mv "''${models_yml}.tmp" "$models_yml"
-        fi
+          if [ -n "$live_ctx" ]; then
+            models_yml="$HOME/.omp/profiles/${profile}/agent/models.yml"
+            models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
+            cp "$models_src" "''${models_yml}.tmp"
+            chmod +w "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            mv "''${models_yml}.tmp" "$models_yml"
+          fi
 
-        export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/ompl.yml:$active_overlay"
-        exec "${ompBinPath}/bin/omp" --profile ompl "$@"
-      '';
+          export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/${profile}.yml:$active_overlay"
+          exec "${ompBinPath}/bin/omp" --profile ${profile} "$@"
+        '';
+      omplWrapper = mkProfileWrapper "ompl";
 
-      # omprp wrapper (2026-11-01): dynamically queries active model via ninfer active,
-      # generates a runtime overlay in $XDG_RUNTIME_DIR/omp/omprp-active.yml,
-      # and sets modelRoles to the active model, optimized for roleplay.
-      # 2026-11-14: patches profile models.yml with the live served
-      # context — see the ompl wrapper comment for the full rationale.
-      omprpWrapper = pkgs.writeShellScriptBin "omprp" ''
-        set -euo pipefail
-
-        active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-        if [ -z "$active_model" ]; then
-          active_model="$( ninfer active 2>/dev/null || true )"
-        fi
-        active_model="''${active_model:-qwen3.8-27b-turbo}"
-
-        live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
-
-        runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
-        mkdir -p "$runtime_dir"
-        active_overlay="$runtime_dir/omprp-active.yml"
-
-        {
-          echo "modelRoles:"
-          for role in default smol slow vision plan commit task advisor judge; do
-            echo "  $role: ninfer/$active_model:high"
-          done
-        } > "$active_overlay"
-
-        if [ -n "$live_ctx" ]; then
-          models_yml="$HOME/.omp/profiles/omprp/agent/models.yml"
-          models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
-          cp "$models_src" "''${models_yml}.tmp"
-          chmod +w "''${models_yml}.tmp"
-          ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
-          mv "''${models_yml}.tmp" "$models_yml"
-        fi
-
-        export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/omprp.yml:$active_overlay"
-        exec "${ompBinPath}/bin/omp" --profile omprp "$@"
-      '';
+      omprpWrapper = mkProfileWrapper "omprp";
     in {
       # force = true (2026-10-18): self-heal over pre-existing unmanaged or
       # test-linked models.yml/ompl.yml so HM activation checkLinkTargets does not fail.

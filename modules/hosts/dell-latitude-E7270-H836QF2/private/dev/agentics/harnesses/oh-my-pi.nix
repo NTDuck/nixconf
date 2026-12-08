@@ -269,33 +269,9 @@
       omprpModels = omplModels;
 
       # Reasonix extension package (cache-first prefix stabilization)
-      # isolated inside the ompl profile.
-      reasonixPkg = pkgs.stdenv.mkDerivation rec {
-        pname = "pi-reasonix";
-        version = "1.1.0";
-
-        src = pkgs.fetchurl {
-          url = "https://registry.npmjs.org/pi-reasonix/-/pi-reasonix-${version}.tgz";
-          hash = "sha512-pK9ig80y8l8shFoWGJx+ylg+dQ2qj9a/3z+nIkCDcsCW+3TsbqyeNrm0B/Pb4YcaczUjDBnVJHtByzbh+JJVzQ==";
-        };
-
-        dontBuild = true;
-
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out/lib/node_modules/pi-reasonix
-          cp -r * $out/lib/node_modules/pi-reasonix/
-          mkdir -p $out/share/omp/extensions
-          ln -s $out/lib/node_modules/pi-reasonix/dist/extensions/index.js $out/share/omp/extensions/pi-reasonix.js
-          runHook postInstall
-        '';
-
-        meta = {
-          description = "DeepSeek-native optimizations for Pi / Oh-My-Pi: cache-first prefix stabilization, tool-call repair, and cost control";
-          homepage = "https://github.com/TheTrebor/pi-reasonix";
-          license = pkgs.lib.licenses.mit;
-        };
-      };
+      # isolated inside the ompl profile. Shared derivation — one copy,
+      # see packages/omp/pi-reasonix.nix.
+      reasonixPkg = import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;};
     in {
       # force = true (2026-10-16): self-heal over any pre-existing unmanaged
       # models.yml on disk (e.g. manual symlinks) so HM activation does not fail.

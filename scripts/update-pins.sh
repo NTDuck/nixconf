@@ -564,21 +564,16 @@ pin_codev-ai() {
   return 0
 }
 
-# pi-reasonix is pinned in THREE files (aspect + two host harness files);
-# bump all three atomically or none — the in-memory transforms all run before
-# the first write, so a missing anchor anywhere leaves every file untouched.
+# pi-reasonix is pinned in ONE file (packages/omp/pi-reasonix.nix); the
+# shared aspect and both host harnesses import it, so one bump reaches
+# every consumer.
 pin_pi-reasonix() {
-  local f1=packages/omp/pi-reasonix.nix
-  local f2=$MD/dev/agentics/harnesses/oh-my-pi.nix
-  local f3=$ML/dev/agentics/harnesses/oh-my-pi.nix
+  local file=packages/omp/pi-reasonix.nix
   local pkg=pi-reasonix
-  local latest int
+  begin pi-reasonix "$file" || return 0
+  local latest int cur oldhash
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "pi-reasonix: npm registry unreachable"; return 0; }
-  # current version + hash from the first file; all three must carry the
-  # same binding/hash (they are kept in lockstep).
-  begin pi-reasonix "$f1" || return 0
-  local cur oldhash
   cur=$(var_binding version) \
     || { fail "pi-reasonix: 'version' binding not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "pi-reasonix: up-to-date (v$cur)"; return 0; fi
@@ -589,19 +584,10 @@ pin_pi-reasonix() {
   is_sri "$int" || { fail pi-reasonix "registry integrity malformed: '$int'"; return 0; }
   oldhash=$(first_hash_attr)
   [ -n "$oldhash" ] || { fail pi-reasonix "no sha512 hash attr found in $FILE"; return 0; }
-  local c1 c2 c3
-  bump_var version "$cur" "$latest" && rep "hash = \"$oldhash\"" "hash = \"$int\"" || return 0
-  c1=$CONTENT
-  begin pi-reasonix "$f2" || return 0
-  bump_var version "$cur" "$latest" && rep "hash = \"$oldhash\"" "hash = \"$int\"" || return 0
-  c2=$CONTENT
-  begin pi-reasonix "$f3" || return 0
-  bump_var version "$cur" "$latest" && rep "hash = \"$oldhash\"" "hash = \"$int\"" || return 0
-  c3=$CONTENT
-  apply_file "$f1" "$c1" || return 0
-  apply_file "$f2" "$c2" || return 0
-  apply_file "$f3" "$c3" || return 0
-  ok "pi-reasonix: bumped v$cur -> v$latest (3 files in lockstep)"
+  bump_var version "$cur" "$latest" || return 0
+  rep "hash = \"$oldhash\"" "hash = \"$int\"" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "pi-reasonix: bumped v$cur -> v$latest"
   return 0
 }
 
