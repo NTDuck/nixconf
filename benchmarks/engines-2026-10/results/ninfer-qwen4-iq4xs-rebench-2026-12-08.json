@@ -38,83 +38,65 @@
     "16384_C8": {
       "conc": 8,
       "ctx": 16384,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 2440
+      "tps": 66.0,
+      "agg_tps": 525.4,
+      "peak_mib": 23660
     },
     "32768_C1": {
       "conc": 1,
       "ctx": 32768,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 2893
+      "tps": 262.8,
+      "agg_tps": 262.8,
+      "peak_mib": 21980
     },
     "32768_C2": {
       "conc": 2,
       "ctx": 32768,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 2961
+      "tps": 149.2,
+      "agg_tps": 298.4,
+      "peak_mib": 22496
     },
     "32768_C4": {
       "conc": 4,
       "ctx": 32768,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 2936
+      "tps": 108.5,
+      "agg_tps": 435.2,
+      "peak_mib": 23558
     },
     "32768_C6": {
       "conc": 6,
       "ctx": 32768,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 2958
+      "tps": 77.0,
+      "agg_tps": 384.8,
+      "peak_mib": 23796
     },
     "65536_C1": {
       "conc": 1,
       "ctx": 65536,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 3203
+      "tps": 253.9,
+      "agg_tps": 253.9,
+      "peak_mib": 22354
     },
     "65536_C2": {
       "conc": 2,
       "ctx": 65536,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 3218
+      "tps": 144.7,
+      "agg_tps": 289.4,
+      "peak_mib": 23244
     },
     "65536_C4": {
       "conc": 4,
       "ctx": 65536,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 3206
+      "tps": 93.0,
+      "agg_tps": 372.7,
+      "peak_mib": 23838
     },
     "131072_C1": {
       "conc": 1,
       "ctx": 131072,
-      "tps": null,
-      "agg_tps": null,
-      "peak_mib": 0,
-      "status": "skipped_low_ram",
-      "ram_available_mib": 3202
+      "tps": 241.5,
+      "agg_tps": 241.5,
+      "peak_mib": 23102
     }
   }
 }

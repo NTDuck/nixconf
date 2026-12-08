@@ -23,3 +23,37 @@
 [12:16:30] 131072 C1: SKIP RAM 3202 MiB available < 4300 (ledger needs ~4.2 GiB)
 [12:16:55] production restore rc=0
 [12:16:55] sweep complete
+[15:03:56] seeded 13 cells from the aborted run
+[15:03:56] sweep: start (single engine at a time)
+[15:03:59] 16384 C1: already measured
+[15:03:59] 16384 C2: already measured
+[15:03:59] 16384 C4: already measured
+[15:03:59] 16384 C6: already measured
+[15:04:01] 16384 C8: REFUSED ledger (RAM 10473 MiB)
+[15:04:03] 32768 C1: REFUSED ledger (RAM 10469 MiB)
+[15:04:06] 32768 C2: REFUSED ledger (RAM 10463 MiB)
+[15:04:08] 32768 C4: REFUSED ledger (RAM 10488 MiB)
+[15:04:10] 32768 C6: REFUSED ledger (RAM 10479 MiB)
+[15:04:12] 65536 C1: REFUSED ledger (RAM 10515 MiB)
+[15:04:14] 65536 C2: REFUSED ledger (RAM 10550 MiB)
+[15:04:16] 65536 C4: REFUSED ledger (RAM 10563 MiB)
+[15:04:18] 131072 C1: REFUSED ledger (RAM 10525 MiB)
+[15:05:11] production restore rc=0
+[15:05:11] sweep complete
+[15:07:26] seeded 13 cells from the aborted run
+[15:07:26] sweep: start (single engine at a time)
+[15:07:29] 16384 C1: already measured
+[15:07:29] 16384 C2: already measured
+[15:07:29] 16384 C4: already measured
+[15:07:29] 16384 C6: already measured
+[15:08:57] 16384 C8: OK tps=66.0 agg=525.4 peak=23660MiB
+[15:09:40] 32768 C1: OK tps=262.8 agg=262.8 peak=21980MiB
+[15:10:38] 32768 C2: OK tps=149.2 agg=298.4 peak=22496MiB
+[15:12:06] 32768 C4: OK tps=108.5 agg=435.2 peak=23558MiB
+[15:15:11] 32768 C6: OK tps=77.0 agg=384.8 peak=23796MiB
+[15:16:08] 65536 C1: OK tps=253.9 agg=253.9 peak=22354MiB
+[15:17:35] 65536 C2: OK tps=144.7 agg=289.4 peak=23244MiB
+[15:20:35] 65536 C4: OK tps=93.0 agg=372.7 peak=23838MiB
+[15:22:01] 131072 C1: OK tps=241.5 agg=241.5 peak=23102MiB
+[15:22:58] production restore rc=0
+[15:22:58] sweep complete

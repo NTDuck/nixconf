@@ -49,6 +49,11 @@ LADDER = {16384: [1, 2, 4, 6, 8], 32768: [1, 2, 4, 6],
           65536: [1, 2, 4], 131072: [1]}
 REPS = 2
 PROMPT_CACHE = {}
+# 2026-12-08: unique per run — a root-owned log from an earlier run can't
+# be appended by the new unit AND poisoned every FATAL/refusal grep with
+# stale lines (15:04 sweep "refused" 9 cells in 2 s apiece without
+# booting anything; the old stderr still showed 12:11).
+ENGINE_LOG = "/tmp/qwen4-iq4xs-rebench-engine.log"
 
 
 def log(msg):
@@ -108,12 +113,12 @@ def stop_unit():
 
 
 def start_unit():
-    sh("rm -f /tmp/qwen4-iq4xs-rebench.log")
+    sh(f"rm -f {ENGINE_LOG}")
     r = sh("systemd-run --system --collect "
            f"--unit={UNIT} -p User=ayin -p LimitMEMLOCK=infinity "
            "-p MemoryHigh=14G -p MemoryMax=15G -p Restart=no "
-           "-p StandardOutput=append:/tmp/qwen4-iq4xs-rebench.log "
-           "-p StandardError=append:/tmp/qwen4-iq4xs-rebench.log "
+           f"-p StandardOutput=append:{ENGINE_LOG} "
+           f"-p StandardError=append:{ENGINE_LOG} "
            "/run/current-system/sw/bin/bash " + BOOT_SH)
     if r.returncode != 0:
         log(f"systemd-run failed: {r.stdout.strip()} {r.stderr.strip()}")
@@ -130,7 +135,7 @@ def healthy(deadline=900):
         # above never trips; the engine's own FATAL line is the reliable
         # boot-failure signal (ledger refusals fail ~1 s after boot).
         if sh(["grep", "-q", "FATAL",
-               "/tmp/qwen4-iq4xs-rebench.log"]).returncode == 0:
+               ENGINE_LOG]).returncode == 0:
             return False
         r = sh(["curl", "-s", "-m", "5", f"http://127.0.0.1:{PORT}/v1/models"])
         if r.returncode != 0 or not r.stdout.strip():
@@ -232,7 +237,7 @@ def rung(conc, ctx):
         return None
     if not healthy():
         refused = sh(["grep", "-q", "the experts do not fit",
-                      "/tmp/qwen4-iq4xs-rebench.log"]).returncode == 0
+                      ENGINE_LOG]).returncode == 0
         if refused:
             avail = ram_available_mib()
             log(f"{ctx} C{conc}: REFUSED ledger (RAM {avail} MiB)")
