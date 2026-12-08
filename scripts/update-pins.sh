@@ -349,16 +349,13 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   # substituted; a 404 keeps the version UNBUMPED (fail so the operator
   # rewrites the URL template by hand) instead of shipping a broken pin.
   if [ -n "${URL_TEMPLATE:-}" ]; then
-    # Both spellings used across the repo: ${version} and ${$var}-style
-    # interpolation via the nix string (e.g. ${larkVersion}); substitute
-    # whichever appears.
-    local probe_url=${URL_TEMPLATE//\$\{version\}/$newv}
-    probe_url=${probe_url//\$\{$var\}/$newv}
-    probe_url=${probe_url//\$\{$var\}/$newv}
-    probe_url=${probe_url//v\$/$newv/}
-    # generic ${...} = version (any single-var template)
-    probe_url=${probe_url//\$\{*$\}/$newv}
-    # remaining literal "${" means an unsubstitutable template — probe anyway
+    # The template interpolates the version under some name (${version},
+    # ${larkVersion}, ...). Replace each ${<name>} with the candidate
+    # version; a template carrying any OTHER variable (e.g. an arch map)
+    # still probes with that hole unfilled and fails closed — acceptable
+    # (it only skips the automated bump, same as a 404 would).
+    local probe_url
+    probe_url=${URL_TEMPLATE//\$\{[a-zA-Z_][a-zA-Z0-9_.]*\}/$newv}
     local code
     code=$(curl -s -o /dev/null -I -L --connect-timeout 10 --max-time 30 \
       -w '%{http_code}' -- "$probe_url") || code=000
