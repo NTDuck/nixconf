@@ -355,6 +355,12 @@
 
         retry.modelFallback = false;
 
+        # Imperative -> declarative (2026-12-08): the ompl profile's
+        # mutable config.yml carried edit.mode: "patch" (set in-session);
+        # pinned here so the profile's config.yml can be trimmed to
+        # wizard-state by ompConfigTrim like the default agent's.
+        edit.mode = "patch";
+
         memory.backend = "off";
         autolearn.enabled = false;
 
@@ -437,6 +443,56 @@
 
       omprpModels = omplModels;
 
+      # Legion runtime overlay (2026-12-08): config.yml's non-wizard
+      # keys moved here — the shared alias (mkDefault) with
+      # PI_CONFIG_FILES was being overridden by THIS module's
+      # secret-export alias, so config.default.yml was never loaded on
+      # legion and the mutable config.yml was the effective config.
+      # PI_CONFIG_FILES overlays beat config.yml per-key (deep-merged;
+      # probe-verified via `omp config get` with a test overlay), so
+      # these pins win over stale mutable state but /model picks
+      # (modelRoles through mutable config.yml... see below) still work
+      # for any role NOT pinned here.
+      #
+      # modelRoles: pins replace the old imperative
+      #   default:    codev/zai-org/GLM-5.3-Flash:max
+      #   advisor:    codev/MiniMax/MiniMax-M3:xhigh
+      # ...which means /model in this default agent now changes
+      # nothing until the pin is edited here (deepest precedence).
+      # Accepted per user request "all omp configs declaratively
+      # configured"; roles only diverge from these values by an
+      # explicit nix edit.
+      legionOverlay = {
+        modelRoles = {
+          default = "codev/zai-org/GLM-5.3-Flash:max";
+          advisor = "codev/MiniMax/MiniMax-M3:xhigh";
+        };
+
+        memory.backend = "off";
+        defaultThinkingLevel = "auto";
+        autolearn.autoContinue = false;
+        hideThinkingBlock = true;
+        dev.autoqaConsent = "granted";
+      };
+
+      # Mutable wizard-state files (config.yml) are omp-owned: omp writes
+      # setupVersion / wizard results into them, and an HM store SYMLINK
+      # would die EROFS on that write, re-triggering the setup wizard on
+      # every launch (the trap documented in the shared aspect). Instead
+      # of linking them, an activation trim (wired in the `in` block)
+      # enforces the declarative rule: every CONFIG key lives in the
+      # overlays; anything else in these files is imperative drift and
+      # gets stripped at the next switch. setupVersion is kept (// 3
+      # fallback when absent) since it is state, not config.
+      configTrim = pkgs.writeShellScript "omp-config-yml-trim" ''
+        for f in "$@"; do
+          if [ ! -s "$f" ]; then
+            printf 'setupVersion: 3\n' > "$f"
+          else
+            ${pkgs.yq-go}/bin/yq -i '{ "setupVersion": (.setupVersion // 3) }' "$f"
+          fi
+        done
+      '';
       # A named profile's agent dir resolves ITS OWN extensions/ and
       # keybindings.yml — the shared aspect's copies in ~/.omp/agent/
       # are invisible to it (verified 2026-10-11: no "[pi-reasonix]
@@ -671,6 +727,19 @@
       # google-antigravity cloud provider).
       home.file.".omp/agent/extensions/pi-antigravity.js".source = "${antigravityPkg}/share/omp/extensions/pi-antigravity.js";
 
+      # Legion runtime config overlay (see legionOverlay above): chained
+      # AFTER config.default.yml in PI_CONFIG_FILES, so it beats the
+      # shared defaults on conflict and beats mutable config.yml per-key.
+      home.file.".omp/agent/legion.yml".source = yaml.generate ".omp.agent.legion.yml" legionOverlay;
+
+      # Trim imperative drift from the wizard-state files on every
+      # activation (see configTrim above): keeps ONLY setupVersion, so
+      # all real config stays nix-declared (overlays) and future
+      # omp wizard writes cannot re-diverge silently.
+      home.activation.ompConfigTrim = lib.hm.dag.entryAfter ["linkGeneration"] ''
+        run ${configTrim} "$HOME/.omp/agent/config.yml" "$HOME/.omp/profiles/ompl/agent/config.yml" "$HOME/.omp/profiles/omprp/agent/config.yml"
+      '';
+
       home.packages = [
         omplWrapper
         omprpWrapper
@@ -686,7 +755,18 @@
       };
 
       home.shellAliases = {
+        # PI_CONFIG_FILES (2026-12-08): the shared aspect's alias
+        # (mkDefault, with config.default.yml) was overridden by this
+        # host alias, silently dropping the declarative overlay on
+        # legion — effective config was plain mutable config.yml (live
+        # values matched config.yml exactly, contradicting the overlay:
+        # setupVersion 3 vs 2, memory off vs mnemopi, thinking auto vs
+        # max). The alias now chains config.default.yml (shared
+        # defaults) then legion.yml (host pins, see legionOverlay):
+        # later files win per-key (deep-merged), both beat mutable
+        # config.yml (probe-verified via omp config get).
         omp = ''
+          PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/legion.yml" \
           CODEV_API_KEY="$(cat ${osConfig.age.secrets."codev-api-key".path} 2>/dev/null || cat ~/.codev/auth.json 2>/dev/null | ${pkgs.jq}/bin/jq -r '.api_key // empty')" \
           ORCAROUTER_API_KEY="$(cat ${osConfig.age.secrets."orcarouter-api-key".path} 2>/dev/null)" \
           OPENCODE_API_KEY="$(cat ${osConfig.age.secrets."opencode-api-key".path} 2>/dev/null)" \
