@@ -309,7 +309,7 @@
             lock_before_suspend = true;
             monitors = [];
             tint_intensity = 0.0;
-            wallpaper = "${inputs.self}/assets/wallpapers/220826.png";
+            wallpaper = "${inputs.self}/assets/wallpapers/isle-of-the-dead.jpg";
           };
           # lockscreen_widgets: NOT parameterized — Noctalia keys each widget
           # by "type@<output-name>", so the eDP-1 binding below is legion's
