@@ -35,15 +35,15 @@
       yaml = pkgs.formats.yaml {};
 
       # omp release binary (2026-11-09): upstream omp-linux-x64, hash-
-      # pinned in _omp-release.nix, interpreter-only patchelf to the
+      # pinned in packages/omp/release.nix, interpreter-only patchelf to the
       # store glibc.
       # Download-only on bumps — no more llm-agents source build.
       ompBinPath =
-        import "${inputs.self}/modules/features/dev/agentics/harnesses/omp/_release.nix" {inherit pkgs lib inputs;};
+        import "${inputs.self}/packages/omp/release.nix" {inherit pkgs lib inputs;};
 
       # Caps Gemini models from default 1M to 256k contextWindow across all active
       # Gemini-bearing providers (2026-10-18 user request).
-      geminiOverrides = import "${inputs.self}/modules/features/dev/agentics/harnesses/omp/_gemini-overrides.nix";
+      geminiOverrides = import "${inputs.self}/packages/omp/gemini-overrides.nix";
 
       # Consolidated ninfer engine on legion (port 8092 over tailscale0).
       # Single provider hosting all 6 canonical model variants. Legion's

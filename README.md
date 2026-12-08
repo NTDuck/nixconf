@@ -60,8 +60,8 @@ $ nh os switch . -H ${HOSTNAME} --update
 ```
 
 `--update` also bumps the omp release pin: a zsh wrapper runs
-`modules/features/dev/agentics/harnesses/omp/_update.sh` (refreshes
-`_pin.json` to the latest upstream release) before delegating to `nh`.
+`packages/omp/update.sh` (refreshes
+`packages/omp/pin.json` to the latest upstream release) before delegating to `nh`.
 Run from the repo root, as above; a failed pin fetch only warns and keeps
 the current pin.
 

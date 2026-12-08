@@ -17,8 +17,8 @@
         # flake.lock inputs; some pins sit OUTSIDE the lock. Two
         # pre-steps, both best-effort (a failure only warns, then
         # continues with the existing pins; --dry/-n never writes):
-        #   1. omp's release pin (_pin.json + fetchurl, see
-        #      modules/features/dev/agentics/harnesses/omp/_release.nix
+        #   1. omp's release pin (packages/omp/pin.json + fetchurl, see
+        #      packages/omp/release.nix
         #      — tracking it via a flake input was proven broken
         #      2026-11-14: mutable release URLs violate the lock's
         #      narHash).
@@ -40,7 +40,7 @@
               [[ "$a" == "--update" || "$a" == "-u" ]] && want=1
               [[ "$a" == "--dry" || "$a" == "-n" ]] && dry=1
             done
-            local updater="modules/features/dev/agentics/harnesses/omp/_update.sh"
+            local updater="packages/omp/update.sh"
             if ((want && !dry)) && [[ -f "$updater" ]]; then
               print -u2 -- "nh: bumping omp release pin first..."
               if ! "$updater" >&2; then
