@@ -385,11 +385,12 @@
       # pins symlinked into models/.
       ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      # Label tracks the flake-pinned engine rev (2026-12-07: upstream
-      # ashalliants v0.24.0-rtx3090, 687dc24a — was v0.22.0 3229fcfe,
-      # itself a swap from the NTDuck fork a9e541485; see flake.nix and
-      # the 2026-11-28 header entry for the prior swaps).
-      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.24.0-rtx3090-687dc24a" {} ''
+      # Label tracks the flake-pinned engine rev (2026-12-08: upstream
+      # ashalliants master 662bfb092 — was v0.24.0-rtx3090 tag 687dc24a,
+      # a9616fd5 before that, itself a swap from the NTDuck fork
+      # a9e541485; see flake.nix and the 2026-11-28 header entry for
+      # the prior swaps).
+      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.24.0-rtx3090-662bfb092" {} ''
         mkdir -p $out/bin $out/models $out/profiles
         cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
         cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
@@ -484,11 +485,14 @@
         # tps at C1 stays ~245-256 across the WHOLE ctx range (the
         # VRAM-resident expert bank removed the Q4_K_XL artifact's
         # 32k+ cliff); agg scales to 519 t/s at C8x16k.
-        # 2026-12-08 re-bench of 662bfb092 (see flake.nix ninfer-3090):
-        # 16k C1-C6 reproduce above baseline on the same protocol; the
-        # rest of the ladder needs a quiet RAM window, so rows below
-        # still speak for a9616fd5.
-        "qwen4-35b-a3b|8x16k,6x32k,4x65k,1x131k"
+        # 2026-12-08 full re-bench of 662bfb092 (see flake.nix
+        # ninfer-3090; JSON: results/ninfer-qwen4-iq4xs-rebench-2026-12-08.json,
+        # same protocol, 13/13 cells): 11/13 cells above baseline,
+        # mean +2.9%; C2 cells +9.3..+9.7% (sm70 Q8_0 verify linears).
+        # 32k recommendation moves 6x32k -> 4x32k: C4 435.2 now beats
+        # C6 384.8 (baseline had C6 ahead by 0.5%); everywhere else the
+        # champion C is unchanged.
+        "qwen4-35b-a3b|8x16k,4x32k,4x65k,1x131k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -500,7 +504,7 @@
       # "fork-0.21.0-rtx3090-d4acf226" string was itself stale — the
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
-      engineVersionFork = "upstream-0.24.0-rtx3090-687dc24a";
+      engineVersionFork = "upstream-0.24.0-rtx3090-662bfb092";
       engineVersionAll = "all-2026-12-05.2";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
@@ -693,14 +697,15 @@
             # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
             # + KV outgrows the card; cell dropped from the 2026-11-13 row).
             "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
-            # qwen4-35b-a3b: 2026-12-07 IQ4_XS sweep (13 cells, 0
-            # refusals; engine a9616fd5, --partial-ram-residency,
-            # results/ninfer-qwen4-iq4xs-2026-12-07.json):
-            # 16k C1 255.6 / C2 137.4 / C4 102.3 / C6 78.9 / C8 64.6
-            # (agg 255.6/275.0/412.9/477.6/519.2), 32k C1 253.8 /
-            # C2 136.5 / C4 107.8 / C6 72.8, 65k C1 241.4 / C2 136.5 /
-            # C4 87.0, 131k C1 246.1; peaks 21.3-23.8 GiB.
-            "qwen4-35b-a3b|16384:1:21810:255,16384:2:22116:137,16384:4:22778:102,16384:6:23442:78,16384:8:23674:64,32768:1:21980:253,32768:2:22502:136,32768:4:23548:107,32768:6:23784:72,65536:1:22354:241,65536:2:23250:136,65536:4:23826:87,131072:1:23102:246"
+            # qwen4-35b-a3b: 2026-12-08 full re-bench (13/13 cells, 0
+            # refusals; engine 662bfb092, --partial-ram-residency,
+            # results/ninfer-qwen4-iq4xs-rebench-2026-12-08.json;
+            # 12-07 a9616fd5 baseline in brackets where different):
+            # 16k C1 260.2 / C2 150.9 / C4 107.5 / C6 81.1 / C8 66.0
+            # (agg 260.2/301.8/428.9/491.3/525.4), 32k C1 262.8 /
+            # C2 149.2 / C4 108.5 / C6 77.0, 65k C1 253.9 / C2 144.7 /
+            # C4 93.0, 131k C1 241.5; peaks 21.8-23.8 GiB.
+            "qwen4-35b-a3b|16384:1:21798:260,16384:2:22000:151,16384:4:22520:108,16384:6:23080:81,16384:8:23660:66,32768:1:21980:263,32768:2:22496:149,32768:4:23558:109,32768:6:23796:77,65536:1:22354:254,65536:2:23244:145,65536:4:23838:93,131072:1:23102:242"
           )
           # Unit default shape (what Environment= in the unit pins); a
           # --context equal to this clears the override file instead of
