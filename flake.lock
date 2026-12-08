@@ -715,17 +715,17 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796648793,
-        "narHash": "sha256-4r1waN8x/AL9a/3m5Tzsk31vByF1BldrHkE6oUtPw1s=",
+        "lastModified": 1796683248,
+        "narHash": "sha256-Zq/Lj5pXNQH48Aln3d3YmhBGXzhsOaPxO+FiQbFlOfs=",
         "owner": "ashalliants",
         "repo": "ninfer-3090",
-        "rev": "a9616fd5150d721798de31cfc49bae1abc5225d9",
+        "rev": "662bfb092718b00872c0c58cb1fd6145d6446788",
         "type": "github"
       },
       "original": {
         "owner": "ashalliants",
         "repo": "ninfer-3090",
-        "rev": "a9616fd5150d721798de31cfc49bae1abc5225d9",
+        "rev": "662bfb092718b00872c0c58cb1fd6145d6446788",
         "type": "github"
       }
     },
