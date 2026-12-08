@@ -133,4 +133,19 @@
   contextPromotion = {
     enabled = false;
   };
+
+  # 2026-12-08 (413 fix): netmind.viettel.vn's nginx rejects request
+  # bodies > 1 MiB; the compaction text-fallback archive is
+  # byte-unbounded and serialized to ~1.16 MB at the default trigger
+  # (~167k tokens), 413-ing every retry of a compacted session. Capping
+  # the trigger at 100k tokens bounds the worst-case text archive to
+  # ~700 KB (~6.98 B/token), request ~810 KB < 1 MiB. methodOrder is
+  # the upstream default (kept explicit so an upstream reorder is a
+  # visible diff). Both keys were imperative in config.yml; they are
+  # pinned here because snapcompact (19.4.x) and the text fallback both
+  # MUST stay under the gateway cap.
+  compaction = {
+    methodOrder = ["remote" "snapcompact" "handoff" "shake" "soft"];
+    thresholdTokens = 100000;
+  };
 }
