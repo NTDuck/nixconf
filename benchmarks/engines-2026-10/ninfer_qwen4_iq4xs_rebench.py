@@ -207,13 +207,17 @@ def evict_file_cache():
 
 def rung(conc, ctx):
     stop_unit()
-    # 2026-12-08: sweep-day box is under desktop memory pressure; evict
-    # the artifact's page cache (19.5 GiB streams through cache every
-    # boot and crowds MemAvailable between rungs). Not in the 12-07
-    # protocol (idle box) — measurement-env fix only, engine untouched.
-    evict_file_cache()
-    time.sleep(2)
     avail = ram_available_mib()
+    if avail < 4300:
+        # 2026-12-08: only pay the cold-cache boot tax when RAM is short —
+        # evict the artifact's page cache (19.5 GiB streams through cache
+        # every boot and crowds MemAvailable) and re-check. Not in the
+        # 12-07 protocol (idle box) — measurement-env fix only, engine
+        # untouched. Happy-path rungs on a quiet box keep warm-cache
+        # boots.
+        evict_file_cache()
+        time.sleep(2)
+        avail = ram_available_mib()
     if avail < 4300:
         # Engine RAM ledger refuses boot below ~4.2 GiB (experts 2.52 +
         # growth 1.0 + margin/pins/caches 0.67). Sentinel records the
