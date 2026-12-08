@@ -350,12 +350,16 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   # rewrites the URL template by hand) instead of shipping a broken pin.
   if [ -n "${URL_TEMPLATE:-}" ]; then
     # The template interpolates the version under some name (${version},
-    # ${larkVersion}, ...). Replace each ${<name>} with the candidate
-    # version; a template carrying any OTHER variable (e.g. an arch map)
-    # still probes with that hole unfilled and fails closed — acceptable
-    # (it only skips the automated bump, same as a 404 would).
+    # ${larkVersion}, ...). sed -E, not bash ${//}: the bash pattern
+    # [a-zA-Z_][a-zA-Z0-9_.]* is a GLOB and greedily eats across two
+    # ${...} holes ("wLib-v${version}" -> "v1.1.0-linux-x86_64", 404ing
+    # a live asset — 2026-12-08 probe test). A template carrying any
+    # OTHER variable (e.g. an arch map) gets that hole filled with the
+    # version too, which mismatches the real asset URL, 404s, and fails
+    # closed — acceptable (it only skips the
+    # automated bump, same as a 404 would).
     local probe_url
-    probe_url=${URL_TEMPLATE//\$\{[a-zA-Z_][a-zA-Z0-9_.]*\}/$newv}
+    probe_url=$(sed -E 's|\$\{[a-zA-Z_][a-zA-Z0-9_.]*\}|'"${newv//|/\\|}"'|g' <<<"$URL_TEMPLATE")
     local code
     code=$(curl -s -o /dev/null -I -L --connect-timeout 10 --max-time 30 \
       -w '%{http_code}' -- "$probe_url") || code=000
