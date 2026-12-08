@@ -484,6 +484,10 @@
         # tps at C1 stays ~245-256 across the WHOLE ctx range (the
         # VRAM-resident expert bank removed the Q4_K_XL artifact's
         # 32k+ cliff); agg scales to 519 t/s at C8x16k.
+        # 2026-12-08 re-bench of 662bfb092 (see flake.nix ninfer-3090):
+        # 16k C1-C6 reproduce above baseline on the same protocol; the
+        # rest of the ladder needs a quiet RAM window, so rows below
+        # still speak for a9616fd5.
         "qwen4-35b-a3b|8x16k,6x32k,4x65k,1x131k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
