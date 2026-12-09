@@ -221,12 +221,15 @@
       # benchmarked yet (commit moved 5e19e3d50f57 → 3dc64a751a99) —
       # rerun the inking ladder before trusting the numbers above on
       # this build.
+      # 2026-12-09: 2026-12-05.2 deleted upstream (404 on rebuild) —
+      # re-pinned to 2026-12-08.3 (051c2646fbe1), same single-part
+      # shape; hash from the release's SHA256SUMS manifest.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-05.2/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-3dc64a751a99.tar.gz.001";
-        hash = "sha256-3J3578gp/8kt65k1Biuu8ZFq+NXcCQTxZLYEMJZ7YZ8=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-08.3/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-051c2646fbe1.tar.gz.001";
+        hash = "sha256-kbUs0MVpIHHaUYV5thVbZrWiiNWaMHnTmwdwzeBCxmU=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-3dc64a751a99" {} ''
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-051c2646fbe1" {} ''
         tar -xzf ${ninferAllTarball}
         d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
         cd "''$d"
@@ -254,7 +257,7 @@
       # ladder + findings for the rejected artifact remain in
       # benchmarks/engines-2026-10/results/sweep-coder390-2026-11-11.log
       ninferBonsai2Model = pkgs.fetchurl {
-        url = "https://huggingface.co/WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/main/bonsai2_27b.ninfer";
+        url = "https://huggingface.co/WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/983a9be22f3623f3a2799655741d2a92db86d37d/bonsai2_27b.ninfer";
         hash = "sha256-l1Emd01+H5/6NrZUwKb8DbQsdzuk3V8RlqndxqRtRjQ=";
         curlOptsList = ["--http1.1"];
       };
@@ -298,7 +301,7 @@
       # the table below keeps the C1 ladder. Decode falls ~26% per
       # context doubling: 93 @58k → 69 @115k → 51 @230k.
       ninferInklingModel = pkgs.fetchurl {
-        url = "https://huggingface.co/WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/main/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer";
+        url = "https://huggingface.co/WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/50d6ad60cfcd170633ead778e3a09958fc1e7887/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer";
         hash = "sha256-pKG7+9wRUM7MnfK8Eq6HwHYzC/+BV54kPnh1EVMpu1Q=";
         curlOptsList = ["--http1.1"];
       };
@@ -505,7 +508,7 @@
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
       engineVersionFork = "upstream-0.24.0-rtx3090-662bfb092";
-      engineVersionAll = "all-2026-12-05.2";
+      engineVersionAll = "all-2026-12-08.3";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
