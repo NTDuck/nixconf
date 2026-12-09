@@ -328,7 +328,7 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   # the version binding's fetchurl block): used by the asset-rename probe
   # below. `ver = "..."` is substituted with the candidate version.
   local URL_TEMPLATE
-  URL_TEMPLATE=$(printf '%s' "$CONTENT" | grep -oE 'https://github\.com/[^"]*' | head -n1)
+  URL_TEMPLATE=$(printf '%s' "$CONTENT" | sed -nE 's/^[[:space:]]*url[[:space:]]*=[[:space:]]*"(https:\/\/github\.com\/[^"]+)".*/\1/p' | head -n1)
   latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
     || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
     || { warn "$name: could not determine latest GitHub release (unreachable?)"; return 0; }
@@ -445,7 +445,7 @@ pin_rpgmaker-linux() { drv_ghver rpgmaker-linux $MF/apps/gaming/rpgmakermlinux-c
 pin_wlib()           { drv_ghver wlib           $MF/apps/gaming/wlib.nix version kirin-3/wLib; }
 pin_risuai()         { drv_ghver risuai         $MF/apps/gaming/roleplaying/risuai.nix version kwaroran/RisuAI; }
 pin_lark-cli()       { drv_ghver lark-cli       $MF/apps/messaging/lark-cli.nix larkVersion larksuite/cli; }
-pin_zalo()           { drv_ghver zalo           $MF/apps/messaging/zalo.nix version realdtn2/zalo-linux-2026; }
+pin_zalo()           { info "zalo: upstream repo removed (404) & un-included — skipped"; }
 pin_deckcraft()      { drv_ghver deckcraft      $MF/apps/office/deckcraft.nix version storytold/deckcraft; }
 pin_gridcraft()      { drv_ghver gridcraft      $MF/apps/office/gridcraft.nix version storytold/gridcraft; }
 pin_wordcraft()      { drv_ghver wordcraft      $MF/apps/office/wordcraft.nix version storytold/wordcraft; }
@@ -648,14 +648,13 @@ pin_koboldcpp() {
 }
 
 pin_pi-antigravity() {
-  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix pkg=pi-antigravity
+  local file=packages/omp/pi-antigravity.nix pkg=pi-antigravity
   begin pi-antigravity "$file" || return 0
   local latest int oldh cur
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "pi-antigravity: npm registry unreachable"; return 0; }
-  # pname-anchored: this file has two `version =` bindings (reasonix + this).
-  cur=$(var_binding_after 'pname = "pi-antigravity";' version) \
-    || { fail "pi-antigravity: 'version' binding after pname not found/unambiguous in $FILE"; return 0; }
+  cur=$(var_binding version) \
+    || { fail "pi-antigravity: 'version' binding not found/unambiguous in $FILE"; return 0; }
   if [ "$latest" = "$cur" ]; then ok "pi-antigravity: up-to-date (v$cur)"; return 0; fi
   case "$(vercmp "$cur" "$latest")" in
     1) warn "pi-antigravity: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
@@ -673,7 +672,7 @@ pin_pi-antigravity() {
 
 # undici: literal version in URL + hash, runtime dep of pi-antigravity.
 pin_undici() {
-  local file=$ML/dev/agentics/harnesses/oh-my-pi.nix pkg=undici
+  local file=packages/omp/pi-antigravity.nix pkg=undici
   begin undici "$file" || return 0
   local latest int oldh cur
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
@@ -703,14 +702,12 @@ pin_undici() {
 pin_ninfer-turbo-v2() { drv_hf ninfer-turbo-v2 "$NINFER" \
   "amynporb/Qwen3.8-27B-TURBO-NInfer/resolve/main/qwen38_turbo_sm86.ninfer"; }
 
-pin_ninfer-bonsai2() { drv_hf ninfer-bonsai2 "$NINFER" \
-  "WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/main/bonsai2_27b.ninfer"; }
+pin_ninfer-bonsai2() { info "ninfer-bonsai2: pinned-commit HF artifact — static, skipped"; }
 
 pin_ninfer-bonsai2-heretic() { drv_hf ninfer-bonsai2-heretic "$NINFER" \
   "emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer"; }
 
-pin_ninfer-inkling() { drv_hf ninfer-inkling "$NINFER" \
-  "WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/main/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer"; }
+pin_ninfer-inkling() { info "ninfer-inkling: pinned-commit HF artifact — static, skipped"; }
 
 pin_ninfer-inkling-abl() { drv_hf ninfer-inkling-abl "$NINFER" \
   "satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors"; }
