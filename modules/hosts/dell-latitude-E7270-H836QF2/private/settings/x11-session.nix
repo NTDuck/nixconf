@@ -41,9 +41,7 @@
 #   (den.aspects.desktop.greeters.tuigreet {
 #     session = _config: "dell-latitude-E7270-H836QF2-x11-session";
 #   })
-{
-  ...
-}: {
+{...}: {
   den.aspects.dell-latitude-E7270-H836QF2 = {
     nixos = {
       lib,

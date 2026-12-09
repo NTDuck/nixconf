@@ -85,10 +85,11 @@
         min_change_raw = 3;
       };
       pointsToml = builtins.concatStringsSep "\n" (map (p: ''
-        [[auto.fan_curve.points]]
-        temp_c = ${toString p.temp_c}
-        raw = ${toString p.raw}
-      '') fanCurve.points);
+          [[auto.fan_curve.points]]
+          temp_c = ${toString p.temp_c}
+          raw = ${toString p.raw}
+        '')
+        fanCurve.points);
       configToml = ''
         # Managed by nixconf — edit via modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/firmware/llano.nix
         [general]
@@ -124,7 +125,11 @@
         speed = 0
 
         [auto.fan_curve]
-        enabled = ${if fanCurve.enabled then "true" else "false"}
+        enabled = ${
+          if fanCurve.enabled
+          then "true"
+          else "false"
+        }
         min_change_raw = ${toString fanCurve.min_change_raw}
 
         ${pointsToml}

@@ -1,4 +1,8 @@
-{den, inputs, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
   # client runtime on Linux via Darling. Legion-only.
   #

@@ -4,9 +4,7 @@
 # and owns the wheel sudo rule, so no dedicated builder user is
 # needed. Key bootstrapped out-of-band (password copy), now
 # pinned declaratively so it survives reinstalls.
-{
-  ...
-}: {
+{...}: {
   den.aspects.hp-probook-450-g3-5CD8132YC3 = {
     nixos = {
       users.users.ayin.openssh.authorizedKeys.keys = [

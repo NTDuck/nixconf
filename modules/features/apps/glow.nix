@@ -3,10 +3,7 @@
     # charmbracelet/glow (2026-11-11 user request): terminal markdown
     # renderer. Used standalone and as yazi's markdown previewer (see
     # apps.file-managers.yazi's preloader config).
-    homeManager = {
-      pkgs,
-      ...
-    }: {
+    homeManager = {pkgs, ...}: {
       home.packages = [
         pkgs.glow
       ];

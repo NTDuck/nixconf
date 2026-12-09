@@ -1,15 +1,15 @@
 /*
-   gpu-unlock (https://github.com/Zagitta/gpu-unlock) — pre-driver GA102
-   BF16 Tensor Core unlock for the ADT-UT3G RTX 3090 eGPU.
+gpu-unlock (https://github.com/Zagitta/gpu-unlock) — pre-driver GA102
+BF16 Tensor Core unlock for the ADT-UT3G RTX 3090 eGPU.
 
-   The kernel module is opt-in via kernel cmdline: without
-   `gpu_unlock.targets=` it touches nothing, so keeping the module in the
-   initrd is inert until the param is present. `targets=all` is safe here:
-   the module matches by PCI device ID (GA102 0x220x-0x222f / GA104
-   0x248x-0x24e0 GeForce/CMP only, main.c supported_ids[]), the laptop's
-   RTX 3060 (GA106, 10de:2560) is absent from the table and is skipped.
-   No BDF is hardcoded: the 3090's TB4 bus position (currently
-   0000:06:00.0) can shift between boots.
+The kernel module is opt-in via kernel cmdline: without
+`gpu_unlock.targets=` it touches nothing, so keeping the module in the
+initrd is inert until the param is present. `targets=all` is safe here:
+the module matches by PCI device ID (GA102 0x220x-0x222f / GA104
+0x248x-0x24e0 GeForce/CMP only, main.c supported_ids[]), the laptop's
+RTX 3060 (GA106, 10de:2560) is absent from the table and is skipped.
+No BDF is hardcoded: the 3090's TB4 bus position (currently
+0000:06:00.0) can shift between boots.
 */
 {
   den.aspects.lenovo-legion-16iah7h-PF3XJ8SP = {
@@ -37,47 +37,48 @@
       # each against pinned hashes. gsp_ga10x.bin (84 MB) is the shared
       # GSP image the temporary SEC2 boot runs against.
       nv = "610.43.03";
-      gpu-unlock-firmware = pkgs.runCommand "gpu-unlock-firmware-${version}"
+      gpu-unlock-firmware =
+        pkgs.runCommand "gpu-unlock-firmware-${version}"
         {
           # generate_v67.py decompresses the nvidia-utils .pkg.tar.zst
           # via the zstd CLI.
           nativeBuildInputs = [pkgs.zstd];
         }
         ''
-        mkdir -p nvsrc assets
-        tar -xf ${
-          pkgs.fetchurl {
-            url = "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-${nv}.tar.xz";
-            sha256 = "7e118923c7a23edc36114d63273a46e3e04e9af98695a42203e7ac2dfe9fc1dc";
-          }
-        } -C nvsrc
-        # 2026-11-19: archive.cachyos.org was re-setup and serves an HTML
-        # placeholder for every path, breaking the pinned v3 package.
-        # Repinned to Arch's permanent archive (same fix as upstream
-        # gpu-unlock-ada PR #151): the x86_64 (non-v3) package carries
-        # byte-identical firmware blobs (gsp_ga10x 57237362…, license
-        # c692fb14… — only userland binaries differ, which we never extract).
-        # generate_v67.py self-checks PACKAGE_SHA256, a constant pinned to
-        # the retired v3 hash; upstream main later deleted the constant
-        # instead of repinning, so run a patched copy here. The patched copy
-        # also keeps MANIFEST = Path(__file__).with_name(...) resolving.
-        mkdir gen
-        cp ${src}/firmware/generate_v67.py ${src}/firmware/artifacts-610.43.03.json gen/
-        sed -i 's/PACKAGE_SHA256 = "e17e7c92eeffa178b0fe1f40eb17a47095f8fc3ce4a77bf115cf5bd5a4df86e9"/PACKAGE_SHA256 = "c3367ff68632ac7daf6ca50ef7cbdd1cb5d09f7fe0b26125b312c73e52a34cf4"/' gen/generate_v67.py
-        ${pkgs.python3.interpreter} gen/generate_v67.py ${
-          pkgs.fetchurl {
-            url = "https://archive.archlinux.org/packages/n/nvidia-utils/nvidia-utils-${nv}-1-x86_64.pkg.tar.zst";
-            sha256 = "c3367ff68632ac7daf6ca50ef7cbdd1cb5d09f7fe0b26125b312c73e52a34cf4";
-          }
-        } assets
-        ${pkgs.python3.interpreter} ${src}/firmware/extract_boot_assets.py nvsrc/NVIDIA-kernel-module-source-${nv} assets
+          mkdir -p nvsrc assets
+          tar -xf ${
+            pkgs.fetchurl {
+              url = "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-${nv}.tar.xz";
+              sha256 = "7e118923c7a23edc36114d63273a46e3e04e9af98695a42203e7ac2dfe9fc1dc";
+            }
+          } -C nvsrc
+          # 2026-11-19: archive.cachyos.org was re-setup and serves an HTML
+          # placeholder for every path, breaking the pinned v3 package.
+          # Repinned to Arch's permanent archive (same fix as upstream
+          # gpu-unlock-ada PR #151): the x86_64 (non-v3) package carries
+          # byte-identical firmware blobs (gsp_ga10x 57237362…, license
+          # c692fb14… — only userland binaries differ, which we never extract).
+          # generate_v67.py self-checks PACKAGE_SHA256, a constant pinned to
+          # the retired v3 hash; upstream main later deleted the constant
+          # instead of repinning, so run a patched copy here. The patched copy
+          # also keeps MANIFEST = Path(__file__).with_name(...) resolving.
+          mkdir gen
+          cp ${src}/firmware/generate_v67.py ${src}/firmware/artifacts-610.43.03.json gen/
+          sed -i 's/PACKAGE_SHA256 = "e17e7c92eeffa178b0fe1f40eb17a47095f8fc3ce4a77bf115cf5bd5a4df86e9"/PACKAGE_SHA256 = "c3367ff68632ac7daf6ca50ef7cbdd1cb5d09f7fe0b26125b312c73e52a34cf4"/' gen/generate_v67.py
+          ${pkgs.python3.interpreter} gen/generate_v67.py ${
+            pkgs.fetchurl {
+              url = "https://archive.archlinux.org/packages/n/nvidia-utils/nvidia-utils-${nv}-1-x86_64.pkg.tar.zst";
+              sha256 = "c3367ff68632ac7daf6ca50ef7cbdd1cb5d09f7fe0b26125b312c73e52a34cf4";
+            }
+          } assets
+          ${pkgs.python3.interpreter} ${src}/firmware/extract_boot_assets.py nvsrc/NVIDIA-kernel-module-source-${nv} assets
 
-        mkdir -p $out/lib/firmware/gpu-unlock/${nv}
-        for f in booter_load_ga102.bin gsp_ga10x.bin gsp_boot_ga102.bin \
-                 gsp_boot_desc_ga102.bin v67-ga102-${nv}.bin; do
-          cp assets/$f $out/lib/firmware/gpu-unlock/${nv}/$f
-        done
-      '';
+          mkdir -p $out/lib/firmware/gpu-unlock/${nv}
+          for f in booter_load_ga102.bin gsp_ga10x.bin gsp_boot_ga102.bin \
+                   gsp_boot_desc_ga102.bin v67-ga102-${nv}.bin; do
+            cp assets/$f $out/lib/firmware/gpu-unlock/${nv}/$f
+          done
+        '';
 
       kernelPackages = config.boot.kernelPackages;
       kernel = config.boot.kernelPackages.kernel;
@@ -101,11 +102,13 @@
         # modules_install emits no <name>.ko.cer and 26.11's kernel-modules
         # aggregator aborts ("cat: kernel/drivers/misc/gpu_unlock.ko.cer:
         # No such file or directory", hit 2026-12-04).
-        makeFlags = kernelPackages.kernelModuleMakeFlags ++ [
-          "KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-          "INSTALL_MOD_PATH=${placeholder "out"}"
-          "INSTALL_MOD_DIR=kernel/drivers/misc"
-        ];
+        makeFlags =
+          kernelPackages.kernelModuleMakeFlags
+          ++ [
+            "KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+            "INSTALL_MOD_PATH=${placeholder "out"}"
+            "INSTALL_MOD_DIR=kernel/drivers/misc"
+          ];
         # kbuild's modules_install (not a bare `install`) is the step that
         # signs and emits the .ko.cer certificate. The path stays inside
         # kernel/ — NOT extra/: nvidia.ko (kernel/drivers/video/) reaches
@@ -114,7 +117,7 @@
         # copy list — the stage-1 module resolution saw only paths inside
         # kernel/. Installing into the kernel/ subtree mirrors the nvidia
         # out-of-tree precedent and depmod indexes it identically.
-        installTargets = [ "modules_install" ];
+        installTargets = ["modules_install"];
         installFlags = [
           "-C"
           "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"

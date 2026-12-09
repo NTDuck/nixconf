@@ -1,9 +1,7 @@
 # Disable registering the ~ key (scancode 0x29 / KEY_GRAVE):
 # Prevents ghost/stuck key events when the lid is closed or from physical keyboard fault.
 # Mapped to KEY_RESERVED via udev hwdb so the Linux kernel input layer drops events.
-{
-  ...
-}: {
+{...}: {
   den.aspects.hp-probook-450-g3-5CD8132YC3 = {
     nixos = {
       services.udev.extraHwdb = ''

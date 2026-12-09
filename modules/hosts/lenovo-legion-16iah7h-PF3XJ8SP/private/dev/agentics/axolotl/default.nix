@@ -42,14 +42,15 @@
       axolotlFhs = pkgs.buildFHSEnv {
         name = "axolotl";
         # CUDA 13 wheel set (torch 2.13.0 + nvidia-*-cu13 pip wheels).
-        targetPkgs = pkgs': with pkgs'; [
-          uv
-          git
-          git-lfs
-          # axolotl trains from local datasets and pushes to HF; git+ssh and
-          # credential helpers come from the FHS closure.
-          openssh
-        ];
+        targetPkgs = pkgs':
+          with pkgs'; [
+            uv
+            git
+            git-lfs
+            # axolotl trains from local datasets and pushes to HF; git+ssh and
+            # credential helpers come from the FHS closure.
+            openssh
+          ];
         # cu13 wheels dlopen libcuda.so.1 from the driver at runtime. bwrap
         # order matters: the auto-mount loop --binds the whole host /run
         # (rootfs has no /run entry of its own), and over-mounting the

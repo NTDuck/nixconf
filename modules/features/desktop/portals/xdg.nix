@@ -3,9 +3,7 @@
 # default; X11 sessions (dell spectrwm) pass wlr = false — the wlr portal
 # is Wayland-only and inert there, and the GTK portal covers Screenshot
 # on X11 (ScreenCast simply has no X11 backend).
-{
-  ...
-}: {
+{...}: {
   den.aspects.desktop.portals.xdg = {
     internalOutput ? "eDP-1",
     wlr ? true,
@@ -28,7 +26,10 @@
         "org.freedesktop.impl.portal.Screenshot" = ["gtk"];
         "org.freedesktop.impl.portal.Secret" = ["gnome-keyring"];
       };
-      portal = if wlr then wlrPortal else gtkPortal;
+      portal =
+        if wlr
+        then wlrPortal
+        else gtkPortal;
     in {
       xdg.portal = {
         enable = true;

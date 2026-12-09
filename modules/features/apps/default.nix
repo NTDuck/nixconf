@@ -1,4 +1,4 @@
-{ den, ... }: {
+{den, ...}: {
   den.aspects.apps = {
     includes = [
       den.aspects.apps.browsers

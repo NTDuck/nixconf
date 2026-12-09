@@ -1,7 +1,4 @@
-{
-  den,
-  ...
-}: {
+{den, ...}: {
   # Lemon Hunt: the Limoni TUI engine's raycaster game, native terminal
   # build. https://thebanri.github.io/limoni/?app=lemonhunt
   #

@@ -63,7 +63,8 @@
           ++ map (output: {
             criteria = output;
             status = "disable";
-          }) externalOutputs;
+          })
+          externalOutputs;
       };
     in {
       services.kanshi = {

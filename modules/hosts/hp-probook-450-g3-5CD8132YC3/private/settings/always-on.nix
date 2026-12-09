@@ -2,10 +2,7 @@
 # power triggers, and disable sleep/suspend/hibernate targets
 # completely. Nothing here decides sleep state; the headless box stays
 # reachable for distributed builds regardless of lid position.
-{
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.hp-probook-450-g3-5CD8132YC3 = {
     nixos = {
       services.logind.settings.Login = {

@@ -170,13 +170,12 @@
       # "keyboard was missing at boot" report days later is unverifiable.
       # Stamp detection state at every server start, whatever triggered it
       # (udev re-adds, manual restarts), making restarts observable per boot.
-      systemd.services.openrgb.serviceConfig.ExecStartPost =
-        pkgs.writeShellScript "openrgb-detect-marker" ''
-          set -u
-          f=/var/lib/OpenRGB/boot-detection.log
-          n=$(${og} --list-devices 2>/dev/null | ${grep} -c "Keyboard" || :)
-          echo "$(date '+%F %T') controllers-with-keyboard=$n" >> "$f"
-        '';
+      systemd.services.openrgb.serviceConfig.ExecStartPost = pkgs.writeShellScript "openrgb-detect-marker" ''
+        set -u
+        f=/var/lib/OpenRGB/boot-detection.log
+        n=$(${og} --list-devices 2>/dev/null | ${grep} -c "Keyboard" || :)
+        echo "$(date '+%F %T') controllers-with-keyboard=$n" >> "$f"
+      '';
 
       specialisation.homelab.configuration = {
         # HOMELAB-ONLY (3090 specialisation pattern): the 3090's i2c RGB controller

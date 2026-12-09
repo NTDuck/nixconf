@@ -6,9 +6,10 @@ let
   cap = {contextWindow = 256000;};
   mkOverrides = models:
     builtins.listToAttrs (map (id: {
-      name = id;
-      value = cap;
-    }) models);
+        name = id;
+        value = cap;
+      })
+      models);
 in {
   google.modelOverrides = mkOverrides [
     "gemini-1.5-flash"

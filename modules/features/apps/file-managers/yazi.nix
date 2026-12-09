@@ -6,10 +6,7 @@
       den.aspects.apps.glow
     ];
 
-    homeManager = {
-      pkgs,
-      ...
-    }: {
+    homeManager = {pkgs, ...}: {
       # programs.yazi (NOT home.packages + hand-rolled yazi.toml):
       # the HM module wires YAZI_PLUGIN_DIRS to the plugin packages, which
       # a bare pkgs.yaziPlugins.piper in home.packages never does - yazi
