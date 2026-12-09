@@ -7,15 +7,9 @@
 # proven 2026-09-15, see legion host exclusion comment). Legion's power
 # policy is "always maximal" and is driven by legion_gui/legion-laptop;
 # nothing may rewrite profiles behind its back.
-{
-  den,
-  ...
-}: {
+{den, ...}: {
   den.aspects.dell-latitude-E7270-H836QF2 = {
-    nixos = {
-      pkgs,
-      ...
-    }: {
+    nixos = {pkgs, ...}: {
       # PPD never moves off its default profile by itself — profile
       # switching on power-source changes is the desktop environment's
       # job, and DELL runs a bare WM (spectrwm). A udev rule on

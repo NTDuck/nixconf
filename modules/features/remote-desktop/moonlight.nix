@@ -4,7 +4,7 @@
       moonlightQt = pkgs.unstable.moonlight-qt.overrideAttrs (old: {
         nativeBuildInputs =
           (old.nativeBuildInputs or [])
-          ++ [ pkgs.perl ];
+          ++ [pkgs.perl];
 
         postPatch =
           (old.postPatch or "")

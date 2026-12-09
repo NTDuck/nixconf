@@ -14,10 +14,7 @@
 # The default (no specialisation) remains the full spectrwm desktop.
 {den, ...}: {
   den.aspects.dell-latitude-E7270-H836QF2 = {
-    nixos = {
-      pkgs,
-      ...
-    }: {
+    nixos = {pkgs, ...}: {
       specialisation.remote.configuration = {
         # --- greetd: autologin into the kiosk ---------------------------
         # The tuigreet aspect (inherited into this specialisation) sets
@@ -32,10 +29,11 @@
           # (verified 2026-09-28 — only the moonlight aspect's package
           # lands in sw/bin), so a PATH-based `exec cage` would die with
           # "command not found". Same shape as the x11 wrapper.
-          command = pkgs.writeShellScript
+          command =
+            pkgs.writeShellScript
             "dell-latitude-E7270-H836QF2-moonlight-session" ''
-            exec ${pkgs.cage}/bin/cage -s -- /run/current-system/sw/bin/moonlight --video-codec H.264 --no-yuv444 --display-mode fullscreen
-          '';
+              exec ${pkgs.cage}/bin/cage -s -- /run/current-system/sw/bin/moonlight --video-codec H.264 --no-yuv444 --display-mode fullscreen
+            '';
           user = "ayin";
         };
 

@@ -13,8 +13,8 @@
         # deps here. Add all four system libs explicitly.
         # pinned to nixpkgs-unstable rev f4a03c008967841f2a0b3cb7c436fc6fc31671f6
         package = pkgs.unstable.codex.overrideAttrs (old: {
-          nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkgs.pkg-config ];
-          buildInputs = (old.buildInputs or []) ++ [ pkgs.unstable.aws-lc pkgs.zstd pkgs.unstable.oniguruma pkgs.sqlite ];
+          nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.pkg-config];
+          buildInputs = (old.buildInputs or []) ++ [pkgs.unstable.aws-lc pkgs.zstd pkgs.unstable.oniguruma pkgs.sqlite];
         });
       };
 

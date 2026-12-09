@@ -7,10 +7,7 @@
 # every boot. Nothing on the host requires network-online ordering over NM
 # readiness: long-poll daemons (tailscale, ninfer consumers) retry on
 # their own, and the bridges are runtime-only.
-{
-  den,
-  ...
-}: {
+{den, ...}: {
   den.aspects.system.network.wait-online = {
     nixos = {
       systemd.services."NetworkManager-wait-online".enable = false;

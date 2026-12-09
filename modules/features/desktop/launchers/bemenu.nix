@@ -13,10 +13,7 @@
 # passes the same flag so the prompt survives whichever file is edited.
 {
   den.aspects.desktop.launchers.bemenu = {
-    homeManager = {
-      pkgs,
-      ...
-    }: {
+    homeManager = {pkgs, ...}: {
       home.packages = [
         pkgs.unstable.bemenu
       ];

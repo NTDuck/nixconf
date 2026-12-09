@@ -8,10 +8,7 @@
 # aspect's bindings instead of extending it).
 {den, ...}: {
   den.aspects.desktop.launchers.dmenu = {
-    homeManager = {
-      pkgs,
-      ...
-    }: {
+    homeManager = {pkgs, ...}: {
       home.packages = [
         pkgs.dmenu
       ];

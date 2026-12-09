@@ -1,7 +1,4 @@
-{
-  den,
-  ...
-}: {
+{den, ...}: {
   # Emeraldian: TUI for Obsidian vaults (three-pane live preview, backlinks,
   # graph). https://github.com/iamrohithrnair/emeraldian
   #
