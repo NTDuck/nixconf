@@ -60,9 +60,7 @@
           audio = {
             enable_overdrive = true;
             enable_sounds = false;
-            notification_sound = "";
             sound_volume = 0.5;
-            volume_change_sound = "";
           };
           backdrop = {
             blur_intensity = 0.5;
@@ -74,10 +72,10 @@
             default = {
               auto_hide = false;
               background_opacity = config.stylix.opacity.desktop;
-              border = "outline";
+              border = "outline_variant";
               border_width = 0.0;
               capsule = false;
-              capsule_fill = "surface_variant";
+              capsule_fill = "surface_container";
               capsule_group = [];
               capsule_opacity = 1.0;
               capsule_padding = 6.0;
@@ -125,6 +123,8 @@
           };
           calendar = {
             enabled = false;
+            event_date_format = "%A %e %B";
+            event_time_format = "%H:%M";
             refresh_minutes = 15;
           };
           control_center = {
@@ -135,8 +135,6 @@
             sidebar_section = "compact";
             width = 700;
             calendar = {
-              event_date_format = "%A %e %B";
-              event_time_format = "%H:%M";
               show_events_card = false;
               show_week_numbers = true;
             };
@@ -176,7 +174,7 @@
             active_scale = 1.0;
             auto_hide = false;
             background_opacity = config.stylix.opacity.desktop;
-            border = "outline";
+            border = "outline_variant";
             border_width = 0.0;
             concave_edge_corners = true;
             cross_axis_padding = 8;
@@ -195,7 +193,6 @@
             main_axis_padding = 16;
             margin_edge = 0;
             margin_ends = 0;
-            monitors = [];
             pinned = [];
             position = "bottom";
             radius = 16;
@@ -302,13 +299,13 @@
           };
           lockscreen = {
             allow_empty_password = false;
-            blur_intensity = 0.0;
+            blur_intensity = 0.43999999016523361;
             blurred_desktop = false;
             enabled = true;
             fingerprint = true;
             lock_before_suspend = true;
             monitors = [];
-            tint_intensity = 0.0;
+            tint_intensity = 0.43999999016523361;
             wallpaper = "${inputs.self}/assets/wallpapers/isle-of-the-dead.jpg";
           };
           # lockscreen_widgets: NOT parameterized — Noctalia keys each widget
@@ -341,7 +338,7 @@
                 rotation = 0.0;
                 type = "login_box";
                 settings = {
-                  background_color = "surface_variant";
+                  background_color = "surface_container";
                   background_opacity = 0.8 * config.stylix.opacity.popups;
                   background_radius = 12.0;
                   center_password_text = false;
@@ -434,7 +431,6 @@
             ];
           };
           shell = {
-            app_icon_colorize = false;
             avatar_path = "${inputs.self}/assets/wallpapers/avatars/default.png";
             button_borders = true;
             card_borders = true;
@@ -717,9 +713,6 @@
             brightness = {
               show_label = false;
               type = "brightness";
-            };
-            cat = {
-              type = "noctalia/bongocat:cat";
             };
             control-center = {
               glyph = "brand-taobao";
