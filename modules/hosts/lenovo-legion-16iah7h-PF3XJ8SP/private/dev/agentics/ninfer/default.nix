@@ -227,15 +227,18 @@
       # 2026-12-10: 2026-12-08.3 deleted upstream (404 on rebuild,
       # same day pattern continues) — re-pinned to 2026-12-10.1
       # (0d4225d0dde0), same single-part shape; hash from the
+      # release's SHA256SUMS manifest. 2026-12-10.1 deleted within
+      # hours (404 on rebuild) — re-pinned to 2026-12-10.3
+      # (7289f10a1a67), same single-part shape; hash from the
       # release's SHA256SUMS manifest. NOT benchmarked — rerun the
       # inking ladder before trusting the numbers above on this
       # build.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-10.1/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-0d4225d0dde0.tar.gz.001";
-        hash = "sha256-n5LZLHqUdhFdHp+1K+niUD8FedIoektGUojqk5+nY+Y=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-10.3/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-7289f10a1a67.tar.gz.001";
+        hash = "sha256-Qot3pT+wUT0tEjUXIWF0ra3ohZ6i0ZeiNjqFUbtOcMM=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-0d4225d0dde0" {} ''
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-7289f10a1a67" {} ''
         tar -xzf ${ninferAllTarball}
         d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
         cd "''$d"
@@ -514,7 +517,7 @@
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
       engineVersionFork = "upstream-0.24.0-rtx3090-662bfb092";
-      engineVersionAll = "all-2026-12-10.1";
+      engineVersionAll = "all-2026-12-10.3";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
