@@ -224,12 +224,18 @@
       # 2026-12-09: 2026-12-05.2 deleted upstream (404 on rebuild) —
       # re-pinned to 2026-12-08.3 (051c2646fbe1), same single-part
       # shape; hash from the release's SHA256SUMS manifest.
+      # 2026-12-10: 2026-12-08.3 deleted upstream (404 on rebuild,
+      # same day pattern continues) — re-pinned to 2026-12-10.1
+      # (0d4225d0dde0), same single-part shape; hash from the
+      # release's SHA256SUMS manifest. NOT benchmarked — rerun the
+      # inking ladder before trusting the numbers above on this
+      # build.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-08.3/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-051c2646fbe1.tar.gz.001";
-        hash = "sha256-kbUs0MVpIHHaUYV5thVbZrWiiNWaMHnTmwdwzeBCxmU=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-10.1/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-0d4225d0dde0.tar.gz.001";
+        hash = "sha256-n5LZLHqUdhFdHp+1K+niUD8FedIoektGUojqk5+nY+Y=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-051c2646fbe1" {} ''
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-0d4225d0dde0" {} ''
         tar -xzf ${ninferAllTarball}
         d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
         cd "''$d"
@@ -508,7 +514,7 @@
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
       engineVersionFork = "upstream-0.24.0-rtx3090-662bfb092";
-      engineVersionAll = "all-2026-12-08.3";
+      engineVersionAll = "all-2026-12-10.1";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
@@ -752,13 +758,34 @@
               # reservation; 262144 dead even at C1 — see SHAPES row).
               qwen3.8-27b-coder390) echo "4x65536" ;;
               qwen3.8-27b) echo "4x65536" ;;
-              # qwen4: IQ4_XS 2026-12-07 sweep (13 cells, 0 refusals):
-              # C1 per-agent tps is FLAT 241-256 across 16k-131k, so
-              # context no longer costs speed — the champion default is
-              # the largest per-request window at full C1 speed:
-              # C1x32768, 253.8 t/s, 21.5 GiB peak (131k C1 246.1 is
-              # one `ninfer switch qwen4-35b-a3b 131k` away).
-              qwen4-35b-a3b) echo "1x32768" ;;
+              # qwen4: bare `switch` reproduces the unit's boot shape —
+              # the 2026-12-08 re-bench champion C4x65536 (agg 435.2 t/s,
+              # beats C6 384.8 on engine 662bfb092). C1 per-agent tps is
+              # FLAT 241-256 across 16k-131k, so single-lane users keep
+              # full speed at `switch qwen4-35b-a3b 1x65k` (253.9 t/s;
+              # 131k C1 241.5 is one more switch away).
+              qwen4-35b-a3b) echo "4x65536" ;;
+              *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
+            esac
+          }
+
+          # Shape the unit boots WITHOUT an override file: its Environment=
+          # pins (for qwen4-35b-a3b, the start script's internal defaults —
+          # that unit sets no NINFER_CONCURRENCY/NINFER_CONTEXT). do_switch
+          # deletes the shape override ONLY when the requested shape equals
+          # THIS per-model shape. The old global DEFAULT_CONC/DEFAULT_CTX
+          # comparison described just the dense qwen3.8 units: `switch
+          # qwen4-35b-a3b 4x65k` matched it, deleted the override, and the
+          # unit silently booted C1x16k (2026-12-10 bug).
+          unit_env_shape_for() {
+            case "$1" in
+              qwen3.8-27b|qwen3.8-27b-coder390) echo "4x65536" ;;
+              qwen3.8-27b-abliterated|qwen3.8-27b-turbo|bonsai2-27b|bonsai2-27b-abliterated) echo "8x65536" ;;
+              inkling-2-mini|inkling-2-mini-abliterated) echo "1x65536" ;;
+              # Mirrors the unit's Environment= shape (ninfer-qwen4 below;
+              # the start script's NINFER_CONCURRENCY/NINFER_CONTEXT
+              # fallbacks are shadowed by those pins).
+              qwen4-35b-a3b) echo "4x65536" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -788,6 +815,25 @@
             done
             [ -n "$out" ] || return 1
             echo "$out"
+          }
+
+          # Echo the measured conc at ctx $2 CLOSEST to the requested $3
+          # (ties: the lower one), for the shape-error hint. No measured
+          # cell at that ctx (or non-numeric request) -> return 1, no hint.
+          nearest_conc_for() {
+            local specs pair ctxv c peak tps best="" want
+            [[ "$3" =~ ^[0-9]+$ ]] || return 1
+            want="$3"
+            specs="$(shapes_for "$1")" || return 1
+            for pair in ''${specs//,/ }; do
+              IFS=':' read -r ctxv c peak tps <<< "$pair"
+              [ "$ctxv" = "$2" ] || continue
+              if [ -z "$best" ] || [ "$(( c - want < 0 ? want - c : c - want ))" -lt "$(( best - want < 0 ? want - best : best - want ))" ]; then
+                best="$c"
+              fi
+            done
+            [ -n "$best" ] || return 1
+            echo "$best"
           }
 
           # Dominance pruning (2026-11-12, fixed 2026-11-13): drop a cell only
@@ -1320,18 +1366,28 @@
               fi
               ctx_conc_val="''$(shape_for_ctx "''$canonical" "''$shape_ctx")" || true
               # Membership (2026-11-30 ladders): any measured conc at this
-              # ctx is a valid switch target.
+              # ctx is a valid switch target. The error names the nearest
+              # measured conc at the requested ctx (the engine accepts the
+              # whole 1..measured-max range on this MoE model, so it stays
+              # a hint — the switch still refuses unmeasured pairs).
               if ! [[ "''$ctx_conc_val" =~ (^|[[:space:]])"''$shape_conc"($|[[:space:]]) ]]; then
                 echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
+                local nearest="''$(nearest_conc_for "''$canonical" "''$shape_ctx" "''$shape_conc" 2>/dev/null || true)"
+                if [ -n "''$nearest" ]; then
+                  echo "       try: ninfer switch ''$canonical ''${nearest}x''${want_shape#*x}" >&2
+                fi
                 echo "       measured: ''$(shapes_column "''$canonical")" >&2
                 return 1
               fi
               # The override must carry the EXACT requested shape; write it
-              # unless it equals the unit's Environment= shape (C6/C8 at
-              # 65536) so a boot restart without the file stays honest.
-              if [ "''$shape_ctx" = "''$DEFAULT_CTX" ] && [ "''$shape_conc" = "''$DEFAULT_CONC" ]; then
-                rm -f "''$shape_file" 2>/dev/null || true
-              elif [ "''$shape_conc" = "8" ] && [ "''$shape_ctx" = "''$DEFAULT_CTX" ]; then
+              # unless it equals THIS unit's no-override boot shape (see
+              # unit_env_shape_for) so a boot restart without the file
+              # boots honestly. The old global DEFAULT_CONC/DEFAULT_CTX
+              # (4x65536) comparison fired for every model at C4x65k —
+              # deleting qwen4's `switch qwen4-35b-a3b 4x65k` override and
+              # booting the unit's internal C1x16k default (2026-12-10).
+              if [ "''$shape_conc" = "''$(unit_env_shape_for "''$canonical" | cut -dx -f1)" ] \
+                 && [ "''$shape_ctx" = "''$(unit_env_shape_for "''$canonical" | cut -dx -f2)" ]; then
                 rm -f "''$shape_file" 2>/dev/null || true
               else
                 {
@@ -1344,10 +1400,11 @@
               target_shape="''$want_shape"
             else
               # No shape given: the model's unit default shape. When that
-              # default is NOT the unit Environment= shape (Ternary-Bonsai-2-27B:
-              # 8x262144 vs the unit's C8x65536), write the override so
-              # the "Switching to ..." shape is what actually boots.
-              if [ "''$target_shape" != "8x''$DEFAULT_CTX" ] && [ "''$target_shape" != "''$DEFAULT_CONC"x"''$DEFAULT_CTX" ]; then
+              # default is NOT the unit's own no-override boot shape (see
+              # unit_env_shape_for), write the override so the "Switching
+              # to ..." shape is what actually boots; when it IS, clear
+              # the file so the unit Environment= pins apply untouched.
+              if [ "''$target_shape" != "''$(unit_env_shape_for "''$canonical")" ]; then
                 local d_conc="''${target_shape%%x*}" d_ctx="''${target_shape#*x}"
                 {
                   echo "NINFER_CONCURRENCY=''${d_conc}"
@@ -1677,7 +1734,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1715,8 +1772,8 @@
                     complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
-                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
-                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo <nil> nil"
+                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -2252,8 +2309,12 @@
         # list, -144 MiB VRAM), NO --moe-gate-up-registers (refused by
         # this model's expert shape), NO --ngram-ram-mib auto (the
         # 10.9 GiB volume stays disk-streamed from the NVMe store
-        # path). Single lane: C1 is the default pending the
-        # re-benchmark sweep on this 24.5 GiB card.
+        # path). Unit default shape: the 2026-12-08 re-bench champion
+        # C4x65536 (Environment= above; 2026-12-08 re-bench of engine
+        # 662bfb092: C4 435.2 t/s agg beats C6 384.8 — before that
+        # correction the unit booted its script-internal C1x16k
+        # defaults because no shape was pinned, see the CLI's
+        # unit_env_shape_for).
         #
         # 2026-12-07 CORRECTION (boot failure: "RAM: 11.4 of 15.4 GiB
         # free, but Qwen3.8-Flash-Next pins 16.2 GiB of experts and
@@ -2301,6 +2362,15 @@
               "NINFER_HOST=0.0.0.0"
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_MODEL_ID=qwen4-35b-a3b"
+              # Unit default shape (2026-12-08 re-bench champion, engine
+              # 662bfb092): C4x65536, agg 435.2 t/s, peak 23838 MiB.
+              # The CLI's unit_env_shape_for mirrors this pair; the shape
+              # override file (EnvironmentFile below) still wins when a
+              # non-default shape is switched to.
+              "NINFER_CONCURRENCY=4"
+              "NINFER_CONTEXT=65536"
+              "NINFER_KV_CAPACITY=65536"
+              "NINFER_DEVICE_STATE_SLOTS=4"
             ];
             # The CLI's switch writes NINFER_CONCURRENCY/CONTEXT/
             # KV_CAPACITY/DEVICE_STATE_SLOTS here (same contract as the
