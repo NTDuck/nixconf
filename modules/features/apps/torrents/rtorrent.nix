@@ -1,6 +1,10 @@
 {den, ...}: {
   den.aspects.apps.torrents.rtorrent = {
-    homeManager = {pkgs, config, ...}: {
+    homeManager = {
+      pkgs,
+      config,
+      ...
+    }: {
       programs.rtorrent = {
         enable = true;
         package = pkgs.unstable.rtorrent;
@@ -11,9 +15,9 @@
       # both mkdir'd at load. ~/.rtorrent.rc symlinks to the XDG file so
       # both config lookup paths see the same config.
       xdg.configFile."rtorrent/rtorrent.rc".text = ''
-        directory.default.set = ${config.home.homeDirectory}/downloads
+        directory.default.set = ${config.home.homeDirectory}/movies
         session.path.set = ${config.home.homeDirectory}/.local/state/rtorrent/session
-        execute.nothrow = sh, -c, "mkdir -p ${config.home.homeDirectory}/downloads ${config.home.homeDirectory}/.local/state/rtorrent/session"
+        execute.nothrow = sh, -c, "mkdir -p ${config.home.homeDirectory}/movies ${config.home.homeDirectory}/.local/state/rtorrent/session"
       '';
       home.file.".rtorrent.rc".source =
         config.xdg.configFile."rtorrent/rtorrent.rc".source;
