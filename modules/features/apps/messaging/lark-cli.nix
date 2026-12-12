@@ -4,7 +4,7 @@
   # prebuilt Go binary from GitHub releases — undeclarative. Package the
   # release tarball directly instead; the binary is fully static
   # (`not a dynamic executable`), so no patching is needed.
-  larkVersion = "1.0.100";
+  larkVersion = "1.0.101";
 
   # Release asset names use Go arch names (amd64/arm64), not Nix's x86_64/aarch64.
   goArch = {
@@ -26,8 +26,8 @@
           "https://github.com/larksuite/cli/releases/download/v${larkVersion}/lark-cli-${larkVersion}-linux-${goArch.${pkgs.stdenv.hostPlatform.parsed.cpu.name}}.tar.gz";
         hash =
           {
-            amd64 = "sha256-zXNj9zHJ5d0r7NkJg3kiz/6oqtIp1YGoTrE8aqDOaAg=";
-            arm64 = "sha256-Fm6V/67DT4ISP1AxZIAlAymITAnnGm+SMTBH4sXD+l0=";
+            amd64 = "sha256-Ob37XikL2BBhEXtm2ZTyzfFgojE57nuy4BMBxOMlMzQ=";
+            arm64 = "sha256-DUZGMsKrWVxFTeNvQvDYXX4vJtvFJUzYY+/6q8D8uoo=";
           }.${
             goArch.${pkgs.stdenv.hostPlatform.parsed.cpu.name}
           };

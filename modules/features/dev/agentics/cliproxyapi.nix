@@ -10,7 +10,7 @@
       config,
       ...
     }: let
-      version = "8.1.19";
+      version = "8.1.23";
 
       cli-proxy-api = pkgs.stdenv.mkDerivation {
         pname = "cli-proxy-api";
@@ -18,7 +18,7 @@
 
         src = pkgs.fetchurl {
           url = "https://github.com/router-for-me/CLIProxyAPI/releases/download/v${version}/CLIProxyAPI_${version}_linux_amd64.tar.gz";
-          hash = "sha256-EufNV92EOVJzrggs8+IusSq1jLNAgZJ/8f/xBeJt1UE=";
+          hash = "sha256-Kb+fjngiDGJ+O7BOepze0A2qAobny91vtZCrvR0B67I=";
         };
 
         nativeBuildInputs = [pkgs.autoPatchelfHook];

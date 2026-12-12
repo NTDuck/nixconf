@@ -9,11 +9,11 @@
       ...
     }: let
       pname = "wordcraft";
-      version = "0.20.2";
+      version = "0.21.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/storytold/wordcraft/releases/download/v${version}/wordcraft-${version}-linux-x86_64.AppImage";
-        hash = "sha256-2ToHht8YzPFyEyn7j3zm6OW1W2kYMDDi+AdYfL6n9JA=";
+        hash = "sha256-yu6rLrOOsom1VmcMVl95K62Y/+WH26BF96fCgeEH+GM=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

@@ -2,7 +2,7 @@
   lib,
   pkgs,
 }: let
-  version = "0.16.0";
+  version = "0.17.0";
 in
   # pi-antigravity (2026-10-20): Antigravity / Cloud Code Assist
   # provider extension — wire-format parity for gemini-3.8-flash
@@ -32,7 +32,7 @@ in
 
     src = pkgs.fetchurl {
       url = "https://registry.npmjs.org/pi-antigravity/-/pi-antigravity-${version}.tgz";
-      hash = "sha512-VQkHHAWwrFpTwAfyn2+6MqEBYD5Iq5nHTGdajQAFOC/A8x8tElx3ktQI92gq2ltFRukNhJnbc8jCXZJqEkT16g==";
+      hash = "sha512-FlqMDdv0inQ4yZ4eLOvlv0cf6GRy99Bp8gGsNuXr217+3NJY01CADt0XISBFd0ukEB82+TGaPLZjS6hA7tgQDg==";
     };
 
     undiciSrc = pkgs.fetchurl {

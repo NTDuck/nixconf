@@ -37,8 +37,8 @@
   lib,
   ...
 }: let
-  version = "0.7.30";
-  srcHash = "sha256-OY67/Zckf6/2DXAzzQh4gwDD10Opn3QvLOagYL+vTb0=";
+  version = "0.7.32";
+  srcHash = "sha256-oNE+gl57KzOmWl86P6lFy/Zf+d4Kdgr1ah43GrR9aco=";
   npmDepsHash = "sha256-3dAwQTbqGHjuqP6O6w5SM0/5JeSKs3gTh9Ex06vsiIU=";
 in {
   den.aspects.apps.openrig = {
