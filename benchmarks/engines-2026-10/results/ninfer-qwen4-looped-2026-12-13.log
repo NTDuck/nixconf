@@ -1,0 +1,14 @@
+[23:07:59] [looped] starting sweep
+[23:08:28] [looped] 16384_C1: OK tps=149.2 agg=149.2 peak=18920MiB
+[23:09:08] [looped] 16384_C2: OK tps=86.2 agg=172.4 peak=19650MiB
+[23:10:04] [looped] 16384_C4: OK tps=46.2 agg=223.1 peak=21112MiB
+[23:11:22] [looped] 16384_C6: OK tps=35.8 agg=283.6 peak=22574MiB
+[23:12:00] [looped] 32768_C1: OK tps=148.0 agg=148.0 peak=19272MiB
+[23:12:54] [looped] 32768_C2: OK tps=84.7 agg=169.4 peak=20354MiB
+[23:14:19] [looped] 32768_C4: OK tps=43.0 agg=232.3 peak=22518MiB
+[23:15:09] [looped] 65536_C1: OK tps=157.6 agg=157.6 peak=19974MiB
+[23:16:27] [looped] 65536_C2: OK tps=89.5 agg=179.0 peak=21758MiB
+[23:18:52] [looped] 65536_C4: OK tps=46.3 agg=241.8 peak=23658MiB
+[23:20:08] [looped] 131072_C1: OK tps=165.8 agg=165.8 peak=21380MiB
+[23:22:32] [looped] 131072_C2: OK tps=91.0 agg=182.0 peak=22898MiB
+[23:23:28] [looped] sweep complete

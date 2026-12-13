@@ -1,0 +1,91 @@
+{
+  "variant": "looped",
+  "family": "all",
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer",
+  "qwen4-35b-a3b-looped": {
+    "16384_C1": {
+      "conc": 1,
+      "ctx": 16384,
+      "tps": 149.2,
+      "agg_tps": 149.2,
+      "peak_mib": 18920
+    },
+    "16384_C2": {
+      "conc": 2,
+      "ctx": 16384,
+      "tps": 86.2,
+      "agg_tps": 172.4,
+      "peak_mib": 19650
+    },
+    "16384_C4": {
+      "conc": 4,
+      "ctx": 16384,
+      "tps": 46.2,
+      "agg_tps": 223.1,
+      "peak_mib": 21112
+    },
+    "16384_C6": {
+      "conc": 6,
+      "ctx": 16384,
+      "tps": 35.8,
+      "agg_tps": 283.6,
+      "peak_mib": 22574
+    },
+    "32768_C1": {
+      "conc": 1,
+      "ctx": 32768,
+      "tps": 148.0,
+      "agg_tps": 148.0,
+      "peak_mib": 19272
+    },
+    "32768_C2": {
+      "conc": 2,
+      "ctx": 32768,
+      "tps": 84.7,
+      "agg_tps": 169.4,
+      "peak_mib": 20354
+    },
+    "32768_C4": {
+      "conc": 4,
+      "ctx": 32768,
+      "tps": 43.0,
+      "agg_tps": 232.3,
+      "peak_mib": 22518
+    },
+    "65536_C1": {
+      "conc": 1,
+      "ctx": 65536,
+      "tps": 157.6,
+      "agg_tps": 157.6,
+      "peak_mib": 19974
+    },
+    "65536_C2": {
+      "conc": 2,
+      "ctx": 65536,
+      "tps": 89.5,
+      "agg_tps": 179.0,
+      "peak_mib": 21758
+    },
+    "65536_C4": {
+      "conc": 4,
+      "ctx": 65536,
+      "tps": 46.3,
+      "agg_tps": 241.8,
+      "peak_mib": 23658
+    },
+    "131072_C1": {
+      "conc": 1,
+      "ctx": 131072,
+      "tps": 165.8,
+      "agg_tps": 165.8,
+      "peak_mib": 21380
+    },
+    "131072_C2": {
+      "conc": 2,
+      "ctx": 131072,
+      "tps": 91.0,
+      "agg_tps": 182.0,
+      "peak_mib": 22898
+    }
+  }
+}

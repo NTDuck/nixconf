@@ -63,14 +63,14 @@ VARIANTS = {
         "model_id": "qwen4-35b-a3b-iq3xxs-uncensored",
         "ladder": {16384: [1, 2, 4, 6, 8], 32768: [1, 2, 4, 6, 8], 65536: [1, 2, 4, 6], 131072: [1, 2]},
     },
-    "iq3s-looped": {
+    "looped": {
         "family": "all",
         "engine": f"{ALL_ROOT}/ninfer-serve",
-        "model": f"{ALL_ROOT}/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-ninfer-v3.ninfer",
+        "model": f"{ALL_ROOT}/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer",
         "ngram": f"{ALL_ROOT}/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer",
         "adapter": f"{ALL_ROOT}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer",
-        "model_id": "qwen4-35b-a3b-iq3s-looped",
-        "ladder": {65536: [1, 4]},
+        "model_id": "qwen4-35b-a3b-looped",
+        "ladder": {16384: [1, 2, 4, 6], 32768: [1, 2, 4], 65536: [1, 2, 4], 131072: [1, 2]},
     },
 }
 
