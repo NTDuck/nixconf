@@ -1,0 +1,18 @@
+[18:16:32] [iq4xs-v025] starting sweep
+[18:26:39] [iq4xs-v025] 16384_C1: FAILED/OOM
+[18:36:48] [iq4xs-v025] 32768_C1: FAILED/OOM
+[18:36:59] [iq4xs-v025] starting sweep
+[18:39:05] [iq4xs-v025] 16384_C1: OK tps=261.1 agg=261.1 peak=21804MiB
+[18:39:51] [iq4xs-v025] 16384_C2: OK tps=149.8 agg=299.7 peak=22122MiB
+[18:40:52] [iq4xs-v025] 16384_C4: OK tps=110.4 agg=445.3 peak=22788MiB
+[18:42:08] [iq4xs-v025] 16384_C6: OK tps=83.6 agg=505.8 peak=23456MiB
+[18:43:40] [iq4xs-v025] 16384_C8: OK tps=69.2 agg=554.3 peak=23688MiB
+[18:44:24] [iq4xs-v025] 32768_C1: OK tps=251.0 agg=251.0 peak=21980MiB
+[18:45:20] [iq4xs-v025] 32768_C2: OK tps=148.4 agg=296.9 peak=22490MiB
+[18:46:44] [iq4xs-v025] 32768_C4: OK tps=108.5 agg=434.6 peak=23558MiB
+[18:48:54] [iq4xs-v025] 32768_C6: OK tps=76.5 agg=459.4 peak=23808MiB
+[18:49:48] [iq4xs-v025] 65536_C1: OK tps=268.3 agg=268.3 peak=22354MiB
+[18:51:11] [iq4xs-v025] 65536_C2: OK tps=152.1 agg=304.3 peak=23238MiB
+[18:54:11] [iq4xs-v025] 65536_C4: OK tps=96.2 agg=387.7 peak=23848MiB
+[18:55:38] [iq4xs-v025] 131072_C1: OK tps=254.3 agg=254.3 peak=23102MiB
+[18:56:42] [iq4xs-v025] sweep complete

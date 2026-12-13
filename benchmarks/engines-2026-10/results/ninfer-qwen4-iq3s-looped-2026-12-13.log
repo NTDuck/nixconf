@@ -1,0 +1,4 @@
+[22:03:26] [iq3s-looped] starting sweep
+[22:04:18] [iq3s-looped] 65536_C1: OK tps=154.3 agg=154.3 peak=20880MiB
+[22:07:23] [iq3s-looped] 65536_C4: FAILED/OOM
+[22:08:25] [iq3s-looped] sweep complete

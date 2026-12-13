@@ -1,0 +1,119 @@
+{
+  "variant": "iq3xxs-uncensored",
+  "family": "all",
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer",
+  "qwen4-35b-a3b-iq3xxs-uncensored": {
+    "16384_C1": {
+      "conc": 1,
+      "ctx": 16384,
+      "tps": 297.0,
+      "agg_tps": 297.0,
+      "peak_mib": 17936
+    },
+    "16384_C2": {
+      "conc": 2,
+      "ctx": 16384,
+      "tps": 161.9,
+      "agg_tps": 323.9,
+      "peak_mib": 18352
+    },
+    "16384_C4": {
+      "conc": 4,
+      "ctx": 16384,
+      "tps": 83.2,
+      "agg_tps": 388.2,
+      "peak_mib": 19186
+    },
+    "16384_C6": {
+      "conc": 6,
+      "ctx": 16384,
+      "tps": 61.5,
+      "agg_tps": 452.6,
+      "peak_mib": 20024
+    },
+    "16384_C8": {
+      "conc": 8,
+      "ctx": 16384,
+      "tps": 58.8,
+      "agg_tps": 521.2,
+      "peak_mib": 20852
+    },
+    "32768_C1": {
+      "conc": 1,
+      "ctx": 32768,
+      "tps": 249.1,
+      "agg_tps": 249.1,
+      "peak_mib": 18138
+    },
+    "32768_C2": {
+      "conc": 2,
+      "ctx": 32768,
+      "tps": 153.4,
+      "agg_tps": 306.9,
+      "peak_mib": 18758
+    },
+    "32768_C4": {
+      "conc": 4,
+      "ctx": 32768,
+      "tps": 76.7,
+      "agg_tps": 399.7,
+      "peak_mib": 20000
+    },
+    "32768_C6": {
+      "conc": 6,
+      "ctx": 32768,
+      "tps": 60.8,
+      "agg_tps": 476.1,
+      "peak_mib": 21244
+    },
+    "32768_C8": {
+      "conc": 8,
+      "ctx": 32768,
+      "tps": 56.8,
+      "agg_tps": 516.9,
+      "peak_mib": 22480
+    },
+    "65536_C1": {
+      "conc": 1,
+      "ctx": 65536,
+      "tps": 273.4,
+      "agg_tps": 273.4,
+      "peak_mib": 18546
+    },
+    "65536_C2": {
+      "conc": 2,
+      "ctx": 65536,
+      "tps": 167.4,
+      "agg_tps": 334.9,
+      "peak_mib": 19572
+    },
+    "65536_C4": {
+      "conc": 4,
+      "ctx": 65536,
+      "tps": 84.8,
+      "agg_tps": 406.6,
+      "peak_mib": 21628
+    },
+    "65536_C6": {
+      "conc": 6,
+      "ctx": 65536,
+      "tps": 63.6,
+      "agg_tps": 485.8,
+      "peak_mib": 23114
+    },
+    "131072_C1": {
+      "conc": 1,
+      "ctx": 131072,
+      "tps": 274.6,
+      "agg_tps": 274.6,
+      "peak_mib": 19360
+    },
+    "131072_C2": {
+      "conc": 2,
+      "ctx": 131072,
+      "tps": 169.8,
+      "agg_tps": 339.5,
+      "peak_mib": 21200
+    }
+  }
+}

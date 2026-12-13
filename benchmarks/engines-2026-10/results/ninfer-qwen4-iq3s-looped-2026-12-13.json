@@ -1,0 +1,14 @@
+{
+  "variant": "iq3s-looped",
+  "family": "all",
+  "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-ninfer-v3.ninfer",
+  "qwen4-35b-a3b-iq3s-looped": {
+    "65536_C1": {
+      "conc": 1,
+      "ctx": 65536,
+      "tps": 154.3,
+      "agg_tps": 154.3,
+      "peak_mib": 20880
+    }
+  }
+}

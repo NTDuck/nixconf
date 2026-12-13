@@ -1,0 +1,20 @@
+[21:09:18] [iq3xxs-uncensored] starting sweep
+[21:12:21] [iq3xxs-uncensored] 16384_C1: FAILED/OOM
+[21:47:06] [iq3xxs-uncensored] starting sweep
+[21:47:30] [iq3xxs-uncensored] 16384_C1: OK tps=297.0 agg=297.0 peak=17936MiB
+[21:48:02] [iq3xxs-uncensored] 16384_C2: OK tps=161.9 agg=323.9 peak=18352MiB
+[21:48:43] [iq3xxs-uncensored] 16384_C4: OK tps=83.2 agg=388.2 peak=19186MiB
+[21:49:33] [iq3xxs-uncensored] 16384_C6: OK tps=61.5 agg=452.6 peak=20024MiB
+[21:50:32] [iq3xxs-uncensored] 16384_C8: OK tps=58.8 agg=521.2 peak=20852MiB
+[21:51:03] [iq3xxs-uncensored] 32768_C1: OK tps=249.1 agg=249.1 peak=18138MiB
+[21:51:43] [iq3xxs-uncensored] 32768_C2: OK tps=153.4 agg=306.9 peak=18758MiB
+[21:52:40] [iq3xxs-uncensored] 32768_C4: OK tps=76.7 agg=399.7 peak=20000MiB
+[21:53:53] [iq3xxs-uncensored] 32768_C6: OK tps=60.8 agg=476.1 peak=21244MiB
+[21:55:22] [iq3xxs-uncensored] 32768_C8: OK tps=56.8 agg=516.9 peak=22480MiB
+[21:56:00] [iq3xxs-uncensored] 65536_C1: OK tps=273.4 agg=273.4 peak=18546MiB
+[21:56:53] [iq3xxs-uncensored] 65536_C2: OK tps=167.4 agg=334.9 peak=19572MiB
+[21:58:15] [iq3xxs-uncensored] 65536_C4: OK tps=84.8 agg=406.6 peak=21628MiB
+[22:00:11] [iq3xxs-uncensored] 65536_C6: OK tps=63.6 agg=485.8 peak=23114MiB
+[22:01:03] [iq3xxs-uncensored] 131072_C1: OK tps=274.6 agg=274.6 peak=19360MiB
+[22:02:23] [iq3xxs-uncensored] 131072_C2: OK tps=169.8 agg=339.5 peak=21200MiB
+[22:03:26] [iq3xxs-uncensored] sweep complete
