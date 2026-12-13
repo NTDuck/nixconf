@@ -141,7 +141,8 @@
     # a9616fd5 -> 662bfb092. The updater still tracks release tags
     # (latest v*-rtx3090 = v0.24.0 -> 687dc24a) and will not move this
     # master pin backwards; v0.25.0-rtx3090 will take over.
-    ninfer-3090.url = "github:ashalliants/ninfer-3090/662bfb092718b00872c0c58cb1fd6145d6446788";
+    # 2026-12-13 ENGINE BUMP: v0.25.0-rtx3090 release commit 97b7e5f1.
+    ninfer-3090.url = "github:ashalliants/ninfer-3090/97b7e5f1fdafaa14e6a30fe18ef6e2a28455fa6a";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
