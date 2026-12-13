@@ -40,7 +40,7 @@
       den.aspects.apps.gaming.itch
       den.aspects.apps.gaming.mangohud
       # wlib umbrella: includes gaming.wine + rpgmakermlinux-cicpoffs
-      den.aspects.apps.gaming.wlib
+      # den.aspects.apps.gaming.wlib
       # f95zone-library (2026-11-30 user request): official F95zone
       # Library app, alongside wlib (user chose to keep both).
       den.aspects.apps.gaming.f95zone-library
