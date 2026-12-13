@@ -1,0 +1,24 @@
+[01:44:45] [heretic-v2-iq3s-df2] starting sweep
+[01:47:50] [heretic-v2-iq3s-df2] 16384_C1: FAILED/OOM
+[01:50:54] [heretic-v2-iq3s-df2] 32768_C1: FAILED/OOM
+[01:53:59] [heretic-v2-iq3s-df2] 65536_C1: FAILED/OOM
+[01:57:03] [heretic-v2-iq3s-df2] 131072_C1: FAILED/OOM
+[01:57:58] [heretic-v2-iq3s-df2] sweep complete
+[02:26:28] [heretic-v2-iq3s-df2] starting sweep
+[02:26:55] [heretic-v2-iq3s-df2] 16384_C1: OK tps=243.0 agg=243.0 peak=18762MiB
+[02:27:27] [heretic-v2-iq3s-df2] 16384_C2: OK tps=164.1 agg=328.2 peak=19214MiB
+[02:28:08] [heretic-v2-iq3s-df2] 16384_C4: OK tps=91.1 agg=440.8 peak=20450MiB
+[02:28:59] [heretic-v2-iq3s-df2] 16384_C6: OK tps=64.0 agg=431.4 peak=21402MiB
+[02:30:01] [heretic-v2-iq3s-df2] 16384_C8: OK tps=60.9 agg=585.0 peak=22356MiB
+[02:30:32] [heretic-v2-iq3s-df2] 32768_C1: OK tps=245.2 agg=245.2 peak=18946MiB
+[02:31:11] [heretic-v2-iq3s-df2] 32768_C2: OK tps=156.6 agg=313.2 peak=19584MiB
+[02:32:07] [heretic-v2-iq3s-df2] 32768_C4: OK tps=82.5 agg=398.6 peak=21190MiB
+[02:33:20] [heretic-v2-iq3s-df2] 32768_C6: OK tps=64.8 agg=463.6 peak=22514MiB
+[02:34:52] [heretic-v2-iq3s-df2] 32768_C8: OK tps=59.2 agg=546.2 peak=23262MiB
+[02:35:30] [heretic-v2-iq3s-df2] 65536_C1: OK tps=245.6 agg=245.6 peak=19316MiB
+[02:36:23] [heretic-v2-iq3s-df2] 65536_C2: OK tps=151.8 agg=303.6 peak=20324MiB
+[02:37:44] [heretic-v2-iq3s-df2] 65536_C4: OK tps=83.9 agg=394.1 peak=22670MiB
+[02:39:44] [heretic-v2-iq3s-df2] 65536_C6: OK tps=62.0 agg=471.6 peak=23586MiB
+[02:40:35] [heretic-v2-iq3s-df2] 131072_C1: OK tps=231.2 agg=231.2 peak=20056MiB
+[02:41:55] [heretic-v2-iq3s-df2] 131072_C2: OK tps=152.8 agg=305.6 peak=21804MiB
+[02:42:50] [heretic-v2-iq3s-df2] sweep complete

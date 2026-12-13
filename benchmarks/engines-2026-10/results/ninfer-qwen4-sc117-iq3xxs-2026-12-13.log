@@ -1,0 +1,18 @@
+[03:09:22] [sc117-iq3xxs] starting sweep
+[03:09:49] [sc117-iq3xxs] 16384_C1: OK tps=236.2 agg=236.2 peak=17814MiB
+[03:10:21] [sc117-iq3xxs] 16384_C2: OK tps=138.2 agg=276.4 peak=18230MiB
+[03:11:03] [sc117-iq3xxs] 16384_C4: OK tps=80.1 agg=384.1 peak=19064MiB
+[03:11:53] [sc117-iq3xxs] 16384_C6: OK tps=64.5 agg=489.1 peak=19902MiB
+[03:12:52] [sc117-iq3xxs] 16384_C8: OK tps=55.5 agg=576.8 peak=20730MiB
+[03:13:23] [sc117-iq3xxs] 32768_C1: OK tps=279.2 agg=279.2 peak=18016MiB
+[03:14:03] [sc117-iq3xxs] 32768_C2: OK tps=162.6 agg=325.0 peak=18636MiB
+[03:15:00] [sc117-iq3xxs] 32768_C4: OK tps=78.0 agg=413.8 peak=19876MiB
+[03:16:14] [sc117-iq3xxs] 32768_C6: OK tps=63.0 agg=484.9 peak=21120MiB
+[03:17:42] [sc117-iq3xxs] 32768_C8: OK tps=57.9 agg=585.6 peak=22358MiB
+[03:18:20] [sc117-iq3xxs] 65536_C1: OK tps=271.5 agg=271.5 peak=18424MiB
+[03:19:13] [sc117-iq3xxs] 65536_C2: OK tps=168.6 agg=337.2 peak=19450MiB
+[03:20:36] [sc117-iq3xxs] 65536_C4: OK tps=85.2 agg=432.2 peak=21504MiB
+[03:22:30] [sc117-iq3xxs] 65536_C6: OK tps=68.5 agg=500.6 peak=22992MiB
+[03:23:23] [sc117-iq3xxs] 131072_C1: OK tps=256.8 agg=256.8 peak=19238MiB
+[03:24:45] [sc117-iq3xxs] 131072_C2: OK tps=147.1 agg=294.2 peak=21078MiB
+[03:25:41] [sc117-iq3xxs] sweep complete

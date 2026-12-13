@@ -122,13 +122,14 @@ def write_boot_sh(cfg, conc, ctx):
         )
     else:
         adapter = f"--loop-adapter {cfg['adapter']} " if cfg.get("adapter") else ""
+        spec = cfg.get("spec", "mtp")
         args = (
             f"--model-id {cfg['model_id']} "
             f"--ngram-table {cfg['ngram']} --ngram-residency disk --ngram-io direct "
             f"--ngram-ram-mib 0 --expert-residency device --kv-resident all "
             f"--host-kv-mib 0 --kv-dtype int8 --max-concurrency {conc} "
             f"--max-context {ctx} --kv-capacity {ctx} --device-state-slots {conc} "
-            f"--spec mtp --draft-tokens 2 {adapter}"
+            f"--spec {spec} --draft-tokens 2 {adapter}"
         )
     body = (
         f"#!/usr/bin/env bash\n"
@@ -253,9 +254,23 @@ def run_variant(name, quick=False, reps=2):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--variant", nargs="+", choices=list(VARIANTS.keys()), default=["iq4xs-v025"])
+    p.add_argument("--custom-name", help="Benchmark /tmp/bench-model.ninfer under this name")
+    p.add_argument("--spec", default="mtp", help="Speculative decoding mode for --custom-name")
     p.add_argument("--quick", action="store_true")
     p.add_argument("--reps", type=int, default=2)
     args = p.parse_args()
+    if args.custom_name:
+        VARIANTS[args.custom_name] = {
+            "family": "all",
+            "engine": f"{ALL_ROOT}/ninfer-serve",
+            "model": "/tmp/bench-model.ninfer",
+            "ngram": f"{ALL_ROOT}/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer",
+            "model_id": args.custom_name,
+            "spec": args.spec,
+            "ladder": {16384: [1, 2, 4, 6, 8], 32768: [1, 2, 4, 6, 8], 65536: [1, 2, 4, 6], 131072: [1, 2]},
+        }
+        run_variant(args.custom_name, quick=args.quick, reps=args.reps)
+        return
     for v in args.variant:
         run_variant(v, quick=args.quick, reps=args.reps)
 
