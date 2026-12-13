@@ -1262,6 +1262,7 @@
                 *Inkling-2-Mini*) echo "inkling-2-mini"; return 0 ;;
                 *bonsai2*) echo "bonsai2-27b"; return 0 ;;
                 *qwen3_8_27b*) echo "qwen3.8-27b"; return 0 ;;
+                *qwen4-35b-a3b*) echo "qwen4-35b-a3b"; return 0 ;;
               esac
             fi
 
@@ -1660,6 +1661,7 @@
                         'qwen3.8-27b-abliterated'
                         'qwen3.8-27b-coder390'
                         'qwen3.8-27b-turbo'
+                        'qwen4-35b-a3b'
                         '\<nil\>'
                         'nil'
                       )
@@ -1914,6 +1916,7 @@
             "ninfer-df2-abliterated.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
 
           # run.sh resolves bash via `#!/usr/bin/env bash`. The NixOS
@@ -2062,6 +2065,7 @@
             # a manual `systemctl start turbo` still cleanly displaces
             # the active model.)
             "ninfer-df2-coder390.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2144,6 +2148,7 @@
             "ninfer-df2-turbo.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2227,6 +2232,7 @@
             "ninfer-df2-turbo.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2342,6 +2348,7 @@
             "ninfer-df2-coder390.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2471,6 +2478,7 @@
             "bonsai2-abliterated.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2571,6 +2579,7 @@
             "bonsai2.service"
             "ninfer-inkling.service"
             "ninfer-inkling-abliterated.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2668,6 +2677,7 @@
             "ninfer-df2-turbo.service"
             "ninfer-df2-abliterated.service"
             "ninfer-df2-coder390.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";
@@ -2775,6 +2785,7 @@
             "ninfer-df2-abliterated.service"
             "ninfer-df2-coder390.service"
             "ninfer-inkling.service"
+            "ninfer-qwen4.service"
           ];
           serviceConfig = {
             Type = "simple";

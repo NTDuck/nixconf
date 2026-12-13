@@ -120,6 +120,17 @@
             contextWindow = 262144;
             maxTokens = 65536;
           }
+          {
+            id = "qwen4-35b-a3b";
+            name = "Qwen4-35B-A3B-UD-IQ4_XS-MTP";
+            reasoning = true;
+            input = ["text"];
+            # Sync with legion (2026-12-08 re-bench: max bootable ctx =
+            # 131072 at C1; unit default C4x65536; ompl/omprp patch live
+            # n_ctx from /props).
+            contextWindow = 131072;
+            maxTokens = 65536;
+          }
         ];
       };
 
@@ -178,6 +189,7 @@
           "ninfer/qwen3.8-27b-abliterated"
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
+          "ninfer/qwen4-35b-a3b"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -238,6 +250,7 @@
           "ninfer/qwen3.8-27b-abliterated"
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
+          "ninfer/qwen4-35b-a3b"
         ];
         disabledProviders = [
           # implicit keyless local probes
