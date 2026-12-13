@@ -243,6 +243,30 @@
               contextWindow = 131072;
               maxTokens = 65536;
             }
+            {
+              id = "qwen4-35b-a3b-iq3s";
+              name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_S";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 65536;
+            }
+            {
+              id = "qwen4-35b-a3b-iq2s";
+              name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 65536;
+            }
+            {
+              id = "qwen4-35b-a3b-iq3xxs-uncensored";
+              name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 65536;
+            }
           ];
         };
       };
@@ -349,6 +373,9 @@
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
           "ninfer/qwen4-35b-a3b"
+          "ninfer/qwen4-35b-a3b-iq3s"
+          "ninfer/qwen4-35b-a3b-iq2s"
+          "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -427,6 +454,9 @@
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
           "ninfer/qwen4-35b-a3b"
+          "ninfer/qwen4-35b-a3b-iq3s"
+          "ninfer/qwen4-35b-a3b-iq2s"
+          "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
         ];
         disabledProviders = [
           # implicit keyless local probes
