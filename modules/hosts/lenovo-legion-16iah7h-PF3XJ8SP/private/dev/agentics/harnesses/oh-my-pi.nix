@@ -234,34 +234,16 @@
               maxTokens = 65536;
             }
             {
-              id = "qwen4-35b-a3b";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS-MTP";
-              reasoning = true;
-              input = ["text"];
-              # 2026-12-08 re-bench: max bootable ctx = 131072 (C1);
-              # unit default C4x65536 (ompl/omprp patch live n_ctx from /props).
-              contextWindow = 131072;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen4-35b-a3b-iq3s";
-              name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_S";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 131072;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen4-35b-a3b-iq2s";
-              name = "Qwen4-35B-A3B-GSQ-RCO-IQ2_S";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 131072;
-              maxTokens = 65536;
-            }
-            {
               id = "qwen4-35b-a3b-iq3xxs-uncensored";
               name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 65536;
+            }
+            {
+              id = "qwen4-35b-a3b-looped";
+              name = "Qwen4-35B-A3B-Looped-IQ3_XXS-Uncensored";
               reasoning = true;
               input = ["text"];
               contextWindow = 131072;
@@ -372,10 +354,8 @@
           "ninfer/qwen3.8-27b-abliterated"
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b-iq3s"
-          "ninfer/qwen4-35b-a3b-iq2s"
           "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
+          "ninfer/qwen4-35b-a3b-looped"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -453,10 +433,8 @@
           "ninfer/qwen3.8-27b-abliterated"
           "ninfer/qwen3.8-27b-coder390"
           "ninfer/qwen3.8-27b-turbo"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b-iq3s"
-          "ninfer/qwen4-35b-a3b-iq2s"
           "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
+          "ninfer/qwen4-35b-a3b-looped"
         ];
         disabledProviders = [
           # implicit keyless local probes
