@@ -19,10 +19,11 @@
 #       header of a HEAD /resolve request — free to read, but verifying a new
 #       model hash would need a multi-GB download.
 #
-# * Hash-bump-only pins (GitHub release artifacts, git revs, big model files)
-#   are WARN-ONLY: the version/rev is bumped and a warning printed; the next
-#   `nix build` fails with the actual-vs-expected hash and the operator pastes
-#   the got-hash (or `nix hash url`). This script NEVER prefetches artifacts.
+# * Version-bumped pins (GitHub release artifacts, git revs, npm deps, Go
+#   vendorHash) deterministically prefetch their new hashes in apply mode
+#   before writing any file; if prefetching fails, the pin is left unbumped so
+#   `nh os switch --update` never hits a hash mismatch. Big HuggingFace model
+#   files remain WARN-ONLY (never prefetched here).
 #
 # * NEVER touched, ever:
 #     - modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/
@@ -185,6 +186,67 @@ is_sri() { # well-formed sha256/sha512 SRI
   printf '%s' "$1" | grep -Eq '^sha256-[A-Za-z0-9+/]{43}=$|^sha512-[A-Za-z0-9+/]{86}==$'
 }
 
+prefetch_url_hash() { # url -> SRI sha256
+  local out h
+  out=$(nix store prefetch-file --json "$1" 2>/dev/null) || return 1
+  h=$(jq -r '.hash // empty' <<<"$out")
+  is_sri "$h" || return 1
+  printf '%s' "$h"
+}
+
+prefetch_unpack_hash() { # url -> SRI sha256 (strips single top-level dir like fetchzip/fetchFromGitHub)
+  local out h
+  out=$(nix store prefetch-file --unpack --json "$1" 2>/dev/null) || return 1
+  h=$(jq -r '.hash // empty' <<<"$out")
+  is_sri "$h" || return 1
+  printf '%s' "$h"
+}
+
+run_npm_cmd() {
+  if command -v npm >/dev/null 2>&1; then
+    npm "$@"
+  else
+    nix shell --inputs-from "$REPO_ROOT" nixpkgs#nodejs -c npm "$@"
+  fi
+}
+
+prefetch_npm_deps_hash() { # package-lock.json -> SRI sha256
+  local h
+  if command -v prefetch-npm-deps >/dev/null 2>&1; then
+    h=$(prefetch-npm-deps "$1" 2>/dev/null) || return 1
+  else
+    h=$(nix run --inputs-from "$REPO_ROOT" nixpkgs#prefetch-npm-deps -- "$1" 2>/dev/null) || return 1
+  fi
+  h=$(printf '%s' "$h" | tail -n1 | tr -d '\r')
+  is_sri "$h" || return 1
+  printf '%s' "$h"
+}
+
+prefetch_go_vendor_hash() { # owner repo rev src_hash mod_root -> SRI sha256
+  local owner=$1 repo=$2 rev=$3 src_hash=$4 mod_root=$5
+  local out h
+  out=$(nix build --no-link --impure --expr "
+    let
+      flake = builtins.getFlake \"${REPO_ROOT}\";
+      pkgs = flake.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
+    in (pkgs.buildGoModule {
+      pname = \"${repo}-vendor\";
+      version = \"0\";
+      src = pkgs.fetchFromGitHub {
+        owner = \"${owner}\";
+        repo = \"${repo}\";
+        rev = \"${rev}\";
+        hash = \"${src_hash}\";
+      };
+      modRoot = \"${mod_root}\";
+      vendorHash = pkgs.lib.fakeHash;
+    }).goModules
+  " 2>&1 || true)
+  h=$(printf '%s\n' "$out" | sed -nE 's/.*got:[[:space:]]+(sha(256|512)-[A-Za-z0-9+/=]+).*/\1/p' | tail -n1)
+  is_sri "$h" || return 1
+  printf '%s' "$h"
+}
+
 # -1 if a < b, 0 if equal, 1 if a > b (semver-ish via sort -V; non-versions
 # sort after numeric-looking strings, so garbage "newer" tags read as bumps
 # only when they really sort above).
@@ -318,15 +380,17 @@ apply_file() { # file content
 # drivers
 # ---------------------------------------------------------------------------
 
-# GitHub release pin: bump only the version binding; hash is NOT free for
-# release artifacts -> warn (nix build reports the got-hash for prefetching).
-drv_ghver() { # name file var owner/repo [extrawarn]
+# GitHub release pin: bump version binding and prefetch the release artifact
+# hash atomically in apply mode (pass --unpack as $1 for fetchzip).
+drv_ghver() { # [--unpack] name file var owner/repo [extrawarn]
+  local unpack=0
+  if [ "$1" = --unpack ]; then unpack=1; shift; fi
   local name=$1 file=$2 var=$3 repo=$4 extra=${5:-}
   begin "$name" "$file" || return 0
   local latest old
-  # The pin's URL template as written in the file (first fetchurl URL on
-  # the version binding's fetchurl block): used by the asset-rename probe
-  # below. `ver = "..."` is substituted with the candidate version.
+  # The pin's URL template as written in the file (first fetchurl/fetchzip URL
+  # on the version binding's fetch block): used by the asset-rename probe and
+  # hash prefetch below.
   local URL_TEMPLATE
   URL_TEMPLATE=$(printf '%s' "$CONTENT" | sed -nE 's/^[[:space:]]*url[[:space:]]*=[[:space:]]*"(https:\/\/github\.com\/[^"]+)".*/\1/p' | head -n1)
   latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
@@ -342,23 +406,8 @@ drv_ghver() { # name file var owner/repo [extrawarn]
   case "$(vercmp "$oldv" "$newv")" in
     1) warn "$name: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
   esac
-  # Asset-rename guard (2026-12-07 wlib lesson): a tag bump can silently
-  # rename the release asset (wlib v1.1.0 dropped "-linux-x86_64" from
-  # the AppImage name), leaving the pinned URL 404 at BUILD time — far
-  # after this script ran. Probe the template URL with the new version
-  # substituted; a 404 keeps the version UNBUMPED (fail so the operator
-  # rewrites the URL template by hand) instead of shipping a broken pin.
+  local probe_url=""
   if [ -n "${URL_TEMPLATE:-}" ]; then
-    # The template interpolates the version under some name (${version},
-    # ${larkVersion}, ...). sed -E, not bash ${//}: the bash pattern
-    # [a-zA-Z_][a-zA-Z0-9_.]* is a GLOB and greedily eats across two
-    # ${...} holes ("wLib-v${version}" -> "v1.1.0-linux-x86_64", 404ing
-    # a live asset — 2026-12-08 probe test). A template carrying any
-    # OTHER variable (e.g. an arch map) gets that hole filled with the
-    # version too, which mismatches the real asset URL, 404s, and fails
-    # closed — acceptable (it only skips the
-    # automated bump, same as a 404 would).
-    local probe_url
     probe_url=$(sed -E 's|\$\{[a-zA-Z_][a-zA-Z0-9_.]*\}|'"${newv//|/\\|}"'|g' <<<"$URL_TEMPLATE")
     local code
     code=$(curl -s -o /dev/null -I -L --connect-timeout 10 --max-time 30 \
@@ -369,15 +418,27 @@ rewrite the URL by hand (asset renamed upstream)"
       return 0
     fi
   fi
+  if [ "$MODE" = apply ]; then
+    [ -n "$probe_url" ] || { fail "$name: no URL template found for hash prefetch"; return 0; }
+    local oldh newh
+    oldh=$(first_hash_attr)
+    [ -n "$oldh" ] || { fail "$name: no hash attr found in $FILE"; return 0; }
+    if [ "$unpack" -eq 1 ]; then
+      newh=$(prefetch_unpack_hash "$probe_url") || { warn "$name: failed to prefetch unpacked hash for v$newv; leaving at v$oldv"; return 0; }
+    else
+      newh=$(prefetch_url_hash "$probe_url") || { warn "$name: failed to prefetch hash for v$newv; leaving at v$oldv"; return 0; }
+    fi
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+  fi
   bump_var "$var" "$old" "$latest" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "$name: bumped v$oldv -> v$newv"
-  warn "$name: version bumped; artifact hash needs nix-prefetch ('nix build' will fail with the got-hash until then)"
   if [ -n "$extra" ]; then warn "$name: $extra"; fi
   return 0
 }
 
-# fetchFromGitHub/fetchzip main-HEAD rev pin: bump rev, hash warn.
+# fetchFromGitHub/fetchzip main-HEAD rev pin: bump rev and prefetch unpacked
+# NAR hash atomically in apply mode.
 drv_ghrev() { # name file owner/repo [ref]
   local name=$1 file=$2 repo=$3 ref=${4:-HEAD}
   begin "$name" "$file" || return 0
@@ -393,10 +454,18 @@ drv_ghrev() { # name file owner/repo [ref]
     ok "$name: up-to-date (${rev:0:7})"
     return 0
   fi
+  if [ "$MODE" = apply ]; then
+    local oldh newh url
+    oldh=$(first_hash_attr)
+    [ -n "$oldh" ] || { fail "$name: no hash attr found in $FILE"; return 0; }
+    url="https://github.com/$repo/archive/${rev}.tar.gz"
+    newh=$(prefetch_unpack_hash "$url") \
+      || { warn "$name: failed to prefetch unpacked hash for ${rev:0:7}; leaving at ${old:0:7}"; return 0; }
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+  fi
   bump_var rev "$old" "$rev" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "$name: bumped rev ${old:0:7} -> ${rev:0:7}"
-  warn "$name: rev bumped; fetchFromGitHub hash needs nix-prefetch ('nix build' will fail with the got-hash until then)"
   return 0
 }
 
@@ -437,26 +506,130 @@ MD=modules/hosts/dell-latitude-E7270-H836QF2/private
 ML=modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private
 NINFER=$ML/dev/agentics/ninfer/default.nix   # READ-ONLY for this script
 
-pin_gnirehtet()      { drv_ghver gnirehtet      $MF/apps/gnirehtet.nix version Genymobile/gnirehtet; }
+pin_gnirehtet()      { drv_ghver --unpack gnirehtet $MF/apps/gnirehtet.nix version Genymobile/gnirehtet; }
 pin_openidea()       { drv_ghver openidea       $MF/apps/editors/openidea.nix version l0ng-ai/openidea; }
 pin_tfm-tui()        { drv_ghver tfm-tui        $MF/apps/file-managers/tfm.nix version clarkarch/tfm-tui; }
 pin_romi()           { drv_ghver romi           $MF/apps/gaming/romi.nix version TitaniteScale/romi; }
 pin_rpgmaker-linux() { drv_ghver rpgmaker-linux $MF/apps/gaming/rpgmakermlinux-cicpoffs.nix version bakustarver/rpgmakermlinux-cicpoffs; }
 pin_wlib()           { drv_ghver wlib           $MF/apps/gaming/wlib.nix version kirin-3/wLib; }
 pin_risuai()         { drv_ghver risuai         $MF/apps/gaming/roleplaying/risuai.nix version kwaroran/RisuAI; }
-pin_lark-cli()       { drv_ghver lark-cli       $MF/apps/messaging/lark-cli.nix larkVersion larksuite/cli; }
+pin_lark-cli() {
+  local file=$MF/apps/messaging/lark-cli.nix repo=larksuite/cli
+  begin lark-cli "$file" || return 0
+  local latest old
+  latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
+    || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
+    || { warn "lark-cli: could not determine latest GitHub release (unreachable?)"; return 0; }
+  old=$(var_binding larkVersion) \
+    || { fail "lark-cli: 'larkVersion' binding not found/unambiguous in $FILE"; return 0; }
+  local newv=${latest#v} oldv=${old#v}
+  if [ "$newv" = "$oldv" ]; then ok "lark-cli: up-to-date (v$newv)"; return 0; fi
+  case "$(vercmp "$oldv" "$newv")" in
+    1) warn "lark-cli: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
+  esac
+  if [ "$MODE" = apply ]; then
+    local url_amd64 url_arm64 old_amd64 old_arm64 new_amd64 new_arm64
+    url_amd64="https://github.com/larksuite/cli/releases/download/v${newv}/lark-cli-${newv}-linux-amd64.tar.gz"
+    url_arm64="https://github.com/larksuite/cli/releases/download/v${newv}/lark-cli-${newv}-linux-arm64.tar.gz"
+    old_amd64=$(var_binding amd64) || { fail "lark-cli: 'amd64' hash not found in $FILE"; return 0; }
+    old_arm64=$(var_binding arm64) || { fail "lark-cli: 'arm64' hash not found in $FILE"; return 0; }
+    new_amd64=$(prefetch_url_hash "$url_amd64") || { warn "lark-cli: failed to prefetch amd64 hash for v$newv; leaving at v$oldv"; return 0; }
+    new_arm64=$(prefetch_url_hash "$url_arm64") || { warn "lark-cli: failed to prefetch arm64 hash for v$newv; leaving at v$oldv"; return 0; }
+    rep "amd64 = \"$old_amd64\"" "amd64 = \"$new_amd64\"" || return 0
+    rep "arm64 = \"$old_arm64\"" "arm64 = \"$new_arm64\"" || return 0
+  fi
+  bump_var larkVersion "$old" "$latest" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "lark-cli: bumped v$oldv -> v$newv"
+  return 0
+}
 pin_zalo()           { info "zalo: upstream repo removed (404) & un-included — skipped"; }
 pin_deckcraft()      { drv_ghver deckcraft      $MF/apps/office/deckcraft.nix version storytold/deckcraft; }
 pin_gridcraft()      { drv_ghver gridcraft      $MF/apps/office/gridcraft.nix version storytold/gridcraft; }
 pin_wordcraft()      { drv_ghver wordcraft      $MF/apps/office/wordcraft.nix version storytold/wordcraft; }
 pin_tabularis()      { drv_ghver tabularis      $MF/apps/sql/tabularis.nix version TabularisDB/tabularis; }
-pin_world-monitor()  { drv_ghver world-monitor  $MF/apps/world-monitor.nix version koala73/worldmonitor; }
+pin_world-monitor() {
+  local file=$MF/apps/world-monitor.nix repo=koala73/worldmonitor
+  begin world-monitor "$file" || return 0
+  local latest old
+  latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
+    || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
+    || { warn "world-monitor: could not determine latest GitHub release (unreachable?)"; return 0; }
+  old=$(var_binding version) \
+    || { fail "world-monitor: 'version' binding not found/unambiguous in $FILE"; return 0; }
+  local newv=${latest#v} oldv=${old#v}
+  if [ "$newv" = "$oldv" ]; then ok "world-monitor: up-to-date (v$newv)"; return 0; fi
+  case "$(vercmp "$oldv" "$newv")" in
+    1) warn "world-monitor: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
+  esac
+  if [ "$MODE" = apply ]; then
+    local url_amd64 url_arm64 old_amd64 old_arm64 new_amd64 new_arm64
+    url_amd64="https://github.com/koala73/worldmonitor/releases/download/v${newv}/World.Monitor_${newv}_amd64.AppImage"
+    url_arm64="https://github.com/koala73/worldmonitor/releases/download/v${newv}/World.Monitor_${newv}_aarch64.AppImage"
+    old_amd64=$(hash_after 'arch = "amd64"') || true
+    old_arm64=$(hash_after 'arch = "aarch64"') || true
+    [ -n "$old_amd64" ] && [ -n "$old_arm64" ] || { fail "world-monitor: arch hashes not found in $FILE"; return 0; }
+    new_amd64=$(prefetch_url_hash "$url_amd64") || { warn "world-monitor: failed to prefetch amd64 hash for v$newv; leaving at v$oldv"; return 0; }
+    new_arm64=$(prefetch_url_hash "$url_arm64") || { warn "world-monitor: failed to prefetch aarch64 hash for v$newv; leaving at v$oldv"; return 0; }
+    rep "hash = \"$old_amd64\"" "hash = \"$new_amd64\"" || return 0
+    rep "hash = \"$old_arm64\"" "hash = \"$new_arm64\"" || return 0
+  fi
+  bump_var version "$old" "$latest" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "world-monitor: bumped v$oldv -> v$newv"
+  return 0
+}
 pin_cli-proxy-api()  { drv_ghver cli-proxy-api  $MF/dev/agentics/cliproxyapi.nix version router-for-me/CLIProxyAPI; }
 pin_learnharness()   { drv_ghver learnharness   $MF/dev/agentics/harnesses/learnharness.nix version amosblomqvist/learnharness; }
 
 pin_openrig() {
-  drv_ghver openrig $MF/apps/openrig.nix version mvschwarz/openrig \
-    "regenerate openrig-lock.json (bun2nix) after bumping; srcHash/npmDepsHash untouched here"
+  local file=$MF/apps/openrig.nix lockfile=$MF/apps/openrig-lock.json repo=mvschwarz/openrig
+  begin openrig "$file" || return 0
+  local latest old
+  latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
+    || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
+    || { warn "openrig: could not determine latest GitHub release (unreachable?)"; return 0; }
+  old=$(var_binding version) \
+    || { fail "openrig: 'version' binding not found/unambiguous in $FILE"; return 0; }
+  local newv=${latest#v} oldv=${old#v}
+  if [ "$newv" = "$oldv" ]; then ok "openrig: up-to-date (v$newv)"; return 0; fi
+  case "$(vercmp "$oldv" "$newv")" in
+    1) warn "openrig: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
+  esac
+  if [ "$MODE" = apply ]; then
+    local url pf_json new_src old_src old_npm new_npm store_path tmp
+    url="https://codeload.github.com/mvschwarz/openrig/tar.gz/refs/tags/v${newv}"
+    old_src=$(var_binding srcHash) || { fail "openrig: 'srcHash' binding not found in $FILE"; return 0; }
+    old_npm=$(var_binding npmDepsHash) || { fail "openrig: 'npmDepsHash' binding not found in $FILE"; return 0; }
+    pf_json=$(nix store prefetch-file --unpack --json "$url" 2>/dev/null) \
+      || { warn "openrig: failed to prefetch source for v$newv; leaving at v$oldv"; return 0; }
+    new_src=$(jq -r '.hash // empty' <<<"$pf_json")
+    store_path=$(jq -r '.storePath // empty' <<<"$pf_json")
+    if ! is_sri "$new_src" || [ ! -d "$store_path" ]; then
+      warn "openrig: invalid prefetch output for v$newv; leaving at v$oldv"
+      return 0
+    fi
+    tmp=$(mktemp -d) || { fail "openrig: mktemp failed"; return 0; }
+    cp -r "$store_path/." "$tmp/" && chmod -R u+w "$tmp"
+    if ! (cd "$tmp" && run_npm_cmd install --package-lock-only --ignore-scripts >/dev/null 2>&1) || [ ! -f "$tmp/package-lock.json" ]; then
+      rm -rf -- "$tmp"
+      warn "openrig: failed to regenerate package-lock.json for v$newv; leaving at v$oldv"
+      return 0
+    fi
+    if ! new_npm=$(prefetch_npm_deps_hash "$tmp/package-lock.json"); then
+      rm -rf -- "$tmp"
+      warn "openrig: failed to compute npmDepsHash for v$newv; leaving at v$oldv"
+      return 0
+    fi
+    cp "$tmp/package-lock.json" "$lockfile"
+    rm -rf -- "$tmp"
+    rep "srcHash = \"$old_src\"" "srcHash = \"$new_src\"" || return 0
+    rep "npmDepsHash = \"$old_npm\"" "npmDepsHash = \"$new_npm\"" || return 0
+  fi
+  bump_var version "$old" "$latest" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "openrig: bumped v$oldv -> v$newv"
+  return 0
 }
 
 # rpgmaker mkxp-z payload: mutable `libraries` tag, no version binding, hash
@@ -498,11 +671,35 @@ pin_disco() {
   is_sri "$int" || { fail disco "registry integrity malformed: '$int'"; return 0; }
   oldh=$(first_hash_attr)
   [ -n "$oldh" ] || { fail disco "no hash attr found in $FILE"; return 0; }
+  if [ "$MODE" = apply ]; then
+    local old_npm new_npm tmp tgz_url
+    old_npm=$(var_binding npmDepsHash) || { fail disco "'npmDepsHash' binding not found in $FILE"; return 0; }
+    tgz_url="https://registry.npmjs.org/@arex-skill/disco/-/disco-${latest}.tgz"
+    tmp=$(mktemp -d) || { fail disco "mktemp failed"; return 0; }
+    if ! http "$tgz_url" -o "$tmp/pkg.tgz" || ! tar -xzf "$tmp/pkg.tgz" -C "$tmp"; then
+      rm -rf -- "$tmp"
+      warn "disco: failed to fetch/unpack tarball for v$latest; leaving at v$cur"
+      return 0
+    fi
+    if [ ! -f "$tmp/package/package-lock.json" ]; then
+      if ! (cd "$tmp/package" && run_npm_cmd install --package-lock-only --ignore-scripts >/dev/null 2>&1) || [ ! -f "$tmp/package/package-lock.json" ]; then
+        rm -rf -- "$tmp"
+        warn "disco: failed to generate package-lock.json for v$latest; leaving at v$cur"
+        return 0
+      fi
+    fi
+    if ! new_npm=$(prefetch_npm_deps_hash "$tmp/package/package-lock.json"); then
+      rm -rf -- "$tmp"
+      warn "disco: failed to compute npmDepsHash for v$latest; leaving at v$cur"
+      return 0
+    fi
+    rm -rf -- "$tmp"
+    rep "npmDepsHash = \"$old_npm\"" "npmDepsHash = \"$new_npm\"" || return 0
+  fi
   bump_var discoVersion "$cur" "$latest" || return 0
   rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "disco: bumped v$cur -> v$latest"
-  warn "disco: npmDepsHash may need update (nix build reports it)"
   return 0
 }
 
@@ -556,11 +753,35 @@ pin_codev-ai() {
   is_sri "$int" || { fail codev-ai "registry integrity malformed: '$int'"; return 0; }
   oldh=$(hash_after 'url = "https://registry.npmjs.org/codev-ai/-/codev-ai-${version}.tgz"')
   [ -n "$oldh" ] || { fail codev-ai "no hash attr found after codev-ai-$cur.tgz URL"; return 0; }
+  if [ "$MODE" = apply ]; then
+    local old_npm new_npm tmp tgz_url lockfile=$MF/dev/agentics/harnesses/codev/package-lock.json
+    old_npm=$(var_binding npmDepsHash) || { fail codev-ai "'npmDepsHash' binding not found in $FILE"; return 0; }
+    tgz_url="https://registry.npmjs.org/codev-ai/-/codev-ai-${latest}.tgz"
+    tmp=$(mktemp -d) || { fail codev-ai "mktemp failed"; return 0; }
+    if ! http "$tgz_url" -o "$tmp/pkg.tgz" || ! tar -xzf "$tmp/pkg.tgz" -C "$tmp"; then
+      rm -rf -- "$tmp"
+      warn "codev-ai: failed to fetch/unpack tarball for v$latest; leaving at v$cur"
+      return 0
+    fi
+    if ! (cd "$tmp/package" && run_npm_cmd install --package-lock-only --ignore-scripts >/dev/null 2>&1) || [ ! -f "$tmp/package/package-lock.json" ]; then
+      rm -rf -- "$tmp"
+      warn "codev-ai: failed to generate package-lock.json for v$latest; leaving at v$cur"
+      return 0
+    fi
+    sed 's#https://registry.npmjs.org/#https://registry.npmmirror.com/#g' "$tmp/package/package-lock.json" > "$tmp/mirror-lock.json"
+    if ! new_npm=$(prefetch_npm_deps_hash "$tmp/mirror-lock.json"); then
+      rm -rf -- "$tmp"
+      warn "codev-ai: failed to compute npmDepsHash for v$latest; leaving at v$cur"
+      return 0
+    fi
+    cp "$tmp/package/package-lock.json" "$lockfile"
+    rm -rf -- "$tmp"
+    rep "npmDepsHash = \"$old_npm\"" "npmDepsHash = \"$new_npm\"" || return 0
+  fi
   bump_var version "$cur" "$latest" || return 0
   rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "codev-ai: bumped v$cur -> v$latest"
-  warn "codev-ai: npmDepsHash may need update (nix build reports it)"
   return 0
 }
 
@@ -620,11 +841,66 @@ pin_omp-antigravity-acp-provider() {
 # ---------------------------------------------------------------------------
 
 pin_rp()        { drv_ghrev rp          $MF/apps/gaming/roleplaying/rp.nix pnotisdev/rp; }
-pin_lemonhunt() { drv_ghrev lemonhunt   $MF/apps/lemonhunt/default.nix thebanri/limoni; }
+pin_lemonhunt() {
+  local file=$MF/apps/lemonhunt/default.nix repo=thebanri/limoni
+  begin lemonhunt "$file" || return 0
+  local rev old
+  rev=$(cached "ghrev:$repo:HEAD" gh_head_rev "$repo" HEAD)
+  if [ -z "$rev" ] || ! [[ $rev =~ ^[0-9a-f]{40}$ ]]; then
+    warn "lemonhunt: could not read HEAD rev of $repo (git ls-remote failed)"
+    return 0
+  fi
+  old=$(var_binding rev) || { fail "lemonhunt: 'rev' binding not found/unambiguous in $FILE"; return 0; }
+  if [ "$rev" = "$old" ]; then ok "lemonhunt: up-to-date (${rev:0:7})"; return 0; fi
+  if [ "$MODE" = apply ]; then
+    local oldh newh old_vh new_vh url
+    oldh=$(first_hash_attr) || true
+    [ -n "$oldh" ] || { fail "lemonhunt: no hash attr found in $FILE"; return 0; }
+    old_vh=$(var_binding vendorHash) || { fail "lemonhunt: 'vendorHash' binding not found in $FILE"; return 0; }
+    url="https://github.com/$repo/archive/${rev}.tar.gz"
+    newh=$(prefetch_unpack_hash "$url") \
+      || { warn "lemonhunt: failed to prefetch unpacked hash for ${rev:0:7}; leaving at ${old:0:7}"; return 0; }
+    new_vh=$(prefetch_go_vendor_hash thebanri limoni "$rev" "$newh" "apps/lemonhunt") \
+      || { warn "lemonhunt: failed to compute vendorHash for ${rev:0:7}; leaving at ${old:0:7}"; return 0; }
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+    rep "vendorHash = \"$old_vh\"" "vendorHash = \"$new_vh\"" || return 0
+  fi
+  bump_var rev "$old" "$rev" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "lemonhunt: bumped rev ${old:0:7} -> ${rev:0:7}"
+  return 0
+}
+
 pin_gpu-unlock() { drv_ghrev gpu-unlock $ML/firmware/gpu-unlock.nix Zagitta/gpu-unlock; }
 
-# gods-eye-view: rev IS the release tag string.
-pin_gods-eye-view() { drv_ghver gods-eye-view $MF/apps/gods-eye-view/default.nix rev bilawalsidhu/gods-eye-view; }
+# gods-eye-view: rev IS the release tag string (fetchFromGitHub).
+pin_gods-eye-view() {
+  local file=$MF/apps/gods-eye-view/default.nix repo=bilawalsidhu/gods-eye-view
+  begin gods-eye-view "$file" || return 0
+  local latest old
+  latest=$(cached "ghtag:$repo" gh_latest_tag "$repo") \
+    || latest=$(cached "ghtags:$repo" gh_max_tag "$repo" 'v?[0-9].*') \
+    || { warn "gods-eye-view: could not determine latest GitHub release (unreachable?)"; return 0; }
+  old=$(var_binding rev) || { fail "gods-eye-view: 'rev' binding not found/unambiguous in $FILE"; return 0; }
+  local newv=${latest#v} oldv=${old#v}
+  if [ "$newv" = "$oldv" ]; then ok "gods-eye-view: up-to-date (v$newv)"; return 0; fi
+  case "$(vercmp "$oldv" "$newv")" in
+    1) warn "gods-eye-view: upstream latest v$newv sorts below pinned v$oldv; not bumping"; return 0 ;;
+  esac
+  if [ "$MODE" = apply ]; then
+    local oldh newh url
+    oldh=$(first_hash_attr) || true
+    [ -n "$oldh" ] || { fail "gods-eye-view: no hash attr found in $FILE"; return 0; }
+    url="https://github.com/$repo/archive/${latest}.tar.gz"
+    newh=$(prefetch_unpack_hash "$url") \
+      || { warn "gods-eye-view: failed to prefetch unpacked hash for $latest; leaving at $old"; return 0; }
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+  fi
+  bump_var rev "$old" "$latest" || return 0
+  apply_file "$file" "$CONTENT" || return 0
+  ok "gods-eye-view: bumped v$oldv -> v$newv"
+  return 0
+}
 
 # koboldcpp: version is a literal in the URL (no version binding).
 pin_koboldcpp() {
@@ -639,11 +915,19 @@ pin_koboldcpp() {
   case "$(vercmp "${cur#v}" "${latest#v}")" in
     1) warn "koboldcpp: upstream $latest sorts below pinned $cur; not bumping"; return 0 ;;
   esac
+  if [ "$MODE" = apply ]; then
+    local oldh newh new_url
+    oldh=$(hash_after "releases/download/$cur/koboldcpp-linux-x64")
+    [ -n "$oldh" ] || { fail "koboldcpp: no hash attr found after URL in $FILE"; return 0; }
+    new_url="https://github.com/$repo/releases/download/$latest/koboldcpp-linux-x64"
+    newh=$(prefetch_url_hash "$new_url") \
+      || { warn "koboldcpp: failed to prefetch hash for $latest; leaving at $cur"; return 0; }
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+  fi
   rep "releases/download/$cur/koboldcpp-linux-x64" "releases/download/$latest/koboldcpp-linux-x64" || return 0
   rep_opt "# Upstream GitHub release binary ($cur)." "# Upstream GitHub release binary ($latest)."
   apply_file "$file" "$CONTENT" || return 0
   ok "koboldcpp: bumped $cur -> $latest"
-  warn "koboldcpp: version bumped; hash needs nix-prefetch ('nix build' will fail with the got-hash until then)"
   return 0
 }
 

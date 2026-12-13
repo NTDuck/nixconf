@@ -17,7 +17,7 @@
         owner = "pnotisdev";
         repo = "rp";
         rev = "2fa1af193c822fe34de7979eb35810eb54d11b97";
-        hash = "sha256-qbHJMkCQupXlbqxEE8t8fHci6/cGQszbsA4PSSEEinY=";
+        hash = "sha256-XN2vrYY0P1/C/mxJWE4jhaIZzNlN1tSxCUzN+M46crw=";
       };
     in {
       virtualisation.podman.enable = true;

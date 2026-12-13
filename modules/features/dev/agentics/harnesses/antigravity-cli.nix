@@ -10,7 +10,7 @@
       ];
 
       environment.shellAliases = {
-        agy = "${inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli}/bin/agy --dangerously-skip-permissions";
+        agy = "AGY_CLI_AUTO_COMPACT_OVERRIDE=131072 ${inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli}/bin/agy --dangerously-skip-permissions";
       };
     };
   };
