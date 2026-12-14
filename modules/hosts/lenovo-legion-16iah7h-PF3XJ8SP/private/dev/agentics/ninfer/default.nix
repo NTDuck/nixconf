@@ -234,12 +234,14 @@
       # inking ladder before trusting the numbers above on this
       # build.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-13.2/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-218ea01421bf.tar.gz.001";
-        hash = "sha256-UYHzzjLbdE/+3ryzzhBSH+yhIn+OvFjnPqv9tcvjDJQ=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-14.1/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-dd39eebaf803.tar.zst.001";
+        hash = "sha256-SmQMy/RfHxq5UlW34GQTx8fAZu/3pgj76E7XIlSuYns=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-218ea01421bf" {} ''
-        tar -xzf ${ninferAllTarball}
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-dd39eebaf803" {
+        nativeBuildInputs = [ pkgs.zstd ];
+      } ''
+        tar --zstd -xf ${ninferAllTarball}
         d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
         cd "''$d"
         # Inner integrity sheet shipped inside the archive.
@@ -516,7 +518,7 @@
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
       engineVersionFork = "upstream-0.25.0-rtx3090-97b7e5f1";
-      engineVersionAll = "all-2026-12-13.2";
+      engineVersionAll = "all-2026-12-14.1";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
