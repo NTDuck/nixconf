@@ -95,7 +95,8 @@
       den.aspects.apps.gnirehtet
       den.aspects.apps.fastfetch
       den.aspects.apps.speedtest-cli
-      # den.aspects.apps.messaging.zalo
+      # Zalo reinstated 2026-12-16 (user request); un-included 2026-11-10.
+      den.aspects.apps.messaging.zalo
       den.aspects.apps.terminals.ghostty
       # terminals: foot/kitty deliberately EXCLUDED — ghostty is the
       # terminal (user rule of thumb: keep every feature except where a

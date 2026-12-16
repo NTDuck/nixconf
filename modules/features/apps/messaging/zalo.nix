@@ -1,53 +1,27 @@
-{den, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
+  # Zalo for Linux (VN-Linux-Family community port of the Zalo desktop
+  # client). Upstream ships its own Nix flake packaging the release
+  # AppImage — the DwarFS payload needs their dwarfsextract recipe (the
+  # local appimageTools.wrapType2/extractType2 recipe can't read it, and
+  # their runtime can't run in the build sandbox), so the aspect consumes
+  # their nixosModule (programs.zalo) instead of hand-rolling the package.
+  # 2026-12-16: reinstated on both hosts (user request); replaces the
+  # realdtn2/zalo-linux-2026 AppImage source used before (that repo 404s —
+  # see scripts/update-pins.sh pin_zalo).
   den.aspects.apps.messaging.zalo = {
     nixos = {
-      pkgs,
-      lib,
-      ...
-    }: let
-      pname = "zalo";
-      version = "1.1.3";
-
-      src = pkgs.fetchurl {
-        url = "https://github.com/realdtn2/zalo-linux-2026/releases/download/v${version}/Zalo-v${version}-x86_64.AppImage";
-        hash = "sha256-7Dm22LYOZYcBX2BDZhWMnX9rj+GZ0LXIorCRdZmulrw=";
-      };
-
-      appimageContents = pkgs.appimageTools.extractType2 {
-        inherit pname version src;
-      };
-
-      zalo = pkgs.appimageTools.wrapType2 {
-        inherit pname version src;
-
-        extraPkgs = pkgs: [
-          pkgs.libglvnd
-          pkgs.libxkbcommon
-          pkgs.openssl
-          pkgs.sqlite
-          pkgs.wayland
-          pkgs.xz
-        ];
-
-        extraInstallCommands = ''
-          install -Dm444 "${appimageContents}/zalo.desktop" "$out/share/applications/zalo.desktop"
-          install -Dm444 "${appimageContents}/zalo.png" "$out/share/icons/hicolor/512x512/apps/zalo.png"
-          substituteInPlace "$out/share/applications/zalo.desktop" \
-            --replace-fail "Exec=AppRun" "Exec=zalo"
-        '';
-
-        meta = {
-          description = "Zalo messaging application for Linux (unofficial port)";
-          homepage = "https://github.com/realdtn2/zalo-linux-2026";
-          license = lib.licenses.unfree;
-          mainProgram = pname;
-          platforms = ["x86_64-linux"];
-        };
-      };
-    in {
-      environment.systemPackages = [
-        zalo
+      imports = [
+        inputs.zalo-for-linux.nixosModules.default
       ];
+
+      # The module adds cfg.package (self.packages.<system>.zalo, variant
+      # "zadark" by default) to systemPackages; knob: programs.zalo.variant /
+      # commandLineArgs (e.g. [ "--hidden" ] starts in the tray).
+      programs.zalo.enable = true;
     };
   };
 }

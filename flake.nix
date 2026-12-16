@@ -194,6 +194,18 @@
       };
     };
 
+    # Messaging
+    # Zalo for Linux (VN-Linux-Family community port). Their flake packages
+    # the release AppImage (DwarFS payload — the local wrapType2 recipe can't
+    # extract it) and ships a nixosModule; follow our nixpkgs per upstream's
+    # README. github: refs resolve through api.github.com, which this egress
+    # IP gets rate-limited on — lock/update with the gh token in NIX_CONFIG
+    # (access-tokens), same as the --update flows.
+    zalo-for-linux = {
+      url = "github:VN-Linux-Family/zalo-for-linux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Telegram fork
     # ayugram = {
     #   url = "github:ndfined-crp/ayugram-desktop/release";

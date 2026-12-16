@@ -543,7 +543,7 @@ pin_lark-cli() {
   ok "lark-cli: bumped v$oldv -> v$newv"
   return 0
 }
-pin_zalo()           { info "zalo: upstream repo removed (404) & un-included — skipped"; }
+pin_zalo()           { info "zalo: flake input github:VN-Linux-Family/zalo-for-linux; version pinned upstream (nix/sources.json) — bump via nix flake update --update-input zalo-for-linux"; }
 pin_deckcraft()      { drv_ghver deckcraft      $MF/apps/office/deckcraft.nix version storytold/deckcraft; }
 pin_gridcraft()      { drv_ghver gridcraft      $MF/apps/office/gridcraft.nix version storytold/gridcraft; }
 pin_wordcraft()      { drv_ghver wordcraft      $MF/apps/office/wordcraft.nix version storytold/wordcraft; }

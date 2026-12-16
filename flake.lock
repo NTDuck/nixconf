@@ -1174,6 +1174,7 @@
         "nur": "nur",
         "rust-overlay": "rust-overlay",
         "stylix": "stylix",
+        "zalo-for-linux": "zalo-for-linux",
         "zen-browser": "zen-browser"
       }
     },
@@ -1418,6 +1419,26 @@
       "original": {
         "owner": "pyproject-nix",
         "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "zalo-for-linux": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797086955,
+        "narHash": "sha256-4iN+aYof0MrZpxGYg4G8p2bsvexCqP35Wh5cHHR+H5M=",
+        "owner": "VN-Linux-Family",
+        "repo": "zalo-for-linux",
+        "rev": "036948c4f48d48d265ea00dd477ba7b2fd757ac2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "VN-Linux-Family",
+        "repo": "zalo-for-linux",
         "type": "github"
       }
     },
