@@ -703,8 +703,8 @@
 
           # 2026-11-30 matrix rework (user spec): `ninfer list` renders a
           # fixed-column matrix of MEASURED shapes — "MAX CONCURRENCY" and
-          # "THROUGHPUT (t/s)" column groups over the six canonical ctxs
-          # (16k 32k 65k 131k 262k 327k). Same-day user rework: full box
+          # "THROUGHPUT (t/s)" column groups over the five canonical ctxs
+          # (16k 32k 65k 131k 262k). Same-day user rework: full box
           # drawing — outer borders (┌┐└┘), a │ vertical separator between
           # the model column and the groups and between the two groups on
           # EVERY line, a CONTEXT label row under the header separated by
@@ -721,11 +721,11 @@
           # wrap already-padded ASCII, never pad through them. The <nil>
           # row and the old ACTIVE: section are gone (`switch <nil>` usage
           # text stays).
-          list_contexts=(16384 32768 65536 131072 262144 327680)
+          list_contexts=(16384 32768 65536 131072 262144)
           ctx_label() {
             case "$1" in
               16384) echo 16k ;; 32768) echo 32k ;; 65536) echo 65k ;;
-              131072) echo 131k ;; 262144) echo 262k ;; 327680) echo 327k ;;
+              131072) echo 131k ;; 262144) echo 262k ;;
               *) echo "$1" ;;
             esac
           }
@@ -872,7 +872,7 @@
               printf -v pad '%-*s' "$w_model" "$line"
               wrapped+=("$block$pad")
             done
-            local ctxs=6 j conc tps lab
+            local ctxs=''${#list_contexts[@]} j conc tps lab
             local w_conc=() w_tps=()
             for ((j = 0; j < ctxs; j++)); do
               w_conc[j]=3; w_tps[j]=3
@@ -887,7 +887,7 @@
                 [ ''${#tps} -gt ''${w_tps[$j]} ] && w_tps[j]=''${#tps}
               done
             done
-            # Grow widths for the ctx labels too (131k/262k/327k = 4 chars)
+            # Grow widths for the ctx labels too (131k/262k = 4 chars)
             # and for the running shape's cells (live conc can exceed every
             # measured max, e.g. slots bumped above the table).
             for ((j = 0; j < ctxs; j++)); do
