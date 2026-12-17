@@ -16,6 +16,8 @@
     nixos = {pkgs, ...}: {
       environment.systemPackages = [
         inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.hermes-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.hermes-hud.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     };
   };

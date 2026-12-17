@@ -954,31 +954,6 @@ pin_pi-antigravity() {
   return 0
 }
 
-# undici: literal version in URL + hash, runtime dep of pi-antigravity.
-pin_undici() {
-  local file=packages/omp/pi-antigravity.nix pkg=undici
-  begin undici "$file" || return 0
-  local latest int oldh cur
-  latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
-    || { warn "undici: npm registry unreachable"; return 0; }
-  cur=$(url_version "undici/-/undici-" ".tgz") \
-    || { fail "undici: version segment not found/unambiguous in $FILE"; return 0; }
-  if [ "$latest" = "$cur" ]; then ok "undici: up-to-date (v$cur)"; return 0; fi
-  case "$(vercmp "$cur" "$latest")" in
-    1) warn "undici: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
-  esac
-  int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
-  is_sri "$int" || { fail undici "registry integrity malformed: '$int'"; return 0; }
-  oldh=$(hash_after "undici/-/undici-${cur}.tgz")
-  [ -n "$oldh" ] || { fail "undici: no hash attr found after the undici URL"; return 0; }
-  rep "undici/-/undici-${cur}.tgz" "undici/-/undici-${latest}.tgz" || return 0
-  rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
-  apply_file "$file" "$CONTENT" || return 0
-  ok "undici: bumped v$cur -> v$latest"
-  warn "undici: runtime dep pinned for pi-antigravity — verify compatibility with v$latest"
-  return 0
-}
-
 # ---------------------------------------------------------------------------
 # pins — warn-only (big artifacts; NEVER edited by this script)
 # ---------------------------------------------------------------------------
@@ -1053,7 +1028,7 @@ PINS=(
   risuai lark-cli zalo deckcraft gridcraft wordcraft tabularis world-monitor
   cli-proxy-api learnharness
   disco codev-code codev-ai pi-reasonix omp-antigravity-acp-provider
-  rp lemonhunt gods-eye-view koboldcpp pi-antigravity undici
+  rp lemonhunt gods-eye-view koboldcpp pi-antigravity
   ninfer-turbo-v2 ninfer-all-tarball ninfer-bonsai2 ninfer-bonsai2-heretic
   terabox f95zone-library omp emeraldian ninfer-qwen38 ninfer-qwen4
   ninfer-qwen4-ngram nvidia-kmod-src nvidia-utils
