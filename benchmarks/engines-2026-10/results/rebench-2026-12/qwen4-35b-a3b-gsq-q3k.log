@@ -1,0 +1,23 @@
+[09:49:33] [qwen4-35b-a3b-gsq-q3k] 16384_C1: OK tps=196.1 agg=196.1 peak=20520MiB
+[09:49:55] [qwen4-35b-a3b-gsq-q3k] 16384_C2: OK tps=142.4 agg=284.9 peak=19216MiB
+[09:50:23] [qwen4-35b-a3b-gsq-q3k] 16384_C4: OK tps=74.9 agg=402.1 peak=20008MiB
+[09:51:01] [qwen4-35b-a3b-gsq-q3k] 16384_C8: OK tps=90.3 agg=889.2 peak=21596MiB
+[09:52:00] [qwen4-35b-a3b-gsq-q3k] 16384_C16: OK tps=25.3 agg=520.1 peak=23080MiB
+[09:52:13] [qwen4-35b-a3b-gsq-q3k] 16384_C32: FAILED/OOM (stopping higher C for ctx=16384)
+[09:52:33] [qwen4-35b-a3b-gsq-q3k] 32768_C1: OK tps=174.9 agg=174.9 peak=20724MiB
+[09:53:00] [qwen4-35b-a3b-gsq-q3k] 32768_C2: OK tps=144.9 agg=289.9 peak=19622MiB
+[09:53:38] [qwen4-35b-a3b-gsq-q3k] 32768_C4: OK tps=76.5 agg=453.6 peak=20822MiB
+[09:54:38] [qwen4-35b-a3b-gsq-q3k] 32768_C8: OK tps=93.1 agg=785.6 peak=22652MiB
+[09:56:32] [qwen4-35b-a3b-gsq-q3k] 32768_C16: OK tps=24.0 agg=424.1 peak=23498MiB
+[09:56:49] [qwen4-35b-a3b-gsq-q3k] 32768_C32: FAILED/OOM (stopping higher C for ctx=32768)
+[09:57:14] [qwen4-35b-a3b-gsq-q3k] 65536_C1: OK tps=247.7 agg=247.7 peak=21132MiB
+[09:57:50] [qwen4-35b-a3b-gsq-q3k] 65536_C2: OK tps=160.3 agg=320.6 peak=20436MiB
+[09:58:49] [qwen4-35b-a3b-gsq-q3k] 65536_C4: OK tps=81.8 agg=473.0 peak=22450MiB
+[09:59:02] [qwen4-35b-a3b-gsq-q3k] 65536_C8: FAILED/OOM (stopping higher C for ctx=65536)
+[09:59:37] [qwen4-35b-a3b-gsq-q3k] 131072_C1: OK tps=208.2 agg=208.2 peak=21946MiB
+[10:00:36] [qwen4-35b-a3b-gsq-q3k] 131072_C2: OK tps=143.2 agg=286.5 peak=22066MiB
+[10:02:37] [qwen4-35b-a3b-gsq-q3k] 131072_C4: OK tps=70.1 agg=380.1 peak=24068MiB
+[10:02:53] [qwen4-35b-a3b-gsq-q3k] 131072_C8: FAILED/OOM (stopping higher C for ctx=131072)
+[10:03:52] [qwen4-35b-a3b-gsq-q3k] 262144_C1: OK tps=188.0 agg=188.0 peak=22430MiB
+[10:05:57] [qwen4-35b-a3b-gsq-q3k] 262144_C2: OK tps=139.9 agg=279.9 peak=23930MiB
+[10:06:10] [qwen4-35b-a3b-gsq-q3k] 262144_C4: FAILED/OOM (stopping higher C for ctx=262144)

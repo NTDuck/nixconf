@@ -1,0 +1,19 @@
+[06:44:28] [qwen3.8-27b-turbo] 16384_C1: OK tps=118.6 agg=118.6 peak=18102MiB
+[06:45:00] [qwen3.8-27b-turbo] 16384_C2: OK tps=99.9 agg=199.7 peak=18710MiB
+[06:45:53] [qwen3.8-27b-turbo] 16384_C4: OK tps=72.0 agg=296.5 peak=19928MiB
+[06:47:06] [qwen3.8-27b-turbo] 16384_C6: OK tps=59.5 agg=356.5 peak=21142MiB
+[06:48:37] [qwen3.8-27b-turbo] 16384_C8: OK tps=49.8 agg=420.7 peak=22362MiB
+[06:49:11] [qwen3.8-27b-turbo] 32768_C1: OK tps=93.2 agg=93.2 peak=18398MiB
+[06:50:04] [qwen3.8-27b-turbo] 32768_C2: OK tps=92.0 agg=184.1 peak=19306MiB
+[06:51:38] [qwen3.8-27b-turbo] 32768_C4: OK tps=67.7 agg=266.2 peak=21118MiB
+[06:53:52] [qwen3.8-27b-turbo] 32768_C6: OK tps=48.7 agg=297.3 peak=22928MiB
+[06:54:02] [qwen3.8-27b-turbo] 32768_C8: FAILED/OOM (stopping higher C for ctx=32768)
+[06:54:58] [qwen3.8-27b-turbo] 65536_C1: OK tps=102.3 agg=102.3 peak=18994MiB
+[06:56:38] [qwen3.8-27b-turbo] 65536_C2: OK tps=82.4 agg=164.9 peak=20496MiB
+[06:59:46] [qwen3.8-27b-turbo] 65536_C4: OK tps=56.8 agg=225.4 peak=23498MiB
+[06:59:56] [qwen3.8-27b-turbo] 65536_C6: FAILED/OOM (stopping higher C for ctx=65536)
+[07:01:52] [qwen3.8-27b-turbo] 131072_C1: OK tps=88.8 agg=88.8 peak=20184MiB
+[07:05:33] [qwen3.8-27b-turbo] 131072_C2: OK tps=63.2 agg=126.4 peak=22876MiB
+[07:05:43] [qwen3.8-27b-turbo] 131072_C4: FAILED/OOM (stopping higher C for ctx=131072)
+[07:10:28] [qwen3.8-27b-turbo] 262144_C1: OK tps=74.1 agg=74.1 peak=22564MiB
+[07:10:38] [qwen3.8-27b-turbo] 262144_C2: FAILED/OOM (stopping higher C for ctx=262144)

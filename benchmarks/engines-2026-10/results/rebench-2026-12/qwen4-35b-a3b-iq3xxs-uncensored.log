@@ -1,0 +1,25 @@
+[08:29:34] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C1: OK tps=176.9 agg=176.9 peak=19616MiB
+[08:29:56] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C2: OK tps=162.0 agg=324.0 peak=18314MiB
+[08:30:23] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C4: OK tps=78.7 agg=471.8 peak=19106MiB
+[08:31:01] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C8: OK tps=96.1 agg=910.8 peak=20692MiB
+[08:31:57] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C16: OK tps=29.3 agg=644.1 peak=22752MiB
+[08:33:52] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C32: OK tps=14.3 agg=515.3 peak=23600MiB
+[08:34:14] [qwen4-35b-a3b-iq3xxs-uncensored] 16384_C64: FAILED/OOM (stopping higher C for ctx=16384)
+[08:34:33] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C1: OK tps=211.5 agg=211.5 peak=22108MiB
+[08:34:59] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C2: OK tps=164.4 agg=328.8 peak=18720MiB
+[08:35:36] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C4: OK tps=82.7 agg=495.7 peak=19920MiB
+[08:36:32] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C8: OK tps=104.7 agg=816.4 peak=22320MiB
+[08:38:20] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C16: OK tps=24.5 agg=433.9 peak=22594MiB
+[08:38:36] [qwen4-35b-a3b-iq3xxs-uncensored] 32768_C32: FAILED/OOM (stopping higher C for ctx=32768)
+[08:39:00] [qwen4-35b-a3b-iq3xxs-uncensored] 65536_C1: OK tps=204.1 agg=204.1 peak=22512MiB
+[08:39:36] [qwen4-35b-a3b-iq3xxs-uncensored] 65536_C2: OK tps=159.3 agg=318.6 peak=19534MiB
+[08:40:33] [qwen4-35b-a3b-iq3xxs-uncensored] 65536_C4: OK tps=81.4 agg=483.1 peak=21548MiB
+[08:42:25] [qwen4-35b-a3b-iq3xxs-uncensored] 65536_C8: OK tps=66.2 agg=626.5 peak=23446MiB
+[08:42:38] [qwen4-35b-a3b-iq3xxs-uncensored] 65536_C16: FAILED/OOM (stopping higher C for ctx=65536)
+[08:43:12] [qwen4-35b-a3b-iq3xxs-uncensored] 131072_C1: OK tps=194.7 agg=194.7 peak=21042MiB
+[08:44:09] [qwen4-35b-a3b-iq3xxs-uncensored] 131072_C2: OK tps=147.4 agg=294.9 peak=21164MiB
+[08:46:03] [qwen4-35b-a3b-iq3xxs-uncensored] 131072_C4: OK tps=75.8 agg=448.3 peak=23658MiB
+[08:46:16] [qwen4-35b-a3b-iq3xxs-uncensored] 131072_C8: FAILED/OOM (stopping higher C for ctx=131072)
+[08:47:12] [qwen4-35b-a3b-iq3xxs-uncensored] 262144_C1: OK tps=187.4 agg=187.4 peak=22672MiB
+[08:49:10] [qwen4-35b-a3b-iq3xxs-uncensored] 262144_C2: OK tps=133.8 agg=267.6 peak=23272MiB
+[08:49:23] [qwen4-35b-a3b-iq3xxs-uncensored] 262144_C4: FAILED/OOM (stopping higher C for ctx=262144)

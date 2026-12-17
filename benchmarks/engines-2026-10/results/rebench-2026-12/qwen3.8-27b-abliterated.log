@@ -1,0 +1,19 @@
+[06:00:27] [qwen3.8-27b-abliterated] 16384_C1: OK tps=116.7 agg=116.7 peak=16712MiB
+[06:01:00] [qwen3.8-27b-abliterated] 16384_C2: OK tps=104.5 agg=209.1 peak=17320MiB
+[06:01:52] [qwen3.8-27b-abliterated] 16384_C4: OK tps=79.3 agg=317.1 peak=18538MiB
+[06:03:05] [qwen3.8-27b-abliterated] 16384_C6: OK tps=56.0 agg=339.0 peak=19752MiB
+[06:04:35] [qwen3.8-27b-abliterated] 16384_C8: OK tps=46.5 agg=380.3 peak=20972MiB
+[06:05:09] [qwen3.8-27b-abliterated] 32768_C1: OK tps=104.2 agg=104.2 peak=17008MiB
+[06:06:02] [qwen3.8-27b-abliterated] 32768_C2: OK tps=98.3 agg=196.5 peak=17916MiB
+[06:07:35] [qwen3.8-27b-abliterated] 32768_C4: OK tps=72.4 agg=279.1 peak=19728MiB
+[06:09:48] [qwen3.8-27b-abliterated] 32768_C6: OK tps=50.5 agg=300.9 peak=21538MiB
+[06:12:39] [qwen3.8-27b-abliterated] 32768_C8: OK tps=40.9 agg=329.5 peak=23352MiB
+[06:13:36] [qwen3.8-27b-abliterated] 65536_C1: OK tps=105.0 agg=105.0 peak=17604MiB
+[06:15:16] [qwen3.8-27b-abliterated] 65536_C2: OK tps=84.7 agg=169.4 peak=19106MiB
+[06:18:22] [qwen3.8-27b-abliterated] 65536_C4: OK tps=58.2 agg=231.1 peak=22108MiB
+[06:18:32] [qwen3.8-27b-abliterated] 65536_C6: FAILED/OOM (stopping higher C for ctx=65536)
+[06:20:27] [qwen3.8-27b-abliterated] 131072_C1: OK tps=100.3 agg=100.3 peak=18794MiB
+[06:24:07] [qwen3.8-27b-abliterated] 131072_C2: OK tps=69.4 agg=138.8 peak=21486MiB
+[06:24:17] [qwen3.8-27b-abliterated] 131072_C4: FAILED/OOM (stopping higher C for ctx=131072)
+[06:29:02] [qwen3.8-27b-abliterated] 262144_C1: OK tps=73.5 agg=73.5 peak=21174MiB
+[06:29:12] [qwen3.8-27b-abliterated] 262144_C2: FAILED/OOM (stopping higher C for ctx=262144)

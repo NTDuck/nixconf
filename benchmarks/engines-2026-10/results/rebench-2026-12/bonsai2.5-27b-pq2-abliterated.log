@@ -1,0 +1,25 @@
+[04:33:59] [bonsai2.5-27b-pq2-abliterated] 16384_C1: OK tps=213.7 agg=213.7 peak=8320MiB
+[04:34:21] [bonsai2.5-27b-pq2-abliterated] 16384_C2: OK tps=151.1 agg=302.2 peak=8912MiB
+[04:34:56] [bonsai2.5-27b-pq2-abliterated] 16384_C4: OK tps=86.4 agg=463.2 peak=10104MiB
+[04:35:58] [bonsai2.5-27b-pq2-abliterated] 16384_C8: OK tps=82.9 agg=790.0 peak=12488MiB
+[04:37:43] [bonsai2.5-27b-pq2-abliterated] 16384_C16: OK tps=34.2 agg=551.6 peak=14298MiB
+[04:41:02] [bonsai2.5-27b-pq2-abliterated] 16384_C32: OK tps=19.7 agg=666.6 peak=20004MiB
+[04:41:09] [bonsai2.5-27b-pq2-abliterated] 16384_C64: FAILED/OOM (stopping higher C for ctx=16384)
+[04:41:31] [bonsai2.5-27b-pq2-abliterated] 32768_C1: OK tps=193.6 agg=193.6 peak=8618MiB
+[04:42:07] [bonsai2.5-27b-pq2-abliterated] 32768_C2: OK tps=140.4 agg=280.9 peak=9508MiB
+[04:43:10] [bonsai2.5-27b-pq2-abliterated] 32768_C4: OK tps=81.2 agg=440.1 peak=11294MiB
+[04:45:06] [bonsai2.5-27b-pq2-abliterated] 32768_C8: OK tps=75.1 agg=740.2 peak=14868MiB
+[04:48:40] [bonsai2.5-27b-pq2-abliterated] 32768_C16: OK tps=26.6 agg=432.2 peak=18778MiB
+[04:48:47] [bonsai2.5-27b-pq2-abliterated] 32768_C32: FAILED/OOM (stopping higher C for ctx=32768)
+[04:49:26] [bonsai2.5-27b-pq2-abliterated] 65536_C1: OK tps=184.1 agg=184.1 peak=9212MiB
+[04:50:35] [bonsai2.5-27b-pq2-abliterated] 65536_C2: OK tps=131.5 agg=263.1 peak=10698MiB
+[04:52:46] [bonsai2.5-27b-pq2-abliterated] 65536_C4: OK tps=75.9 agg=416.4 peak=13674MiB
+[04:56:58] [bonsai2.5-27b-pq2-abliterated] 65536_C8: OK tps=65.3 agg=659.5 peak=19628MiB
+[04:57:05] [bonsai2.5-27b-pq2-abliterated] 65536_C16: FAILED/OOM (stopping higher C for ctx=65536)
+[04:58:30] [bonsai2.5-27b-pq2-abliterated] 131072_C1: OK tps=143.7 agg=143.7 peak=10402MiB
+[05:01:14] [bonsai2.5-27b-pq2-abliterated] 131072_C2: OK tps=108.6 agg=217.1 peak=13078MiB
+[05:06:34] [bonsai2.5-27b-pq2-abliterated] 131072_C4: OK tps=63.4 agg=334.8 peak=18434MiB
+[05:06:43] [bonsai2.5-27b-pq2-abliterated] 131072_C8: FAILED/OOM (stopping higher C for ctx=131072)
+[05:10:31] [bonsai2.5-27b-pq2-abliterated] 262144_C1: OK tps=120.2 agg=120.2 peak=12782MiB
+[05:18:01] [bonsai2.5-27b-pq2-abliterated] 262144_C2: OK tps=90.0 agg=180.0 peak=17838MiB
+[05:18:08] [bonsai2.5-27b-pq2-abliterated] 262144_C4: FAILED/OOM (stopping higher C for ctx=262144)

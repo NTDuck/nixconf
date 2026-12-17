@@ -1,0 +1,15 @@
+[10:29:09] [qwen4-35b-a3b-ud-iq4xs] 16384_C1: OK tps=210.3 agg=210.3 peak=23148MiB
+[10:29:33] [qwen4-35b-a3b-ud-iq4xs] 16384_C2: OK tps=155.7 agg=311.4 peak=22986MiB
+[10:30:03] [qwen4-35b-a3b-ud-iq4xs] 16384_C4: OK tps=88.7 agg=482.5 peak=23206MiB
+[10:30:47] [qwen4-35b-a3b-ud-iq4xs] 16384_C8: OK tps=78.7 agg=718.0 peak=23234MiB
+[10:31:00] [qwen4-35b-a3b-ud-iq4xs] 16384_C16: FAILED/OOM (stopping higher C for ctx=16384)
+[10:31:23] [qwen4-35b-a3b-ud-iq4xs] 32768_C1: OK tps=221.0 agg=221.0 peak=22208MiB
+[10:31:52] [qwen4-35b-a3b-ud-iq4xs] 32768_C2: OK tps=164.6 agg=329.2 peak=22820MiB
+[10:32:36] [qwen4-35b-a3b-ud-iq4xs] 32768_C4: OK tps=77.4 agg=405.7 peak=23448MiB
+[10:32:52] [qwen4-35b-a3b-ud-iq4xs] 32768_C8: FAILED/OOM (stopping higher C for ctx=32768)
+[10:33:19] [qwen4-35b-a3b-ud-iq4xs] 65536_C1: OK tps=228.9 agg=228.9 peak=22614MiB
+[10:34:02] [qwen4-35b-a3b-ud-iq4xs] 65536_C2: OK tps=145.0 agg=290.1 peak=23062MiB
+[10:34:18] [qwen4-35b-a3b-ud-iq4xs] 65536_C4: FAILED/OOM (stopping higher C for ctx=65536)
+[10:34:56] [qwen4-35b-a3b-ud-iq4xs] 131072_C1: OK tps=197.3 agg=197.3 peak=23428MiB
+[10:35:12] [qwen4-35b-a3b-ud-iq4xs] 131072_C2: FAILED/OOM (stopping higher C for ctx=131072)
+[10:35:25] [qwen4-35b-a3b-ud-iq4xs] 262144_C1: FAILED/OOM (stopping higher C for ctx=262144)

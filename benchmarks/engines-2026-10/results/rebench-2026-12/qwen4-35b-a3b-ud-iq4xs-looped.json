@@ -1,0 +1,48 @@
+{
+  "model_id": "qwen4-35b-a3b-ud-iq4xs-looped",
+  "family": "qwen4-all",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "tps": 133.3,
+      "agg_tps": 133.3,
+      "peak_mib": 22660
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "tps": 99.9,
+      "agg_tps": 199.9,
+      "peak_mib": 22996
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "tps": 45.0,
+      "agg_tps": 279.9,
+      "peak_mib": 23968
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "tps": 138.5,
+      "agg_tps": 138.5,
+      "peak_mib": 23012
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "tps": 94.5,
+      "agg_tps": 188.9,
+      "peak_mib": 23282
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "tps": 127.0,
+      "agg_tps": 127.0,
+      "peak_mib": 23714
+    }
+  }
+}

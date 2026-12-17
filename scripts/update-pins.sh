@@ -991,11 +991,6 @@ pin_ninfer-bonsai2() { info "ninfer-bonsai2: pinned-commit HF artifact — stati
 pin_ninfer-bonsai2-heretic() { drv_hf ninfer-bonsai2-heretic "$NINFER" \
   "emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer"; }
 
-pin_ninfer-inkling() { info "ninfer-inkling: pinned-commit HF artifact — static, skipped"; }
-
-pin_ninfer-inkling-abl() { drv_hf ninfer-inkling-abl "$NINFER" \
-  "satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors"; }
-
 # ninfer-all tarball: literal dated release tag; upstream deletes releases —
 # report-only either way (multi-GB artifact).
 pin_ninfer-all-tarball() {
@@ -1060,7 +1055,6 @@ PINS=(
   disco codev-code codev-ai pi-reasonix omp-antigravity-acp-provider
   rp lemonhunt gods-eye-view koboldcpp pi-antigravity undici
   ninfer-turbo-v2 ninfer-all-tarball ninfer-bonsai2 ninfer-bonsai2-heretic
-  ninfer-inkling ninfer-inkling-abl
   terabox f95zone-library omp emeraldian ninfer-qwen38 ninfer-qwen4
   ninfer-qwen4-ngram nvidia-kmod-src nvidia-utils
 )

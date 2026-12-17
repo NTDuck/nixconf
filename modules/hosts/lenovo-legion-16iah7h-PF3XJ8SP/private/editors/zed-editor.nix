@@ -10,7 +10,7 @@
             # dev/agentics/harnesses/oh-my-pi.nix pins the real context
             # window (262144, NINFER_FALLBACK=off keeps it exact).
             provider = "openai";
-            model = "qwen3.8-27b";
+            model = "qwen4-35b-a3b-gsq-q3k";
             api_url = "http://127.0.0.1:8092/v1";
           };
           dock = "right";

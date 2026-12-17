@@ -1,0 +1,15 @@
+[06:29:34] [qwen3.8-27b-coder390] 16384_C1: OK tps=184.8 agg=184.8 peak=18550MiB
+[06:30:07] [qwen3.8-27b-coder390] 16384_C2: OK tps=129.6 agg=259.2 peak=19254MiB
+[06:30:59] [qwen3.8-27b-coder390] 16384_C4: OK tps=88.1 agg=352.7 peak=20664MiB
+[06:31:09] [qwen3.8-27b-coder390] 16384_C6: FAILED/OOM (stopping higher C for ctx=16384)
+[06:31:41] [qwen3.8-27b-coder390] 32768_C1: OK tps=202.0 agg=202.0 peak=18830MiB
+[06:32:34] [qwen3.8-27b-coder390] 32768_C2: OK tps=134.3 agg=268.5 peak=19814MiB
+[06:34:08] [qwen3.8-27b-coder390] 32768_C4: OK tps=75.5 agg=308.7 peak=21784MiB
+[06:34:18] [qwen3.8-27b-coder390] 32768_C6: FAILED/OOM (stopping higher C for ctx=32768)
+[06:35:13] [qwen3.8-27b-coder390] 65536_C1: OK tps=160.4 agg=160.4 peak=19396MiB
+[06:36:53] [qwen3.8-27b-coder390] 65536_C2: OK tps=105.3 agg=210.6 peak=20950MiB
+[06:37:03] [qwen3.8-27b-coder390] 65536_C4: FAILED/OOM (stopping higher C for ctx=65536)
+[06:38:59] [qwen3.8-27b-coder390] 131072_C1: OK tps=124.0 agg=124.0 peak=20516MiB
+[06:39:09] [qwen3.8-27b-coder390] 131072_C2: FAILED/OOM (stopping higher C for ctx=131072)
+[06:43:55] [qwen3.8-27b-coder390] 262144_C1: OK tps=99.5 agg=99.5 peak=22756MiB
+[06:44:05] [qwen3.8-27b-coder390] 262144_C2: FAILED/OOM (stopping higher C for ctx=262144)

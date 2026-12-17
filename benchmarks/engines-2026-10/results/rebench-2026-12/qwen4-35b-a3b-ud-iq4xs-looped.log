@@ -1,0 +1,11 @@
+[10:35:50] [qwen4-35b-a3b-ud-iq4xs-looped] 16384_C1: OK tps=133.3 agg=133.3 peak=22660MiB
+[10:36:19] [qwen4-35b-a3b-ud-iq4xs-looped] 16384_C2: OK tps=99.9 agg=199.9 peak=22996MiB
+[10:37:03] [qwen4-35b-a3b-ud-iq4xs-looped] 16384_C4: OK tps=45.0 agg=279.9 peak=23968MiB
+[10:37:19] [qwen4-35b-a3b-ud-iq4xs-looped] 16384_C8: FAILED/OOM (stopping higher C for ctx=16384)
+[10:37:47] [qwen4-35b-a3b-ud-iq4xs-looped] 32768_C1: OK tps=138.5 agg=138.5 peak=23012MiB
+[10:38:28] [qwen4-35b-a3b-ud-iq4xs-looped] 32768_C2: OK tps=94.5 agg=188.9 peak=23282MiB
+[10:38:44] [qwen4-35b-a3b-ud-iq4xs-looped] 32768_C4: FAILED/OOM (stopping higher C for ctx=32768)
+[10:39:21] [qwen4-35b-a3b-ud-iq4xs-looped] 65536_C1: OK tps=127.0 agg=127.0 peak=23714MiB
+[10:39:37] [qwen4-35b-a3b-ud-iq4xs-looped] 65536_C2: FAILED/OOM (stopping higher C for ctx=65536)
+[10:39:52] [qwen4-35b-a3b-ud-iq4xs-looped] 131072_C1: FAILED/OOM (stopping higher C for ctx=131072)
+[10:40:07] [qwen4-35b-a3b-ud-iq4xs-looped] 262144_C1: FAILED/OOM (stopping higher C for ctx=262144)

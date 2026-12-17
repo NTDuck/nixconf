@@ -1,0 +1,23 @@
+[03:36:36] [bonsai2.5-27b-pq2-looped] 16384_C1: OK tps=117.1 agg=117.1 peak=8946MiB
+[03:37:07] [bonsai2.5-27b-pq2-looped] 16384_C2: OK tps=88.5 agg=177.0 peak=9830MiB
+[03:37:59] [bonsai2.5-27b-pq2-looped] 16384_C4: OK tps=52.5 agg=295.3 peak=11636MiB
+[03:39:33] [bonsai2.5-27b-pq2-looped] 16384_C8: OK tps=50.7 agg=474.5 peak=15188MiB
+[03:42:23] [bonsai2.5-27b-pq2-looped] 16384_C16: OK tps=20.5 agg=332.2 peak=18124MiB
+[03:42:30] [bonsai2.5-27b-pq2-looped] 16384_C32: FAILED/OOM (stopping higher C for ctx=16384)
+[03:43:00] [bonsai2.5-27b-pq2-looped] 32768_C1: OK tps=121.6 agg=121.6 peak=9384MiB
+[03:43:53] [bonsai2.5-27b-pq2-looped] 32768_C2: OK tps=89.4 agg=178.9 peak=10706MiB
+[03:45:31] [bonsai2.5-27b-pq2-looped] 32768_C4: OK tps=48.6 agg=258.6 peak=13386MiB
+[03:48:36] [bonsai2.5-27b-pq2-looped] 32768_C8: OK tps=46.5 agg=444.3 peak=18688MiB
+[03:54:24] [bonsai2.5-27b-pq2-looped] 32768_C16: OK tps=16.1 agg=262.5 peak=23946MiB
+[03:54:31] [bonsai2.5-27b-pq2-looped] 32768_C32: FAILED/OOM (stopping higher C for ctx=32768)
+[03:55:28] [bonsai2.5-27b-pq2-looped] 65536_C1: OK tps=98.2 agg=98.2 peak=10258MiB
+[03:57:17] [bonsai2.5-27b-pq2-looped] 65536_C2: OK tps=75.3 agg=150.6 peak=12456MiB
+[04:00:44] [bonsai2.5-27b-pq2-looped] 65536_C4: OK tps=44.1 agg=231.8 peak=16886MiB
+[04:00:51] [bonsai2.5-27b-pq2-looped] 65536_C8: FAILED/OOM (stopping higher C for ctx=65536)
+[04:03:03] [bonsai2.5-27b-pq2-looped] 131072_C1: OK tps=78.8 agg=78.8 peak=12008MiB
+[04:07:21] [bonsai2.5-27b-pq2-looped] 131072_C2: OK tps=58.3 agg=116.7 peak=15956MiB
+[04:15:46] [bonsai2.5-27b-pq2-looped] 131072_C4: OK tps=38.1 agg=204.0 peak=23886MiB
+[04:15:54] [bonsai2.5-27b-pq2-looped] 131072_C8: FAILED/OOM (stopping higher C for ctx=131072)
+[04:21:48] [bonsai2.5-27b-pq2-looped] 262144_C1: OK tps=61.3 agg=61.3 peak=15508MiB
+[04:33:31] [bonsai2.5-27b-pq2-looped] 262144_C2: OK tps=48.3 agg=96.6 peak=22956MiB
+[04:33:42] [bonsai2.5-27b-pq2-looped] 262144_C4: FAILED/OOM (stopping higher C for ctx=262144)

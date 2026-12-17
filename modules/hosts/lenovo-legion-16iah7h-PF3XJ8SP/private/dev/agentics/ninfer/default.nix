@@ -234,11 +234,11 @@
       # inking ladder before trusting the numbers above on this
       # build.
       ninferAllTarball = pkgs.fetchurl {
-        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-14.1/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-dd39eebaf803.tar.zst.001";
-        hash = "sha256-SmQMy/RfHxq5UlW34GQTx8fAZu/3pgj76E7XIlSuYns=";
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-16.6/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-fd19e003b37b.tar.zst.001";
+        hash = "sha256-5DtTtedCv1YXpBJ3VzaqsXb7J1N8/e6x5TQR1Mt7kaQ=";
       };
 
-      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-dd39eebaf803" {
+      ninferRootAll = pkgs.runCommand "ninfer-all-cuda13.4-fd19e003b37b" {
         nativeBuildInputs = [ pkgs.zstd ];
       } ''
         tar --zstd -xf ${ninferAllTarball}
@@ -253,7 +253,15 @@
         # tarball's.
         test -x $out/ninfer-serve || { ls -la $out; exit 1; }
         mkdir -p $out/models
+        ln -s ${ninferBonsai2Model} $out/models/Ternary-Bonsai-2-27B-ninfer-v3.ninfer
+        ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
+        ln -s ${ninferBonsai25Ptq1Model} $out/models/Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer
+        ln -s ${ninferBonsai25Pq2Model} $out/models/Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer
+        ln -s ${ninferBonsai25Pq2AblModel} $out/models/Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer
+        ln -s ${ninferBonsaiLoopAdapter} $out/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer
         ln -s ${ninferQwen4NgramBF16} $out/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer
+        ln -s ${ninferQwen4Q3kModel} $out/models/Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer
+        ln -s ${ninferQwen4Iq4xsModel} $out/models/Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer
         ln -s ${ninferQwen4Iq3xxsUncensoredModel} $out/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer
         ln -s ${ninferQwen4LoopAdapter} $out/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer
       '';
@@ -271,91 +279,34 @@
       # artifact uses the dense recipe and loads natively. Failure
       # ladder + findings for the rejected artifact remain in
       # benchmarks/engines-2026-10/results/sweep-coder390-2026-11-11.log
-      ninferBonsai2Model = pkgs.fetchurl {
-        url = "https://huggingface.co/WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090/resolve/983a9be22f3623f3a2799655741d2a92db86d37d/bonsai2_27b.ninfer";
-        hash = "sha256-l1Emd01+H5/6NrZUwKb8DbQsdzuk3V8RlqndxqRtRjQ=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # Ternary Bonsai 2 27B Heretic (abliterated): same 9.52 GB v3
-      # container, recipe bonsai2_27b_ternary (provenance in the
-      # manifest: converter ninfer-v3; Heretic LoRA baked into the
-      # ternary codes from Ternary-Bonsai-2-27B-Uncensored-Heretic,
-      # 34/851 matrices touched). Manifest audited 2026-11-11: zero
-      # gguf_blocks_v1 tensors; format/layout set matches the
-      # known-good bonsai2 artifact (t2_g128_fp16 etc., layouts
-      # contiguous_le_v1/row_split_k128_v1) whose strings exist in the
-      # 0.17.2 binary — 0.15.0 lacks t2_g128_fp16 and will refuse it.
-      # Hash = HF LFS oid, agreeing with the repo's SHA256SUMS.
-      # Serving: same shapes as Ternary-Bonsai-2-27B (kv rk4v4, NOT the
-      # README's 5090-only rk4v4-e8); C8x262144 measured 14.2 GiB
-      # peak for the sibling artifact.
-      ninferBonsai2HereticModel = pkgs.fetchurl {
-        url = "https://huggingface.co/emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer";
-        hash = "sha256-mflPRL7UiJK3xeHE3INJ4NuLS0TSvYrXzUOM/Bgd4v0=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # Inkling-2-Mini (thinkingmachines, 2026-11-20): looped MoE,
-      # 26.4B total / 3.4B active (5.4B effective across the 3 core
-      # passes; 24 stored layers run as 48 visits). WaveCut's
-      # UD-IQ4_XS v3 artifact is the ninfer-all reference recipe:
-      # Unsloth UD-IQ4_XS GGUF blocks byte-exact + Q8_0 vision tower
-      # + DSpark drafter bundled. 16,494,910,976 bytes; hash = HF LFS
-      # oid. 0.15.0/0.17.2 CANNOT read this container — the Inkling 2
-      # family exists only in the ninfer-all line.
-      # 2026-11-23 measured ladder (boot `capacity` line + 58-90%-ctx
-      # long-prompt decode, 2 waves): KV dtype is mxfp8 (engine default
-      # for Inkling 2, 20.7 KiB/token measured), NOT F16-only as
-      # previously claimed here; --max-context is a plain per-request
-      # ceiling (model trains at 1,048,576; 1M KV ≈ 20.7 GiB — beyond
-      # this card). C1x327680 boots (runtime 7.29 GiB, free 290 MiB);
-      # C2x65k aggregate 109.6 t/s vs 93 drafted single-lane, but
-      # DSpark drafts only at C1 ("for one decoding request") and the
-      # CLI's shape validation accepts one concurrency per context, so
-      # the table below keeps the C1 ladder. Decode falls ~26% per
-      # context doubling: 93 @58k → 69 @115k → 51 @230k.
-      ninferInklingModel = pkgs.fetchurl {
-        url = "https://huggingface.co/WaveCut/Inkling-2-Mini-UD-IQ4_XS-NInfer-v3/resolve/50d6ad60cfcd170633ead778e3a09958fc1e7887/Inkling-2-Mini-UD-IQ4_XS-ninfer-v3.ninfer";
-        hash = "sha256-pKG7+9wRUM7MnfK8Eq6HwHYzC/+BV54kPnh1EVMpu1Q=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # Inkling-2-Mini ABLITERATED graft adapter (2026-11-30 user request):
-      # satellitedown/Inkling-2-Mini-abliterated-ingine per-visit ablation
-      # file, loaded by the inkling-abliterated unit via `--graft
-      # abliterated=<file> --default-graft abliterated` (fork serving.md
-      # "Inkling-2 uncensoring adapters"). <1 MiB device memory; applies
-      # one direction per attention/MLP write, FP32. C1-ONLY: the engine
-      # refuses `--max-concurrency` above 1 together with --graft
-      # (serving.md:2802) — the variant's shape table is C1 at every ctx.
-      ninferInklingAblAdapter = pkgs.fetchurl {
-        url = "https://huggingface.co/satellitedown/Inkling-2-Mini-abliterated-ingine/resolve/main/inkling-2-mini-abliterated.safetensors";
-        hash = "sha256-RWhvEUVMmMnjk6rEEpaV0MK4bpAyfn9hQh7/RwvA3Lk=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # 2026-12-07 QWEN4-35B-A3B (user request, engine v0.24.0-rtx3090):
-      # Unsloth UD-IQ4_XS converted by upstream (WarlaxZ/
-      # Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090 @ c4a9e5e0, recipe
-      # qwen4_exp_gguf; pinned by upstream download-model.sh) —
-      # 19.5 GiB model + 10.9 GiB n-gram volume (bound by id — the
-      # server refuses any other volume; ngram sha256 49ed1369...).
-      # IQ4_XS: every routed expert fits in the 3090's VRAM (upstream
-      # 551f8c51) so NO host-RAM expert residency. MTP drafter bundled,
-      # NO vision tower (text only), INT8 KV only. The n-gram volume
-      # stays disk-streamed from the NVMe store path (15 GiB box: keep
-      # --ngram-ram-mib 0). Hashes = upstream download-model.sh pins;
-      # verified at ingest.
-      # 2026-12-13 WaveCut Qwen4-35B-A3B variants for ninfer-all (BF16 n-gram
-      # table shared + loop adapter overlay).
       fetchHf = repo: rev: file: hash:
         pkgs.fetchurl {
           url = "https://huggingface.co/${repo}/resolve/${rev}/${file}";
           inherit hash;
           curlOptsList = ["--http1.1"];
         };
+
+      # Ternary Bonsai 2 / 2.5 (ninfer-all, with shared WaveCut loop adapter).
+      ninferBonsai2Model = fetchHf "WaveCut/Ternary-Bonsai-2-27B-NInfer-all" "299757d99b09" "Ternary-Bonsai-2-27B-ninfer-v3.ninfer" "sha256-zcSBCw/xfEDQ9izyFLbgvNCDRunrBcpTNxUHA3eTwUo=";
+
+      ninferBonsai2HereticModel = pkgs.fetchurl {
+        url = "https://huggingface.co/emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer";
+        hash = "sha256-mflPRL7UiJK3xeHE3INJ4NuLS0TSvYrXzUOM/Bgd4v0=";
+        curlOptsList = ["--http1.1"];
+      };
+
+      ninferBonsai25Ptq1Model = fetchHf "WaveCut/Ternary-Bonsai-2.5-27B-PTQ1_0-NInfer.all" "6ef6a4433d15" "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer" "sha256-dswAVkiaJ50EawOV3qpoQK1MoXV9/VCckV6EwtZCN+0=";
+      ninferBonsai25Pq2Model = fetchHf "WaveCut/Ternary-Bonsai-2.5-27B-PQ2_0-NInfer-all" "fae3159c6985" "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer" "sha256-R27SHrTAqZ/uSR7/ERJX0AUUGIw+MEp7H+9/1ZQdxrc=";
+      ninferBonsai25Pq2AblModel = fetchHf "m070122/Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-NInfer-v3" "c5875c6b2db7" "Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer" "sha256-kBJQdijETvldrqhxBvpu5D+jZCol3tWq2r/ii18q7B0=";
+      ninferBonsaiLoopAdapter = fetchHf "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all" "6a8e8efd080a" "Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer" "sha256-iguJF1mtoZrgsYax5/zqxyxi6cypH8AcM817qMFQuBo=";
+
+      # Qwen3.8-27B NVIDIA NVFP4 QAD (ninfer-3090).
+      ninferQadModel = fetchHf "WarlaxZ/Qwen3.8-27B-NVFP4-QAD-NInfer-V100" "fd6dff546566" "qwen3_8_27b_nvfp4_qad.ninfer" "sha256-fGJJGjHOlQ+K0gU4YfA4Q90cdQZAKKsuByYHtqja3LE=";
+
+      # Qwen4-35B-A3B variants for ninfer-all (shared BF16 n-gram table + loop adapter).
       ninferQwen4NgramBF16 = fetchHf "WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3" "92204f96be61cf515011bebe002f70685f4e0f5c" "Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer" "sha256-La6CgpECiBUn1PhAEUZjjRIceEzb1iLddmHZpq49XHs=";
+      ninferQwen4Q3kModel = fetchHf "WaveCut/Qwen4-35B-A3B-GSQ-RCO-Q3_K-NInfer-all" "4d434df78c42" "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer" "sha256-IovUHR5/IGycmNnubZKwdUgoUjnw7yXzyTrQX++xewA=";
+      ninferQwen4Iq4xsModel = fetchHf "WaveCut/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-all" "4236d97bc763" "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer" "sha256-J9RPEv8E9mCTkf7ZiCQIrqYGRPdiPPAZjUUcuhdCDkg=";
       ninferQwen4Iq3xxsUncensoredModel = fetchHf "WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-NInfer-v3" "fe397664f3117eb6dba881b054ac472056960390" "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer" "sha256-u8teszJhJ45ShUWxkwV+/o2OVC7aXJIQFb6nCJXJF2o=";
       ninferQwen4LoopAdapter = fetchHf "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3" "5e13a90626745128c0ba05af38695dee8b14ed58" "Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer" "sha256-dLZ4rHtoNwV55zL0H3I53mDtVtbseArWcbEO9BmOOAc=";
 
@@ -409,7 +360,7 @@
       # a9616fd5 before that, itself a swap from the NTDuck fork
       # a9e541485; see flake.nix and the 2026-11-28 header entry for
       # the prior swaps).
-      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.25.0-rtx3090-97b7e5f1" {} ''
+      ninferRootFork = pkgs.runCommand "ninfer-upstream-0.27.0-rtx3090-79e9392c" {} ''
         mkdir -p $out/bin $out/models $out/profiles
         cp ${ninferForkPkg}/bin/ninfer $out/bin/ninfer
         cp ${ninferForkPkg}/bin/ninfer-serve $out/ninfer-serve.real
@@ -428,8 +379,7 @@
         cp ${inputs.ninfer-3090}/scripts/profiles/*.json $out/profiles/
         ln -s ${ninferQwen38Model} $out/models/qwen3_8_27b.ninfer
         ln -s ${ninferTurboModel} $out/models/qwen38_turbo_sm86.ninfer
-        ln -s ${ninferBonsai2Model} $out/models/bonsai2_27b.ninfer
-        ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
+        ln -s ${ninferQadModel} $out/models/qwen3_8_27b_nvfp4_qad.ninfer
         # huihui_abl + coder390 artifacts NOT in the store: referenced
         # by literal path (see huihuiAblArtifact / coder390Artifact).
       '';
@@ -462,50 +412,25 @@
       # (accepts raw and k forms). 2026-11-30: full measured ladders —
       # several C values per ctx are listed.
       ninferShapeTable = [
-        "qwen3.8-27b|8x16k,6x32k,4x65k,3x131k"
-        # turbo/abliterated: 2026-12-01 fork-sweep re-measure (engine
-        # fork-0.21.0-rtx3090-a9e541485, MTP lane). Shapes unchanged from
-        # 2026-11-11 (C8 through 131k, C5 262k for turbo; C8 everywhere for
-        # abliterated); tps and peaks re-measured in the SHAPES rows below.
-        "qwen3.8-27b-turbo|8x16k,8x32k,8x65k,8x131k,5x262k"
-        # bonsai2 pair: 2026-12-01 fork-sweep ladders (engine
-        # fork-0.21.0-rtx3090-a9e541485). Upstream #671 (af6f92d44, arrived
-        # with the 11-30 re-rebase) refuses --max-concurrency >8 on DENSE
-        # qwen3_5 models ("above 8 is for mixture-of-experts") — the old
-        # C48..C12 ladder ran on the c830b1c9 one-off record-capacity-64
-        # build and is unreachable now; C8 is the measured ceiling at every
-        # ctx (JSON: benchmarks/engines-2026-10/results/
-        # ninfer-granular-sweep-2026-11-30.json).
-        "bonsai2-27b|8x16k,8x32k,8x65k,8x131k,8x262k"
-        "bonsai2-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
-        "inkling-2-mini|1x65k,1x131k,1x262k,1x327k"
-        # inkling-2-mini-abliterated: C1-ONLY (engine refuses --max-concurrency
-        # >1 with --graft; fork serving.md:2802). Rows are pre-sweep 2026-11-23.8
-        # values RETAINED (units stay on ninferRootAll): the 2026-11-30 fork
-        # sweep measured zero cells (base probe prompts 400 on the CUDA-13.4
-        # build; abliterated graft JSON won't open — fork reconvert queued).
-        "inkling-2-mini-abliterated|1x65k,1x131k,1x262k,1x327k"
-        "qwen3.8-27b-abliterated|8x16k,8x32k,8x65k,8x131k,8x262k"
-        # coder390: 2026-12-01 fork sweep — 262144 DEAD even at C1
-        # (DFlash2 runtime reservation + KV outgrows the card), so the
-        # 1x262k cell from 2026-11-13 is gone; 16k-131k re-measured.
-        "qwen3.8-27b-coder390|8x16k,6x32k,4x65k,3x131k"
-        # qwen4-35b-a3b: 2026-12-07 IQ4_XS sweep (engine a9616fd5, 13
-        # cells, zero refusals — JSON: benchmarks/engines-2026-10/
-        # results/ninfer-qwen4-iq4xs-2026-12-07.json). Every measured
-        # shape holds; 131k C1 246 t/s closes the ladder. Per-agent
-        # tps at C1 stays ~245-256 across the WHOLE ctx range (the
-        # VRAM-resident expert bank removed the Q4_K_XL artifact's
-        # 32k+ cliff); agg scales to 519 t/s at C8x16k.
-        # 2026-12-08 full re-bench of 662bfb092 (see flake.nix
-        # ninfer-3090; JSON: results/ninfer-qwen4-iq4xs-rebench-2026-12-08.json,
-        # same protocol, 13/13 cells): 11/13 cells above baseline,
-        # mean +2.9%; C2 cells +9.3..+9.7% (sm70 Q8_0 verify linears).
-        # 32k recommendation moves 6x32k -> 4x32k: C4 435.2 now beats
-        # C6 384.8 (baseline had C6 ahead by 0.5%); everywhere else the
-        # champion C is unchanged.
-        "qwen4-35b-a3b-iq3xxs-uncensored|8x16k,8x32k,6x65k,2x131k"
-        "qwen4-35b-a3b-looped|6x16k,4x32k,4x65k,2x131k"
+        "bonsai2-27b|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2-27b-looped|16x16k,16x32k,4x65k,4x131k,2x262k"
+        "bonsai2-27b-abliterated|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b-looped|16x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b-pq2|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b-pq2-looped|16x16k,16x32k,4x65k,4x131k,2x262k"
+        "bonsai2.5-27b-pq2-abliterated|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "qwen3.8-27b|8x16k,8x32k,4x65k,2x131k,1x262k"
+        "qwen3.8-27b-abliterated|8x16k,8x32k,4x65k,2x131k,1x262k"
+        "qwen3.8-27b-coder390|4x16k,4x32k,2x65k,1x131k,1x262k"
+        "qwen3.8-27b-turbo|8x16k,6x32k,4x65k,2x131k,1x262k"
+        "qwen3.8-27b-qad|8x16k,6x32k,4x65k,2x131k,1x262k"
+        "qwen4-35b-a3b-gsq-q3k|16x16k,16x32k,4x65k,4x131k,2x262k"
+        "qwen4-35b-a3b-gsq-q3k-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
+        "qwen4-35b-a3b-ud-iq4xs|8x16k,4x32k,2x65k,1x131k"
+        "qwen4-35b-a3b-ud-iq4xs-looped|4x16k,2x32k,1x65k"
+        "qwen4-35b-a3b-iq3xxs-uncensored|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "qwen4-35b-a3b-iq3xxs-uncensored-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -517,8 +442,8 @@
       # "fork-0.21.0-rtx3090-d4acf226" string was itself stale — the
       # 2026-12-01 re-rebase moved the flake pin to a9e541485 without
       # bumping this binding; both corrected together here.
-      engineVersionFork = "upstream-0.25.0-rtx3090-97b7e5f1";
-      engineVersionAll = "all-2026-12-14.1";
+      engineVersionFork = "v0.27.0-rtx3090-79e9392c";
+      engineVersionAll = "all-2026-12-16.6";
       # 2026-10-18: Native shell CLI. Fast (<5ms), minimal UI,
       # canonical IDs only (no aliases), <nil> unloader, and full shell completions.
       # 2026-10-31: Renamed ashalliant CLI to ninfer (clean cutover).
@@ -621,184 +546,66 @@
           }
 
           MODELS=(
-            "bonsai2-27b|Ternary-Bonsai-2-27B|bonsai2.service|${toString ninferPort}"
+            "bonsai2-27b|Ternary-Bonsai-2-27B-PQ2_0|bonsai2.service|${toString ninferPort}"
+            "bonsai2-27b-looped|Ternary-Bonsai-2-27B-Looped|bonsai2-looped.service|${toString ninferPort}"
             "bonsai2-27b-abliterated|Ternary-Bonsai-2-27B-Heretic-Abliterated|bonsai2-abliterated.service|${toString ninferPort}"
-            "inkling-2-mini|Inkling-2-Mini|ninfer-inkling.service|${toString ninferPort}"
-            "inkling-2-mini-abliterated|Inkling-2-Mini-Abliterated-graft|ninfer-inkling-abliterated.service|${toString ninferPort}"
+            "bonsai2.5-27b|Ternary-Bonsai-2.5-27B-PTQ1_0|bonsai2.5.service|${toString ninferPort}"
+            "bonsai2.5-27b-looped|Ternary-Bonsai-2.5-27B-PTQ1_0-Looped|bonsai2.5-looped.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2|Ternary-Bonsai-2.5-27B-PQ2_0|bonsai2.5-pq2.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-looped|Ternary-Bonsai-2.5-27B-PQ2_0-Looped|bonsai2.5-pq2-looped.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-abliterated|Ternary-Bonsai-2.5-27B-Heretic-PQ2_0|bonsai2.5-pq2-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b|Qwen3.8-27B|ninfer-df2.service|${toString ninferPort}"
             "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
             "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
             "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
+            "qwen3.8-27b-qad|Qwen3.8-27B-NVFP4-QAD|ninfer-df2-qad.service|${toString ninferPort}"
+            "qwen4-35b-a3b-gsq-q3k|Qwen4-35B-A3B-GSQ-RCO-Q3_K|ninfer-qwen4-gsq-q3k.service|${toString ninferPort}"
+            "qwen4-35b-a3b-gsq-q3k-looped|Qwen4-35B-A3B-GSQ-RCO-Q3_K-Looped|ninfer-qwen4-gsq-q3k-looped.service|${toString ninferPort}"
+            "qwen4-35b-a3b-ud-iq4xs|Qwen4-35B-A3B-UD-IQ4_XS|ninfer-qwen4-ud-iq4xs.service|${toString ninferPort}"
+            "qwen4-35b-a3b-ud-iq4xs-looped|Qwen4-35B-A3B-UD-IQ4_XS-Looped|ninfer-qwen4-ud-iq4xs-looped.service|${toString ninferPort}"
             "qwen4-35b-a3b-iq3xxs-uncensored|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored|ninfer-qwen4-iq3xxs-uncensored.service|${toString ninferPort}"
-            "qwen4-35b-a3b-looped|Qwen4-35B-A3B-Looped-IQ3_XXS-Uncensored|ninfer-qwen4-looped.service|${toString ninferPort}"
+            "qwen4-35b-a3b-iq3xxs-uncensored-looped|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-Looped|ninfer-qwen4-iq3xxs-uncensored-looped.service|${toString ninferPort}"
           )
 
-          # Measured max concurrency per context on the RTX 3090 (2026-11-11,
-          # engine v0.15.0, engine alone + ~150 MiB desktop, no host-RAM KV):
-          # each "C x ctx : peak-MiB" triple is a live nvidia-smi peak; the
-          # next concurrency up at the same context OOM'd at startup
-          # (dflash2 C8x32k wanted 6.41 GiB runtime vs 6.31 free). dflash2
-          # costs ~1.6 GiB more than turbo at the same shape (K=7 draft
-          # state), so its table is strictly worse except 16k.
-          # Format: model|ctx:conc:peak[:tps],ctx:conc:peak[:tps],... — tps is
-          # per-agent decode tok/s (0/absent until the orchestrator injects it).
-          # 2026-11-11 user request: each model pins ONE champion shape
-          # (the full per-model tables live in the sweep logs); bonsai2
-          # keeps only its max-context C8 cell.
           SHAPES=(
-            # 2026-11-13 sweep (engine v0.17.2): tps = per-agent decode tok/s, median
-            # of 2 reps at the pinned max-C shape for each ctx. C8 held at every ctx
-            # for the bonsai2 pair (weights 9.5G -> big KV headroom).
-            # qwen3.8-27b: 2026-12-01 rebench on the repaired fork engine
-            # fork-0.21.0-rtx3090-a9e541485 (run 23:55-02:19, JSON cells are
-            # final): C6x16k/32k, C4x65k, C3x131k; 262144 DEAD even at C1
-            # (DFlash2 runtime reservation + KV outgrows the card). Same
-            # ladder as the 11-30 first pass; tps slightly lower on reps.
-            "qwen3.8-27b|16384:6:20727:124,32768:6:21007:114,65536:4:21049:110,131072:3:21891:91"
-            # 2026-12-01 fork-sweep re-measure (engine fork-0.21.0-rtx3090-a9e541485):
-            # tps = per-agent decode tok/s, median of 2 reps at the max-C shape
-            # for each ctx (benchmarks/engines-2026-10/ninfer_granular_sweep.py,
-            # results/ninfer-granular-sweep-2026-11-30.json). Shapes unchanged;
-            # tps shifted vs 2026-11-13 (v0.15.0 engine) measurements.
-            "qwen3.8-27b-turbo|16384:8:19578:142,32768:8:19876:128,65536:8:20470:103,131072:8:21660:93,262144:5:23538:74"
-            # bonsai2 on the NTDuck fork (2026-12-01 sweep, engine
-            # fork-0.21.0-rtx3090-a9e541485): C8 is the measured max at every
-            # ctx — upstream #671 (af6f92d44, pulled in by the 11-30 re-rebase)
-            # refuses --max-concurrency >8 on dense qwen3_5 models, so the old
-            # C48..C12 ladder (c830b1c9 record-capacity-64 build) is unreachable.
-            # tps = per-agent decode tok/s at C8 (median of 2 reps); peaks are
-            # live nvidia-smi MiB. Raw data:
-            # results/ninfer-granular-sweep-2026-11-30.json.
-            "bonsai2-27b|16384:8:9706:214,32768:8:10004:171,65536:8:10598:144,131072:8:11788:115,262144:8:14168:76"
-            # Ternary-Bonsai-2-27B-Heretic-Abliterated: 2026-12-01 fork sweep
-            # re-measured the ladder (same 9.52 GB ternary container as
-            # Ternary-Bonsai-2-27B, C8 held at every ctx; peaks track the
-            # sibling, tps ~1-11% lower).
-            "bonsai2-27b-abliterated|16384:8:9706:198,32768:8:10004:163,65536:8:10598:144,131072:8:11788:111,262144:8:14383:81"
-            # Inkling-2-Mini: MEASURED 2026-11-24 local sweep on engine
-            # all-2026-11-23.8 (boot peaks via nvidia-smi; tps = engine-reported
-            # decode tok/s at ~90%-ctx long prompts, greedy, DSpark auto with
-            # the plain-decode gate — drafts only at C1). C1 ladder up to 320k
-            # (boot free 290 MiB); 320k decode measured 63.1 tok/s at a 288k-
-            # token prompt (DSpark accepted 50% there). 512k needs ~10.4 GiB KV
-            # alone (~11 GiB runtime vs ~8.7 GiB free) — projected boot failure,
-            # not probed. The 65k row's tps is the 58k-filled value. Decode
-            # falls ~24% per context doubling (120 @58k -> 92 @115k ->
-            # 72 @230k -> 63 @288k). MEASURED 2026-11-24 on engine
-            # all-2026-11-23.8: tensor-core attention lifted every cell +25-41%
-            # over the 2026-11-22.5 engine (93/69/51/46.5); prefill +50-55%.
-            # Raw ladder data: benchmarks/engines-2026-10/results/inkling2-2026-11-24/.
-            "inkling-2-mini|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
-            # inkling-2-mini-abliterated (graft): C1-only; placeholder = base
-            # peaks (graft adds <1 MiB device). The 2026-11-30 fork sweep
-            # measured zero cells (graft adapter needs fork reconvert —
-            # queued); values retained from 2026-11-23.8.
-            "inkling-2-mini-abliterated|65536:1:19364:120,131072:1:20676:92,262144:1:23300:72,327680:1:23854:63"
-            # Qwen3.8-27B-Huihui-Abliterated: huihui bf16 -> tools/convert
-            # recipe qwen3_8_27b, mtp-only artifact (no dflash2). RE-MEASURED
-            # 2026-12-01 fork sweep (engine fork-0.21.0-rtx3090-a9e541485,
-            # results/ninfer-granular-sweep-2026-11-30.json): C8 holds at
-            # EVERY context including full 262k (peaks 18186-23189 MiB,
-            # ~1.3-2.4 GiB headroom below the 24.5 GiB card).
-            "qwen3.8-27b-abliterated|16384:8:18186:118,32768:8:18484:111,65536:8:19626:101,131072:8:23189:90,262144:8:22648:71"
-            # Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2: nerkyor HF BF16 -> tools/convert
-            # recipe qwen3_8_27b (text,vision,mtp,dflash2; imatrix from
-            # the abliterated coder390 sibling — conversion-assessment.
-            # Dense-family weights (17.2 GiB quantized) + 5-layer dflash2.
-            # RE-MEASURED 2026-12-01 fork sweep (engine
-            # fork-0.21.0-rtx3090-a9e541485, results/
-            # ninfer-granular-sweep-2026-11-30.json): 16k C6, 32k C6, 65k C4,
-            # 131k C3; 262144 DEAD even at C1 (DFlash2 runtime reservation
-            # + KV outgrows the card; cell dropped from the 2026-11-13 row).
-            "qwen3.8-27b-coder390|16384:6:20512:154,32768:6:20792:123,65536:4:20834:112,131072:3:21676:101"
-            # qwen4-35b-a3b: 2026-12-08 full re-bench (13/13 cells, 0
-            # refusals; engine 662bfb092, --partial-ram-residency,
-            # results/ninfer-qwen4-iq4xs-rebench-2026-12-08.json;
-            # 12-07 a9616fd5 baseline in brackets where different):
-            # 16k C1 260.2 / C2 150.9 / C4 107.5 / C6 81.1 / C8 66.0
-            # (agg 260.2/301.8/428.9/491.3/525.4), 32k C1 262.8 /
-            # C2 149.2 / C4 108.5 / C6 77.0, 65k C1 253.9 / C2 144.7 /
-            # C4 93.0, 131k C1 241.5; peaks 21.8-23.8 GiB.
-            # WaveCut ninfer-all 2026-12-13.2 Qwen4 variants (BF16 direct n-gram, GPU experts):
-            "qwen4-35b-a3b-iq3xxs-uncensored|16384:1:17936:297,16384:2:18352:162,16384:4:19186:83,16384:6:20024:62,16384:8:20852:59,32768:1:18138:249,32768:2:18758:153,32768:4:20000:77,32768:6:21244:61,32768:8:22480:57,65536:1:18546:273,65536:2:19572:167,65536:4:21628:85,65536:6:23114:64,131072:1:19360:275,131072:2:21200:170"
-            "qwen4-35b-a3b-looped|16384:1:18920:149,16384:2:19650:86,16384:4:21112:46,16384:6:22574:36,32768:1:19272:148,32768:2:20354:85,32768:4:22518:43,65536:1:19974:158,65536:2:21758:90,65536:4:23658:46,131072:1:21380:166,131072:2:22898:91"
+            "bonsai2-27b|16384:1:8524:192,16384:2:9114:141,16384:4:10306:83,16384:8:12682:178,16384:16:14298:34,16384:32:20004:19,32768:1:8822:192,32768:2:9710:137,32768:4:11496:78,32768:8:15062:160,32768:16:18778:22,65536:1:9416:163,65536:2:10900:122,65536:4:13876:73,65536:8:19824:60,131072:1:10606:166,131072:2:13280:122,131072:4:18636:67,262144:1:12986:113,262144:2:18040:87"
+            "bonsai2-27b-looped|16384:1:9148:138,16384:2:10032:113,16384:4:11836:72,16384:8:15390:52,16384:16:18124:20,32768:1:9586:131,32768:2:10908:110,32768:4:13586:70,32768:8:18890:48,32768:16:23946:16,65536:1:10460:92,65536:2:12658:72,65536:4:17086:42,131072:1:12210:88,131072:2:16158:68,131072:4:23638:39,262144:1:15710:67,262144:2:23158:54"
+            "bonsai2-27b-abliterated|16384:1:8524:216,16384:2:9114:160,16384:4:10306:88,16384:8:12682:80,16384:16:14298:35,16384:32:20004:20,32768:1:8822:207,32768:2:9710:150,32768:4:11496:82,32768:8:15062:71,32768:16:18778:27,65536:1:9416:190,65536:2:10900:128,65536:4:13876:77,65536:8:19824:61,131072:1:10606:141,131072:2:13280:105,131072:4:18636:64,262144:1:12986:100,262144:2:18040:76"
+            "bonsai2.5-27b|16384:1:7204:158,16384:2:7796:118,16384:4:8996:64,16384:8:11400:67,16384:16:13204:29,16384:32:18910:17,32768:1:7502:164,32768:2:8392:117,32768:4:10186:65,32768:8:13780:122,32768:16:17684:23,65536:1:8096:143,65536:2:9582:114,65536:4:12566:60,65536:8:18540:51,131072:1:9286:127,131072:2:11962:95,131072:4:17326:53,262144:1:11666:88,262144:2:16722:76"
+            "bonsai2.5-27b-looped|16384:1:7774:107,16384:2:8664:77,16384:4:10474:41,16384:8:14072:40,16384:16:16986:17,32768:1:8212:102,32768:2:9540:73,32768:4:12224:39,32768:8:17572:37,32768:16:23706:14,65536:1:9086:85,65536:2:11290:69,65536:4:15724:36,65536:8:23674:32,131072:1:10836:77,131072:2:14790:57,131072:4:22724:33,262144:1:14336:65,262144:2:21790:47"
+            "bonsai2.5-27b-pq2|16384:1:8320:211,16384:2:8912:140,16384:4:10104:85,16384:8:12488:93,16384:16:14298:34,16384:32:20004:20,32768:1:8618:188,32768:2:9508:148,32768:4:11294:83,32768:8:14868:269,32768:16:18778:27,65536:1:9212:174,65536:2:10698:134,65536:4:13674:76,65536:8:19628:64,131072:1:10402:140,131072:2:13078:117,131072:4:18434:64,262144:1:12782:105,262144:2:17838:95"
+            "bonsai2.5-27b-pq2-looped|16384:1:8946:117,16384:2:9830:88,16384:4:11636:52,16384:8:15188:51,16384:16:18124:20,32768:1:9384:122,32768:2:10706:89,32768:4:13386:49,32768:8:18688:46,32768:16:23946:16,65536:1:10258:98,65536:2:12456:75,65536:4:16886:44,131072:1:12008:79,131072:2:15956:58,131072:4:23886:38,262144:1:15508:61,262144:2:22956:48"
+            "bonsai2.5-27b-pq2-abliterated|16384:1:8320:214,16384:2:8912:151,16384:4:10104:86,16384:8:12488:83,16384:16:14298:34,16384:32:20004:20,32768:1:8618:194,32768:2:9508:140,32768:4:11294:81,32768:8:14868:75,32768:16:18778:27,65536:1:9212:184,65536:2:10698:132,65536:4:13674:76,65536:8:19628:65,131072:1:10402:144,131072:2:13078:109,131072:4:18434:63,262144:1:12782:120,262144:2:17838:90"
+            "qwen3.8-27b|16384:1:16712:117,16384:2:17320:107,16384:4:18538:79,16384:6:19752:56,16384:8:20972:48,32768:1:17008:104,32768:2:17916:84,32768:4:19728:66,32768:6:21538:50,32768:8:23352:44,65536:1:17604:105,65536:2:19106:85,65536:4:22108:58,131072:1:18794:100,131072:2:21486:70,262144:1:21174:74"
+            "qwen3.8-27b-abliterated|16384:1:16712:117,16384:2:17320:104,16384:4:18538:79,16384:6:19752:56,16384:8:20972:46,32768:1:17008:104,32768:2:17916:98,32768:4:19728:72,32768:6:21538:50,32768:8:23352:41,65536:1:17604:105,65536:2:19106:85,65536:4:22108:58,131072:1:18794:100,131072:2:21486:69,262144:1:21174:74"
+            "qwen3.8-27b-coder390|16384:1:18550:185,16384:2:19254:130,16384:4:20664:88,32768:1:18830:202,32768:2:19814:134,32768:4:21784:76,65536:1:19396:160,65536:2:20950:105,131072:1:20516:124,262144:1:22756:100"
+            "qwen3.8-27b-turbo|16384:1:18102:119,16384:2:18710:100,16384:4:19928:72,16384:6:21142:60,16384:8:22362:50,32768:1:18398:93,32768:2:19306:92,32768:4:21118:68,32768:6:22928:49,65536:1:18994:102,65536:2:20496:82,65536:4:23498:57,131072:1:20184:89,131072:2:22876:63,262144:1:22564:74"
+            "qwen3.8-27b-qad|16384:1:18052:59,16384:2:18658:72,16384:4:19876:52,16384:6:21092:33,16384:8:22312:27,32768:1:18348:61,32768:2:19254:80,32768:4:21066:54,32768:6:22878:34,65536:1:18944:57,65536:2:20444:71,65536:4:23446:46,131072:1:20134:50,131072:2:22824:56,262144:1:22514:46"
+            "qwen4-35b-a3b-gsq-q3k|16384:1:20520:196,16384:2:19216:142,16384:4:20008:75,16384:8:21596:90,16384:16:23080:25,32768:1:20724:175,32768:2:19622:145,32768:4:20822:76,32768:8:22652:93,32768:16:23498:24,65536:1:21132:248,65536:2:20436:160,65536:4:22450:82,131072:1:21946:208,131072:2:22066:143,131072:4:24068:70,262144:1:22430:188,262144:2:23930:140"
+            "qwen4-35b-a3b-gsq-q3k-looped|16384:1:22234:144,16384:2:20482:100,16384:4:21870:45,16384:8:22974:43,16384:16:23820:14,32768:1:22584:126,32768:2:21184:88,32768:4:22440:45,32768:8:24014:42,65536:1:21616:136,65536:2:22590:90,65536:4:23530:41,131072:1:23022:139,131072:2:23730:93,262144:1:23670:126"
+            "qwen4-35b-a3b-ud-iq4xs|16384:1:23148:210,16384:2:22986:156,16384:4:23206:89,16384:8:23234:79,32768:1:22208:221,32768:2:22820:165,32768:4:23448:77,65536:1:22614:229,65536:2:23062:145,131072:1:23428:197"
+            "qwen4-35b-a3b-ud-iq4xs-looped|16384:1:22660:133,16384:2:22996:100,16384:4:23968:45,32768:1:23012:138,32768:2:23282:94,65536:1:23714:127"
+            "qwen4-35b-a3b-iq3xxs-uncensored|16384:1:19616:177,16384:2:18314:162,16384:4:19106:79,16384:8:20692:96,16384:16:22752:29,16384:32:23600:14,32768:1:22108:212,32768:2:18720:164,32768:4:19920:83,32768:8:22320:105,32768:16:22594:24,65536:1:22512:204,65536:2:19534:159,65536:4:21548:81,65536:8:23446:66,131072:1:21042:195,131072:2:21164:147,131072:4:23658:76,262144:1:22672:187,262144:2:23272:134"
+            "qwen4-35b-a3b-iq3xxs-uncensored-looped|16384:1:21330:139,16384:2:19578:110,16384:4:20968:49,16384:8:22908:61,16384:16:22914:14,32768:1:21680:154,32768:2:20280:106,32768:4:22374:47,32768:8:23110:42,65536:1:22384:131,65536:2:21686:92,65536:4:23512:43,131072:1:22118:134,131072:2:22826:98,262144:1:23258:148"
           )
-          # Unit default shape (what Environment= in the unit pins); a
-          # --context equal to this clears the override file instead of
-          # writing one. Per-model: bonsai2's champion default is C8
-          # at 262k (2026-12-01 fork sweep; C>8 now refused upstream),
-          # while both dense Qwen units run their re-measured winner
-          # C4x65k (C6x65k now dies on the DFlash2 runtime
-          # reservation).
           DEFAULT_CTX=65536
           DEFAULT_CONC=4
-          # Per-model unit default shape: what a bare
-          # `switch <model>` means.
-          # bonsai2 (2026-12-01 fork sweep): C16x262k champion of the
-          # 2026-11-30 ladder is unreachable — upstream #671 refuses
-          # --max-concurrency >8 on dense models, so the champion default
-          # moves to C8x262144 (76 t/s, 14168 MiB; the only measured
-          # 262k shape). The default IS a table cell
-          # (the shape file is written on switch; the unit
-          # Environment C8x65536 only applies if the unit starts with
-          # no override). Used by do_switch and as the ACTIVE fallback
-          # when neither /props nor the shape file yields values.
           default_shape_for() {
             case "$1" in
-              bonsai2-27b|bonsai2-27b-abliterated) echo "8x262144" ;;
-              # huihui: C8 holds at every ctx (2026-11-13 sweep); 65k is
-              # the champion default (C8x65k 19248 MiB, 101 tok/s).
-              qwen3.8-27b-abliterated) echo "8x65536" ;;
-              # turbo: same MTP lane, C8 through 131k in the 2026-12-01
-              # fork sweep (tps 142@16k → 93@131k; only 262k falls to C5).
-              # Keep its bare `switch` at the champion C8x65k — it must
-              # NOT follow the dense DEFAULT_CONC=4 fallback.
-              qwen3.8-27b-turbo) echo "8x65536" ;;
-              # inkling: upstream reference recipe C1 x 64K kept as default
-              # (fastest single-lane at 93 t/s with DSpark drafting; 2026-11-23
-              # measured ladder adds 131k/262k/320k for long-context switches).
-              inkling-2-mini) echo "1x65536" ;;
-              inkling-2-mini-abliterated) echo "1x65536" ;;
-              # coder390: re-measured champion C4x65k (dense 17.2 GiB
-              # weights; 2026-12-01 fork sweep: 16k/32k C6, 65k C4,
-              # 131k C3 — C6x65k dies on the DFlash2 runtime
-              # reservation; 262144 dead even at C1 — see SHAPES row).
-              qwen3.8-27b-coder390) echo "4x65536" ;;
-              qwen3.8-27b) echo "4x65536" ;;
-              # qwen4: bare `switch` reproduces the unit's boot shape —
-              # the 2026-12-08 re-bench champion C4x65536 (agg 435.2 t/s,
-              # beats C6 384.8 on engine 662bfb092). C1 per-agent tps is
-              # FLAT 241-256 across 16k-131k, so single-lane users keep
-              # full speed at `switch qwen4-35b-a3b 1x65k` (253.9 t/s;
-              # 131k C1 241.5 is one more switch away).
-              qwen4-35b-a3b-iq3xxs-uncensored|qwen4-35b-a3b-looped) echo "4x65536" ;;
-              qwen4-35b-a3b-iq3s|qwen4-35b-a3b-iq3xxs-uncensored) echo "4x65536" ;;
-              qwen4-35b-a3b-iq2s) echo "8x65536" ;;
+              bonsai2-27b|bonsai2-27b-abliterated|bonsai2.5-27b|bonsai2.5-27b-looped|bonsai2.5-27b-pq2|bonsai2.5-27b-pq2-abliterated) echo "8x65536" ;;
+              bonsai2-27b-looped|bonsai2.5-27b-pq2-looped) echo "4x65536" ;;
+              qwen3.8-27b|qwen3.8-27b-abliterated|qwen3.8-27b-turbo|qwen3.8-27b-qad) echo "4x65536" ;;
+              qwen3.8-27b-coder390) echo "2x65536" ;;
+              qwen4-35b-a3b-gsq-q3k|qwen4-35b-a3b-gsq-q3k-looped|qwen4-35b-a3b-iq3xxs-uncensored-looped) echo "4x65536" ;;
+              qwen4-35b-a3b-iq3xxs-uncensored) echo "8x65536" ;;
+              qwen4-35b-a3b-ud-iq4xs) echo "2x65536" ;;
+              qwen4-35b-a3b-ud-iq4xs-looped) echo "1x65536" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
 
-          # Shape the unit boots WITHOUT an override file: its Environment=
-          # pins (for qwen4-35b-a3b, the start script's internal defaults —
-          # that unit sets no NINFER_CONCURRENCY/NINFER_CONTEXT). do_switch
-          # deletes the shape override ONLY when the requested shape equals
-          # THIS per-model shape. The old global DEFAULT_CONC/DEFAULT_CTX
-          # comparison described just the dense qwen3.8 units: `switch
-          # qwen4-35b-a3b 4x65k` matched it, deleted the override, and the
-          # unit silently booted C1x16k (2026-12-10 bug).
           unit_env_shape_for() {
-            case "$1" in
-              qwen3.8-27b|qwen3.8-27b-coder390) echo "4x65536" ;;
-              qwen3.8-27b-abliterated|qwen3.8-27b-turbo|bonsai2-27b|bonsai2-27b-abliterated) echo "8x65536" ;;
-              inkling-2-mini|inkling-2-mini-abliterated) echo "1x65536" ;;
-              # Mirrors the unit's Environment= shape (ninfer-qwen4 below;
-              # the start script's NINFER_CONCURRENCY/NINFER_CONTEXT
-              # fallbacks are shadowed by those pins).
-              qwen4-35b-a3b-iq3xxs-uncensored|qwen4-35b-a3b-looped) echo "4x65536" ;;
-              qwen4-35b-a3b-iq3s|qwen4-35b-a3b-iq3xxs-uncensored) echo "4x65536" ;;
-              qwen4-35b-a3b-iq2s) echo "8x65536" ;;
-              *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
-            esac
+            default_shape_for "$1"
           }
 
           shapes_for() {
@@ -1266,10 +1073,15 @@
                 *coder390*) echo "qwen3.8-27b-coder390"; return 0 ;;
                 *turbo*) echo "qwen3.8-27b-turbo"; return 0 ;;
                 *huihui_abl*) echo "qwen3.8-27b-abliterated"; return 0 ;;
-                *bonsai2_27b_heretic*) echo "bonsai2-27b-abliterated"; return 0 ;;
-                *Inkling-2-Mini*) echo "inkling-2-mini"; return 0 ;;
-                *bonsai2*) echo "bonsai2-27b"; return 0 ;;
+                *nvfp4_qad*) echo "qwen3.8-27b-qad"; return 0 ;;
                 *qwen3_8_27b*) echo "qwen3.8-27b"; return 0 ;;
+                *bonsai2_27b_heretic*) echo "bonsai2-27b-abliterated"; return 0 ;;
+                *Ternary-Bonsai-2-27B*) echo "bonsai2-27b"; return 0 ;;
+                *Bonsai-2.5-27B-PTQ1_0*) echo "bonsai2.5-27b"; return 0 ;;
+                *Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0*) echo "bonsai2.5-27b-pq2-abliterated"; return 0 ;;
+                *Bonsai-2.5-27B-PQ2_0*) echo "bonsai2.5-27b-pq2"; return 0 ;;
+                *GSQ-RCO-Q3_K*) echo "qwen4-35b-a3b-gsq-q3k"; return 0 ;;
+                *UD-IQ4_XS*) echo "qwen4-35b-a3b-ud-iq4xs"; return 0 ;;
                 *GSQ-RCO-IQ3_XXS-Uncensored*) echo "qwen4-35b-a3b-iq3xxs-uncensored"; return 0 ;;
               esac
             fi
@@ -1317,7 +1129,27 @@
                   dump_journal "''$stop_cursor" "''$svc"
                 fi
               done
-              rm -f "''$state_file" "''$(shape_env_for ninfer-df2)" "''$(shape_env_for ninfer-df2-turbo)" "''$(shape_env_for ninfer-df2-abliterated)" "''$(shape_env_for ninfer-df2-coder390)" "''$(shape_env_for bonsai2)" "''$(shape_env_for bonsai2-abliterated)" "''$(shape_env_for ninfer-inkling)" "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored)" "''$(shape_env_for ninfer-qwen4-looped)" 2>/dev/null || true
+              rm -f "''$state_file" \
+                "''$(shape_env_for bonsai2)" \
+                "''$(shape_env_for bonsai2-looped)" \
+                "''$(shape_env_for bonsai2-abliterated)" \
+                "''$(shape_env_for bonsai2.5)" \
+                "''$(shape_env_for bonsai2.5-looped)" \
+                "''$(shape_env_for bonsai2.5-pq2)" \
+                "''$(shape_env_for bonsai2.5-pq2-looped)" \
+                "''$(shape_env_for bonsai2.5-pq2-abliterated)" \
+                "''$(shape_env_for ninfer-df2)" \
+                "''$(shape_env_for ninfer-df2-abliterated)" \
+                "''$(shape_env_for ninfer-df2-coder390)" \
+                "''$(shape_env_for ninfer-df2-turbo)" \
+                "''$(shape_env_for ninfer-df2-qad)" \
+                "''$(shape_env_for ninfer-qwen4-gsq-q3k)" \
+                "''$(shape_env_for ninfer-qwen4-gsq-q3k-looped)" \
+                "''$(shape_env_for ninfer-qwen4-ud-iq4xs)" \
+                "''$(shape_env_for ninfer-qwen4-ud-iq4xs-looped)" \
+                "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored)" \
+                "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored-looped)" \
+                2>/dev/null || true
               return 0
             fi
 
@@ -1337,7 +1169,7 @@
 
             if [ -z "''$found_svc" ]; then
               echo "error: unknown model ''$target" >&2
-              echo "       available: bonsai2-27b, bonsai2-27b-abliterated, inkling-2-mini, inkling-2-mini-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, qwen4-35b-a3b-iq3xxs-uncensored, qwen4-35b-a3b-looped, <nil>" >&2
+              echo "       available: bonsai2-27b, bonsai2-27b-looped, bonsai2-27b-abliterated, bonsai2.5-27b, bonsai2.5-27b-looped, bonsai2.5-27b-pq2, bonsai2.5-27b-pq2-looped, bonsai2.5-27b-pq2-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, qwen3.8-27b-qad, qwen4-35b-a3b-gsq-q3k, qwen4-35b-a3b-gsq-q3k-looped, qwen4-35b-a3b-ud-iq4xs, qwen4-35b-a3b-ud-iq4xs-looped, qwen4-35b-a3b-iq3xxs-uncensored, qwen4-35b-a3b-iq3xxs-uncensored-looped, <nil>" >&2
               exit 1
             fi
 
@@ -1405,8 +1237,8 @@
                 {
                   echo "NINFER_CONCURRENCY=''${shape_conc}"
                   echo "NINFER_CONTEXT=''${shape_ctx}"
-                  echo "NINFER_KV_CAPACITY=''${shape_ctx}"
-                  echo "NINFER_DEVICE_STATE_SLOTS=''${shape_conc}"
+                  echo "NINFER_KV_CAPACITY=$((shape_conc * shape_ctx))"
+                  echo "NINFER_DEVICE_STATE_SLOTS=$((shape_conc < 8 ? shape_conc : 8))"
                 } > "''$shape_file"
               fi
               target_shape="''$want_shape"
@@ -1421,8 +1253,8 @@
                 {
                   echo "NINFER_CONCURRENCY=''${d_conc}"
                   echo "NINFER_CONTEXT=''${d_ctx}"
-                  echo "NINFER_KV_CAPACITY=''${d_ctx}"
-                  echo "NINFER_DEVICE_STATE_SLOTS=''${d_conc}"
+                  echo "NINFER_KV_CAPACITY=$((d_conc * d_ctx))"
+                  echo "NINFER_DEVICE_STATE_SLOTS=$((d_conc < 8 ? d_conc : 8))"
                 } > "''$shape_file"
               else
                 rm -f "''$shape_file" 2>/dev/null || true
@@ -1662,15 +1494,24 @@
 
                       models=(
                         'bonsai2-27b'
+                        'bonsai2-27b-looped'
                         'bonsai2-27b-abliterated'
-                        'inkling-2-mini'
-                        'inkling-2-mini-abliterated'
+                        'bonsai2.5-27b'
+                        'bonsai2.5-27b-looped'
+                        'bonsai2.5-27b-pq2'
+                        'bonsai2.5-27b-pq2-looped'
+                        'bonsai2.5-27b-pq2-abliterated'
                         'qwen3.8-27b'
                         'qwen3.8-27b-abliterated'
                         'qwen3.8-27b-coder390'
                         'qwen3.8-27b-turbo'
+                        'qwen3.8-27b-qad'
+                        'qwen4-35b-a3b-gsq-q3k'
+                        'qwen4-35b-a3b-gsq-q3k-looped'
+                        'qwen4-35b-a3b-ud-iq4xs'
+                        'qwen4-35b-a3b-ud-iq4xs-looped'
                         'qwen4-35b-a3b-iq3xxs-uncensored'
-                        'qwen4-35b-a3b-looped'
+                        'qwen4-35b-a3b-iq3xxs-uncensored-looped'
                         '\<nil\>'
                         'nil'
                       )
@@ -1748,7 +1589,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-looped <nil> nil"
+                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1786,8 +1627,8 @@
                     complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
-                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-looped <nil> nil"
-                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-abliterated inkling-2-mini inkling-2-mini-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-looped <nil> nil"
+                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -1797,32 +1638,44 @@
         '';
       };
 
-      # Shared helper for WaveCut ninfer-all Qwen4-35B-A3B variants (direct BF16 n-gram, GPU-resident experts, no host KV).
-      mkQwen4AllService = {
+      allServiceUnits = [
+        "bonsai2.service"
+        "bonsai2-looped.service"
+        "bonsai2-abliterated.service"
+        "bonsai2.5.service"
+        "bonsai2.5-looped.service"
+        "bonsai2.5-pq2.service"
+        "bonsai2.5-pq2-looped.service"
+        "bonsai2.5-pq2-abliterated.service"
+        "ninfer-df2.service"
+        "ninfer-df2-abliterated.service"
+        "ninfer-df2-coder390.service"
+        "ninfer-df2-turbo.service"
+        "ninfer-df2-qad.service"
+        "ninfer-qwen4-gsq-q3k.service"
+        "ninfer-qwen4-gsq-q3k-looped.service"
+        "ninfer-qwen4-ud-iq4xs.service"
+        "ninfer-qwen4-ud-iq4xs-looped.service"
+        "ninfer-qwen4-iq3xxs-uncensored.service"
+        "ninfer-qwen4-iq3xxs-uncensored-looped.service"
+      ];
+      conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
+
+      # Shared helper for WaveCut ninfer-all Bonsai 2 / 2.5 variants (VRAM-only, no host KV/state).
+      mkBonsaiAllService = {
         unitName,
         modelId,
         description,
         modelFile,
         sha256,
-        conc,
-        ctx,
+        conc ? 8,
+        ctx ? 65536,
         extraArgs ? "",
       }: {
         inherit description;
         after = ["network-online.target"];
         wants = ["network-online.target"];
-        conflicts = [
-          "bonsai2.service"
-          "bonsai2-abliterated.service"
-          "ninfer-df2.service"
-          "ninfer-df2-abliterated.service"
-          "ninfer-df2-turbo.service"
-          "ninfer-df2-coder390.service"
-          "ninfer-inkling.service"
-          "ninfer-inkling-abliterated.service"
-          "ninfer-qwen4-iq3xxs-uncensored.service"
-          "ninfer-qwen4-looped.service"
-        ];
+        conflicts = conflictsFor "${unitName}.service";
         serviceConfig = {
           Type = "simple";
           User = "ayin";
@@ -1847,8 +1700,86 @@
             "NINFER_MODEL_ID=${modelId}"
             "NINFER_CONCURRENCY=${toString conc}"
             "NINFER_CONTEXT=${toString ctx}"
-            "NINFER_KV_CAPACITY=${toString ctx}"
-            "NINFER_DEVICE_STATE_SLOTS=${toString conc}"
+            "NINFER_KV_CAPACITY=${toString (conc * ctx)}"
+            "NINFER_DEVICE_STATE_SLOTS=${toString (if conc < 8 then conc else 8)}"
+          ];
+          EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
+          ExecStart = pkgs.writeShellScript "${unitName}-start" ''
+            model="${ninferRootAll}/models/${modelFile}"
+            conc="''${NINFER_CONCURRENCY:-${toString conc}}"
+            ctx="''${NINFER_CONTEXT:-${toString ctx}}"
+            kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
+            slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+            if [ "$conc" -le 8 ]; then
+              spec_args=(--spec mtp --draft-tokens 3)
+            else
+              spec_args=(--spec none)
+            fi
+            exec ${ninferRootAll}/ninfer-serve "$model" \
+              --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
+              --model-id "${modelId}" \
+              --kv-resident all \
+              --host-kv-mib 0 \
+              --host-state-slots 0 \
+              --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
+              --device-state-slots "$slots" \
+              "''${spec_args[@]}" ${extraArgs}
+          '';
+          ReadWritePaths = "/var/lib/ninfer";
+          MemoryHigh = "10G";
+          MemoryMax = "12G";
+          LimitMEMLOCK = "infinity";
+          Restart = "on-failure";
+          RestartSec = "10s";
+          TimeoutStopSec = "5min";
+          ProtectHome = true;
+          ProtectSystem = "strict";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+        };
+      };
+
+      # Shared helper for WaveCut ninfer-all Qwen4-35B-A3B variants (direct BF16 n-gram, GPU-resident experts, no host KV/state).
+      mkQwen4AllService = {
+        unitName,
+        modelId,
+        description,
+        modelFile,
+        sha256,
+        conc,
+        ctx,
+        extraArgs ? "",
+      }: {
+        inherit description;
+        after = ["network-online.target"];
+        wants = ["network-online.target"];
+        conflicts = conflictsFor "${unitName}.service";
+        serviceConfig = {
+          Type = "simple";
+          User = "ayin";
+          WorkingDirectory = ninferRootAll;
+          ExecCondition = pkgs.writeShellScript "${unitName}-boot-gate" ''
+            i=0
+            until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+              i=$((i+1)); [ $i -gt 60 ] && exit 1
+              sleep 1
+            done
+            echo "${sha256}  ${ninferRootAll}/models/${modelFile}" \
+              | ${pkgs.coreutils}/bin/sha256sum -c -
+          '';
+          Environment = let
+            ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+          in [
+            "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+            "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+            "LD_LIBRARY_PATH=${ld}"
+            "NINFER_HOST=0.0.0.0"
+            "NINFER_PORT=${toString ninferPort}"
+            "NINFER_MODEL_ID=${modelId}"
+            "NINFER_CONCURRENCY=${toString conc}"
+            "NINFER_CONTEXT=${toString ctx}"
+            "NINFER_KV_CAPACITY=${toString (conc * ctx)}"
+            "NINFER_DEVICE_STATE_SLOTS=${toString (if conc < 8 then conc else 8)}"
           ];
           EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
           ExecStart = pkgs.writeShellScript "${unitName}-start" ''
@@ -1856,8 +1787,13 @@
             ngram="${ninferRootAll}/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer"
             conc="''${NINFER_CONCURRENCY:-${toString conc}}"
             ctx="''${NINFER_CONTEXT:-${toString ctx}}"
-            kv="''${NINFER_KV_CAPACITY:-$ctx}"
-            slots="''${NINFER_DEVICE_STATE_SLOTS:-$conc}"
+            kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
+            slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+            if [ "$conc" -le 8 ]; then
+              spec_args=(--spec mtp --draft-tokens 2)
+            else
+              spec_args=(--spec none)
+            fi
             exec ${ninferRootAll}/ninfer-serve "$model" \
               --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
               --model-id "${modelId}" \
@@ -1868,10 +1804,11 @@
               --expert-residency device \
               --kv-resident all \
               --host-kv-mib 0 \
+              --host-state-slots 0 \
               --kv-dtype int8 \
               --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
               --device-state-slots "$slots" \
-              --spec mtp --draft-tokens 2 ${extraArgs}
+              "''${spec_args[@]}" ${extraArgs}
           '';
           ReadWritePaths = "/var/lib/ninfer";
           MemoryHigh = "14G";
@@ -1925,11 +1862,11 @@
               # explicitly whenever there is no valid persisted model
               # (missing/empty/<nil>/nil/unknown).
               start_turbo_default() {
-                if systemctl is-active --quiet ninfer-df2-turbo.service; then
-                  echo "ninfer-restore: ninfer-df2-turbo already active"
+                if systemctl is-active --quiet ninfer-qwen4-gsq-q3k.service; then
+                  echo "ninfer-restore: ninfer-qwen4-gsq-q3k already active"
                 else
-                  echo "ninfer-restore: no persisted model; starting ninfer-df2-turbo (boot default)"
-                  systemctl start --no-block ninfer-df2-turbo.service
+                  echo "ninfer-restore: no persisted model; starting ninfer-qwen4-gsq-q3k (boot default)"
+                  systemctl start --no-block ninfer-qwen4-gsq-q3k.service
                 fi
               }
               if [ ! -r "$state" ] || [ ! -s "$state" ]; then
@@ -1942,15 +1879,24 @@
               esac
               case "$mid" in
                 bonsai2-27b) svc=bonsai2.service ;;
+                bonsai2-27b-looped) svc=bonsai2-looped.service ;;
                 bonsai2-27b-abliterated) svc=bonsai2-abliterated.service ;;
-                inkling-2-mini) svc=ninfer-inkling.service ;;
-                inkling-2-mini-abliterated) svc=ninfer-inkling-abliterated.service ;;
+                bonsai2.5-27b) svc=bonsai2.5.service ;;
+                bonsai2.5-27b-looped) svc=bonsai2.5-looped.service ;;
+                bonsai2.5-27b-pq2) svc=bonsai2.5-pq2.service ;;
+                bonsai2.5-27b-pq2-looped) svc=bonsai2.5-pq2-looped.service ;;
+                bonsai2.5-27b-pq2-abliterated) svc=bonsai2.5-pq2-abliterated.service ;;
+                qwen3.8-27b) svc=ninfer-df2.service ;;
                 qwen3.8-27b-abliterated) svc=ninfer-df2-abliterated.service ;;
                 qwen3.8-27b-coder390) svc=ninfer-df2-coder390.service ;;
                 qwen3.8-27b-turbo) svc=ninfer-df2-turbo.service ;;
-                qwen3.8-27b) svc=ninfer-df2.service ;;
+                qwen3.8-27b-qad) svc=ninfer-df2-qad.service ;;
+                qwen4-35b-a3b-gsq-q3k) svc=ninfer-qwen4-gsq-q3k.service ;;
+                qwen4-35b-a3b-gsq-q3k-looped) svc=ninfer-qwen4-gsq-q3k-looped.service ;;
+                qwen4-35b-a3b-ud-iq4xs) svc=ninfer-qwen4-ud-iq4xs.service ;;
+                qwen4-35b-a3b-ud-iq4xs-looped) svc=ninfer-qwen4-ud-iq4xs-looped.service ;;
                 qwen4-35b-a3b-iq3xxs-uncensored) svc=ninfer-qwen4-iq3xxs-uncensored.service ;;
-                qwen4-35b-a3b-looped) svc=ninfer-qwen4-looped.service ;;
+                qwen4-35b-a3b-iq3xxs-uncensored-looped) svc=ninfer-qwen4-iq3xxs-uncensored-looped.service ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -1991,7 +1937,7 @@
             if (action.id === "org.freedesktop.systemd1.manage-units" &&
                 (subject.isInGroup("wheel") || (subject.local && subject.active))) {
               var unit = action.lookup("unit");
-              if (unit && (unit.indexOf("ninfer-") === 0 || unit === "bonsai2.service" || unit === "bonsai2-abliterated.service")) {
+              if (unit && (unit.indexOf("ninfer-") === 0 || unit.indexOf("bonsai2") === 0)) {
                 return polkit.Result.YES;
               }
             }
@@ -2006,19 +1952,10 @@
         # engine so a `ninfer switch` to this model cleanly stops
         # whichever is currently serving.
         systemd.services.ninfer-df2 = {
-          description = "ninfer upstream-0.22.0 Qwen3.8-27B DFlash2";
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B MTP3";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-df2-abliterated.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
+          conflicts = conflictsFor "ninfer-df2.service";
 
           # run.sh resolves bash via `#!/usr/bin/env bash`. The NixOS
           # unit-level `path` option did NOT survive the den-module
@@ -2085,18 +2022,16 @@
               "NINFER_HOT_EMBEDDING_ROWS=0"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=dflash2"
+              "NINFER_SPEC=mtp"
+              "NINFER_DRAFT_TOKENS=3"
               # Listen on 0.0.0.0 so tailscale0 peers (Dell) can connect;
               # tailscale0-only firewall rule below keeps non-tailnet traffic blocked.
               "NINFER_HOST=0.0.0.0"
               "NINFER_PORT=${toString ninferPort}"
               "NINFER_FALLBACK=off"
-              # 2026-12-01 fork re-measure: C6x65k boundary cell dies on
-              # the DFlash2 runtime reservation; champion = C4x65k
-              # (109.9 t/s). 262144 dead even at C1.
               "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
+              "NINFER_KV_CAPACITY=262144"
               "NINFER_DEVICE_STATE_SLOTS=4"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
               "NINFER_MODEL_ID=qwen3.8-27b"
@@ -2147,28 +2082,10 @@
         # only the boot path; the activation path stayed broken until
         # this change.
         systemd.services.ninfer-df2-turbo = {
-          description = "ninfer upstream-0.22.0 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2.service"
-            "ninfer-df2-abliterated.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            # 2026-11-29: was missing — with persisted active-model
-            # qwen3.8-27b-coder390, boot started turbo, restore started
-            # coder390 (its Conflicts stops turbo), then turbo's
-            # multi-user.target pull-in re-started turbo over coder390:
-            # boot ended on turbo and `ninfer` showed coder390's entry.
-            # (Redundant with the wantedBy removal but harmless; kept so
-            # a manual `systemctl start turbo` still cleanly displaces
-            # the active model.)
-            "ninfer-df2-coder390.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
+          conflicts = conflictsFor "ninfer-df2-turbo.service";
           serviceConfig = {
             Type = "simple";
             User = "ayin";
@@ -2208,10 +2125,10 @@
               "NINFER_MODEL_ID=qwen3.8-27b-turbo"
               # 2026-12-01 fork re-measure: C8 holds through 131k
               # (champion default C8x65536, 103 t/s).
-              "NINFER_CONCURRENCY=8"
+              "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=8"
+              "NINFER_KV_CAPACITY=262144"
+              "NINFER_DEVICE_STATE_SLOTS=4"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
@@ -2240,19 +2157,10 @@
         # contract (C8x65536 default; the 2026-10-10 campaign's huihui_abl
         # measured 20 cells on the same recipe).
         systemd.services.ninfer-df2-abliterated = {
-          description = "ninfer upstream-0.22.0 Qwen3.8-27B MTP3 (Huihui Abliterated)";
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B MTP3 (Huihui Abliterated)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
+          conflicts = conflictsFor "ninfer-df2-abliterated.service";
           serviceConfig = {
             Type = "simple";
             User = "ayin";
@@ -2290,10 +2198,10 @@
               "NINFER_MODEL_ID=qwen3.8-27b-abliterated"
               # 2026-12-01 fork re-measure: C8 holds at every ctx
               # (champion default C8x65536, 101 t/s).
-              "NINFER_CONCURRENCY=8"
+              "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=8"
+              "NINFER_KV_CAPACITY=262144"
+              "NINFER_DEVICE_STATE_SLOTS=4"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
@@ -2324,20 +2232,10 @@
         # shape contract (C6x65k default); SHAPES row MEASURED in
         # the 2026-11-14 rerun sweep (see SHAPES comment).
         systemd.services.ninfer-df2-coder390 = {
-          description = "ninfer upstream-0.22.0 Qwen3.8-27B Coder390 (EfficientThink)";
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B Coder390 (EfficientThink)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2.service"
-            "ninfer-df2-abliterated.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
+          conflicts = conflictsFor "ninfer-df2-coder390.service";
           serviceConfig = {
             Type = "simple";
             User = "ayin";
@@ -2380,10 +2278,10 @@
               # the engine runtime reservation (C7/C8 refused at every
               # ctx; old 2026-11-13 C8/C7 boundaries gone with the
               # re-rebase). Champion default = C4x65k.
-              "NINFER_CONCURRENCY=4"
+              "NINFER_CONCURRENCY=2"
               "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=4"
+              "NINFER_KV_CAPACITY=131072"
+              "NINFER_DEVICE_STATE_SLOTS=2"
               "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
             # Same per-shape override contract as ninfer-df2 above.
@@ -2439,418 +2337,193 @@
         # prefix cache instead of the full 15.8-16.2 GiB pin). It is
         # NOT a weights-offload flag: decoding still reads experts
         # from VRAM (97.4% frames resident per the card). Restored.
+        systemd.services.ninfer-df2-qad = {
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B NVFP4 QAD MTP3";
+          after = ["network-online.target"];
+          wants = ["network-online.target"];
+          conflicts = conflictsFor "ninfer-df2-qad.service";
+          serviceConfig = {
+            Type = "simple";
+            User = "ayin";
+            WorkingDirectory = ninferRootFork;
+            ExecCondition = pkgs.writeShellScript "ninfer-df2-qad-boot-gate" ''
+              i=0
+              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+                i=$((i+1)); [ $i -gt 60 ] && exit 1
+                sleep 1
+              done
+              echo "7c62491a31ce950f8ad2053861f03843dd1c75064028ab2e072607b6a8dadcb1  ${ninferRootFork}/models/qwen3_8_27b_nvfp4_qad.ninfer" \
+                | ${pkgs.coreutils}/bin/sha256sum -c -
+            '';
+            Environment = let
+              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+            in [
+              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils pkgs.gnused pkgs.gnugrep]}"
+              "NINFER_HOT_EMBEDDING_ROWS=0"
+              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+              "LD_LIBRARY_PATH=${ld}"
+              "NINFER_SPEC=mtp"
+              "NINFER_DRAFT_TOKENS=3"
+              "NINFER_HOST=0.0.0.0"
+              "NINFER_PORT=${toString ninferPort}"
+              "NINFER_FALLBACK=off"
+              "NINFER_MODEL_ID=qwen3.8-27b-qad"
+              "NINFER_CONCURRENCY=4"
+              "NINFER_CONTEXT=65536"
+              "NINFER_KV_CAPACITY=262144"
+              "NINFER_DEVICE_STATE_SLOTS=4"
+              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
+            ];
+            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-qad.env";
+            ExecStart = pkgs.writeShellScript "ninfer-df2-qad-start" ''
+              export NINFER_MODEL="${ninferRootFork}/models/qwen3_8_27b_nvfp4_qad.ninfer"
+              exec ${ninferRootFork}/run.sh qwen38-27b tuned
+            '';
+            MemoryHigh = "10G";
+            MemoryMax = "12G";
+            Restart = "on-failure";
+            RestartSec = "10s";
+            TimeoutStopSec = "5min";
+            ProtectHome = true;
+            ProtectSystem = "strict";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+          };
+        };
+
+        systemd.services.ninfer-qwen4-gsq-q3k = mkQwen4AllService {
+          unitName = "ninfer-qwen4-gsq-q3k";
+          modelId = "qwen4-35b-a3b-gsq-q3k";
+          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO Q3_K (BF16 n-gram)";
+          modelFile = "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer";
+          sha256 = "228bd41d1e7f206c9c98d9ee6d92b07548285239f0ef25f3c93ad05fefb17b00";
+          conc = 4;
+          ctx = 65536;
+        };
+        systemd.services.ninfer-qwen4-gsq-q3k-looped = mkQwen4AllService {
+          unitName = "ninfer-qwen4-gsq-q3k-looped";
+          modelId = "qwen4-35b-a3b-gsq-q3k-looped";
+          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO Q3_K Looped (BF16 n-gram)";
+          modelFile = "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer";
+          sha256 = "228bd41d1e7f206c9c98d9ee6d92b07548285239f0ef25f3c93ad05fefb17b00";
+          conc = 4;
+          ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
+        };
+        systemd.services.ninfer-qwen4-ud-iq4xs = mkQwen4AllService {
+          unitName = "ninfer-qwen4-ud-iq4xs";
+          modelId = "qwen4-35b-a3b-ud-iq4xs";
+          description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS (BF16 n-gram)";
+          modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
+          sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
+          conc = 2;
+          ctx = 65536;
+        };
+        systemd.services.ninfer-qwen4-ud-iq4xs-looped = mkQwen4AllService {
+          unitName = "ninfer-qwen4-ud-iq4xs-looped";
+          modelId = "qwen4-35b-a3b-ud-iq4xs-looped";
+          description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS Looped (BF16 n-gram)";
+          modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
+          sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
+          conc = 1;
+          ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
+        };
         systemd.services.ninfer-qwen4-iq3xxs-uncensored = mkQwen4AllService {
           unitName = "ninfer-qwen4-iq3xxs-uncensored";
           modelId = "qwen4-35b-a3b-iq3xxs-uncensored";
           description = "ninfer-all Qwen4-35B-A3B GSQ-RCO IQ3_XXS Uncensored (BF16 n-gram)";
           modelFile = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer";
           sha256 = "bbcb5eb33261278e528545b193057efe8d8e542eda5c921015bea70895c9176a";
-          conc = 4;
+          conc = 8;
           ctx = 65536;
         };
-        systemd.services.ninfer-qwen4-looped = mkQwen4AllService {
-          unitName = "ninfer-qwen4-looped";
-          modelId = "qwen4-35b-a3b-looped";
-          description = "ninfer-all Qwen4-35B-A3B Looped IQ3_XXS Uncensored (BF16 n-gram)";
+        systemd.services.ninfer-qwen4-iq3xxs-uncensored-looped = mkQwen4AllService {
+          unitName = "ninfer-qwen4-iq3xxs-uncensored-looped";
+          modelId = "qwen4-35b-a3b-iq3xxs-uncensored-looped";
+          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO IQ3_XXS Uncensored Looped (BF16 n-gram)";
           modelFile = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer";
           sha256 = "bbcb5eb33261278e528545b193057efe8d8e542eda5c921015bea70895c9176a";
           conc = 4;
           ctx = 65536;
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
         };
-        # 9.5 GB ternary artifact, switched to with `ninfer Ternary-Bonsai-2-27B`.
-        # MTP spec (the shape swept 2026-11-11: C8 holds at every
-        # context, 9704-14166 MiB peaks); user-pruned SHAPES keeps only
-        # the 8x262144 champion cell, so the CLI default here is C8 at
-        # DEFAULT_CTX with the unit Environment below pinning C8x65536.
-        systemd.services.bonsai2 = {
-          description = "ninfer upstream-0.22.0 Ternary Bonsai 2 27B MTP";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = [
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-df2-abliterated.service"
-            "bonsai2-abliterated.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            # Same GPU wait gate as the Qwen units (thunderbolt eGPU
-            # enumerates late), then artifact hash verify (manifest
-            # 975126774d7e1f9ffa36b654c0a6fc0db42c773ba4dd5f1196a9ddc6a46d4634).
-            ExecCondition = pkgs.writeShellScript "bonsai2-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-              echo "975126774d7e1f9ffa36b654c0a6fc0db42c773ba4dd5f1196a9ddc6a46d4634  ${ninferRootFork}/models/bonsai2_27b.ninfer" \
-                | ${pkgs.coreutils}/bin/sha256sum -c -
-            '';
-            Environment = let
-              # 2026-11-28 swap: the old v0.17.2-era zstd store pin is
-              # gone — the fork binary carries its deps via Nix RPATHs
-              # (whether it still links libzstd is decided by its own
-              # pinned nixpkgs closure; see ninferLibs comment).
-              ld = lib.concatStringsSep ":" ninferLibs;
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=mtp"
-              "NINFER_DRAFT_TOKENS=3"
-              "NINFER_HOST=0.0.0.0"
-              "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_CONCURRENCY=8"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=8"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
-              # Belt over the shim's --host-context-mib 0 clamp: the
-              # fork's tuned profile defaults this to 8192 MiB pinned
-              # host RAM, the oomd killer shape from 2026-10-08.
-              # 0 = everything on card.
-              "NINFER_HOST_CONTEXT_MIB=0"
-              "NINFER_MODEL_ID=Ternary-Bonsai-2-27B"
-            ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-bonsai2.env";
-            ExecStart = pkgs.writeShellScript "bonsai2-start" ''
-              # run.sh validates model keys against its bundled list
-              # (qwen38-27b/qwen36-35b-a3b only) BEFORE honoring
-              # NINFER_MODEL, so pass the qwen38-27b key and override
-              # the artifact — the exact invocation the 2026-11-11
-              # VRAM sweep verified for the ternary weights.
-              export NINFER_MODEL="${ninferRootFork}/models/bonsai2_27b.ninfer"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
-            '';
-            # Measured worst case 14166 MiB device + engine RSS; the
-            # 10G/12G host walls are the second belt after the shim.
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            ProtectHome = true;
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
-        };
 
-        # Ternary Bonsai 2 27B Heretic, CLI id Ternary-Bonsai-2-27B-Heretic-Abliterated
-        # (port 8092), on-demand. Same fork engine (0.21.0 serves ternary
-        # bonsai2 natively) + shape contract
-        # as bonsai2 (MTP3, C8x65536 default, 8x262144 champion); the
-        # only delta is the artifact (Heretic LoRA baked into the
-        # ternary codes, recipe bonsai2_27b_ternary — see the model
-        # pin comment). The 2026-11-28 engine swap removed the old
-        # "MUST stay on 0.17.2" constraint — 0.21.0 has the ternary
-        # t2_g128_fp16 reader the 0.15.0 engine lacked.
-        systemd.services.bonsai2-abliterated = {
-          description = "ninfer upstream-0.22.0 Ternary Bonsai 2 27B Heretic MTP";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = [
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-df2-abliterated.service"
-            "bonsai2.service"
-            "ninfer-inkling.service"
-            "ninfer-inkling-abliterated.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            # Same GPU wait gate, then artifact hash verify (HF LFS oid
-            # = repo SHA256SUMS line, audited 2026-11-11).
-            ExecCondition = pkgs.writeShellScript "bonsai2-abliterated-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-              echo "99f94f44bed48892b7c5e1c4dc8349e0db8b4b44d2bd8ad7cd438cfc181de2fd  ${ninferRootFork}/models/bonsai2_27b_heretic.ninfer" \
-                | ${pkgs.coreutils}/bin/sha256sum -c -
-            '';
-            Environment = let
-              # Identical ldd set to bonsai2 (fork engine, RPATH-only).
-              ld = lib.concatStringsSep ":" ninferLibs;
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=mtp"
-              "NINFER_DRAFT_TOKENS=3"
-              "NINFER_HOST=0.0.0.0"
-              "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_CONCURRENCY=8"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-              "NINFER_DEVICE_STATE_SLOTS=8"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
-              # Belt over the shim's --host-context-mib 0 clamp (see
-              # bonsai2 unit).
-              "NINFER_HOST_CONTEXT_MIB=0"
-              "NINFER_MODEL_ID=Ternary-Bonsai-2-27B-Heretic-Abliterated"
-            ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-bonsai2-abliterated.env";
-            ExecStart = pkgs.writeShellScript "bonsai2-abliterated-start" ''
-              # run.sh validates model keys (qwen38-27b/qwen36-35b-a3b
-              # only) BEFORE honoring NINFER_MODEL — pass the
-              # qwen38-27b key and override the artifact (same
-              # invocation as the bonsai2 unit).
-              export NINFER_MODEL="${ninferRootFork}/models/bonsai2_27b_heretic.ninfer"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
-            '';
-            # Sibling artifact measured 14166 MiB device peak at
-            # C8x262144; identical walls as bonsai2.
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            ProtectHome = true;
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
+        systemd.services.bonsai2 = mkBonsaiAllService {
+          unitName = "bonsai2";
+          modelId = "bonsai2-27b";
+          description = "ninfer-all Ternary Bonsai 2 27B PQ2_0";
+          modelFile = "Ternary-Bonsai-2-27B-ninfer-v3.ninfer";
+          sha256 = "cdc4810b0ff17c40d0f62cf214b6e0bcd08346e9eb05ca53371507037793c14a";
+          conc = 8;
+          ctx = 65536;
         };
-
-        # Inkling-2-Mini (port 8092), on-demand (2026-11-21): ninfer-all
-        # sm86 build + WaveCut UD-IQ4_XS v3 artifact. C1 x 64K = the
-        # upstream reference recipe (DSpark drafts a single request).
-        # --no-prefix-reuse mirrors the 2026-10 benchmark decision
-        # (engines.py ninfer-all-b2: the default prefix cache pins
-        # host RAM this 15 GiB box does not have — mandatory, "not
-        # cosmetic"). DSpark 3 drafts self-select at C1 (cli.md --spec
-        # default for Inkling 2 artifacts carrying their drafter);
-        # --vision loads the bundled tower for image input. KV dtype is
-        # mxfp8 (engine default for Inkling 2; measured 20.7 KiB/token
-        # 2026-11-23), --kv-capacity is a SHARED pool in tokens: for
-        # C>1 shapes it must cover conc×ctx or lanes lose admission
-        # (start script multiplies below).
-        systemd.services.ninfer-inkling = {
-          description = "ninfer-all Inkling-2-Mini (looped MoE, DSpark)";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-df2-abliterated.service"
-            "ninfer-df2-coder390.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootAll;
-            # Same GPU wait gate as the other units (thunderbolt eGPU
-            # enumerates late), then artifact hash verify (HF LFS oid).
-            ExecCondition = pkgs.writeShellScript "ninfer-inkling-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-              echo "a4a1bbfbdc1150cecc9df2bc12ae87c076330bff81579e243e7875115329bb54  ${ninferInklingModel}" \
-                | ${pkgs.coreutils}/bin/sha256sum -c -
-            '';
-            Environment = let
-              # The archive self-contains its CUDA runtime
-              # (backends/cuda13.4); the pins cover the four libraries
-              # the Debian 13 build keeps dynamic: libcuda (driver),
-              # libcurl.so.4 (the proven GLIBC-safe 8.7.1 pin),
-              # libstdc++/libgcc_s (cc runtime), libz.
-              ld = lib.concatStringsSep ":" [
-                "/run/opengl-driver/lib"
-                "/nix/store/36kr91f8s509z2r8hqvpayw5bqyqgyzr-curl-8.7.1/lib"
-                "${pkgs.stdenv.cc.cc.lib}/lib"
-                "${pkgs.zlib}/lib"
-              ];
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_MODEL_ID=inkling-2-mini"
-              # Shape contract: the CLI writes these into
-              # shape-ninfer-inkling.env; defaults = reference recipe.
-              "NINFER_CONCURRENCY=1"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-            ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-inkling.env";
-            ExecStart = pkgs.writeShellScript "ninfer-inkling-start" ''
-              exec ${ninferRootAll}/ninfer-serve ${ninferInklingModel} \
-                --model-id inkling-2-mini \
-                --host 0.0.0.0 --port ${toString ninferPort} \
-                --max-context "''$NINFER_CONTEXT" \
-                --kv-capacity "''$((NINFER_CONCURRENCY * NINFER_KV_CAPACITY))" \
-                --max-concurrency "''$NINFER_CONCURRENCY" \
-                --vision \
-                --no-prefix-reuse
-            '';
-            # Device-resident weights (15 GiB VRAM); the host walls
-            # stay the sibling belt.
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            ProtectHome = true;
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
+        systemd.services.bonsai2-looped = mkBonsaiAllService {
+          unitName = "bonsai2-looped";
+          modelId = "bonsai2-27b-looped";
+          description = "ninfer-all Ternary Bonsai 2 27B PQ2_0 Looped";
+          modelFile = "Ternary-Bonsai-2-27B-ninfer-v3.ninfer";
+          sha256 = "cdc4810b0ff17c40d0f62cf214b6e0bcd08346e9eb05ca53371507037793c14a";
+          conc = 4;
+          ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
         };
-
-        # Inkling-2-Mini ABLITERATED (2026-11-30 user request): the SAME
-        # base .ninfer weights as ninfer-inkling plus the satellitedown
-        # per-visit ablation graft (see ninferInklingAblAdapter), served
-        # by the FORK engine — the per-visit ablation loader is
-        # fork-only (fork serving.md "Inkling-2 uncensoring adapters";
-        # ninfer-all's --graft is a different feature, phantom-KV prefill,
-        # which refuses this adapter file). The fork natively loads
-        # Inkling-2. PLAIN DECODE (no --spec): the engine refuses
-        # DSpark drafting together with a graft (2026-12-01 smoke:
-        # serve applies the DSpark CLI defaults under --spec dspark,
-        # the graft loader forces plain decode, and both the off-route
-        # check engine.cpp:304 and the plain-decode check :781 refuse
-        # the orphaned draft options; the official adapter recipe serves
-        # without --spec). C1-ONLY: the engine refuses --max-concurrency
-        # above 1 together with --graft (serving.md:2802) — the shape
-        # env is clamped to 1 and the shape table keeps C1 cells only.
-        # Every request runs the graft (--default-graft).
-        # Direct ninfer-serve (no run.sh profile: the fork ships no
-        # inkling profile), same flag style as the base inkling unit.
-        systemd.services.ninfer-inkling-abliterated = {
-          description = "Inkling-2-Mini Abliterated (fork engine, ablation graft, plain decode)";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = [
-            "bonsai2.service"
-            "bonsai2-abliterated.service"
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "ninfer-df2-abliterated.service"
-            "ninfer-df2-coder390.service"
-            "ninfer-inkling.service"
-            "ninfer-qwen4-iq3xxs-uncensored.service"
-            "ninfer-qwen4-looped.service"
-          ];
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "ninfer-inkling-abl-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-              echo "a4a1bbfbdc1150cecc9df2bc12ae87c076330bff81579e243e7875115329bb54  ${ninferInklingModel}" \
-                | ${pkgs.coreutils}/bin/sha256sum -c -
-            '';
-            Environment = let
-              # Fork binaries: only libcuda/libnvidia-ml come from
-              # /run/opengl-driver (see the 2026-11-28 header entry); the
-              # curl/stdc++/zlib pins were the ALL engine's.
-              ld = "/run/opengl-driver/lib";
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_MODEL_ID=inkling-2-mini-abliterated"
-              # Shape contract: C1-only (graft cap). The CLI writes the
-              # shape env; defaults = the base unit's reference recipe.
-              "NINFER_CONCURRENCY=1"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=65536"
-            ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-inkling-abliterated.env";
-            ExecStart = pkgs.writeShellScript "ninfer-inkling-abl-start" ''
-              exec ${ninferRootFork}/ninfer-serve ${ninferInklingModel} \
-                --model-id inkling-2-mini-abliterated \
-                --host 0.0.0.0 --port ${toString ninferPort} \
-                --max-context "''$NINFER_CONTEXT" \
-                --kv-capacity "''$((NINFER_CONCURRENCY * NINFER_KV_CAPACITY))" \
-                --max-concurrency 1 \
-                --graft abliterated=${ninferInklingAblAdapter} \
-                --default-graft abliterated \
-                --vision \
-                --no-prefix-reuse
-            '';
-            # Same walls as the base inkling unit (C1 shapes stay well
-            # under them; the belt covers a stale env file).
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            ProtectHome = true;
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
+        systemd.services.bonsai2-abliterated = mkBonsaiAllService {
+          unitName = "bonsai2-abliterated";
+          modelId = "bonsai2-27b-abliterated";
+          description = "ninfer-all Ternary Bonsai 2 27B Heretic Abliterated";
+          modelFile = "bonsai2_27b_heretic.ninfer";
+          sha256 = "99f94f44bed48892b7c5e1c4dc8349e0db8b4b44d2bd8ad7cd438cfc181de2fd";
+          conc = 8;
+          ctx = 65536;
         };
-
+        systemd.services."bonsai2.5" = mkBonsaiAllService {
+          unitName = "bonsai2.5";
+          modelId = "bonsai2.5-27b";
+          description = "ninfer-all Ternary Bonsai 2.5 27B PTQ1_0";
+          modelFile = "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer";
+          sha256 = "76cc0056489a279d046b0395deaa6840ad4ca1757dfd509c915e84c2d64237ed";
+          conc = 8;
+          ctx = 65536;
+        };
+        systemd.services."bonsai2.5-looped" = mkBonsaiAllService {
+          unitName = "bonsai2.5-looped";
+          modelId = "bonsai2.5-27b-looped";
+          description = "ninfer-all Ternary Bonsai 2.5 27B PTQ1_0 Looped";
+          modelFile = "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer";
+          sha256 = "76cc0056489a279d046b0395deaa6840ad4ca1757dfd509c915e84c2d64237ed";
+          conc = 8;
+          ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
+        };
+        systemd.services."bonsai2.5-pq2" = mkBonsaiAllService {
+          unitName = "bonsai2.5-pq2";
+          modelId = "bonsai2.5-27b-pq2";
+          description = "ninfer-all Ternary Bonsai 2.5 27B PQ2_0";
+          modelFile = "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          sha256 = "476ed21eb4c0a99fee491eff111257d00514188c3e304a7b1fef7fd5941dc6b7";
+          conc = 8;
+          ctx = 65536;
+        };
+        systemd.services."bonsai2.5-pq2-looped" = mkBonsaiAllService {
+          unitName = "bonsai2.5-pq2-looped";
+          modelId = "bonsai2.5-27b-pq2-looped";
+          description = "ninfer-all Ternary Bonsai 2.5 27B PQ2_0 Looped";
+          modelFile = "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          sha256 = "476ed21eb4c0a99fee491eff111257d00514188c3e304a7b1fef7fd5941dc6b7";
+          conc = 4;
+          ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
+        };
+        systemd.services."bonsai2.5-pq2-abliterated" = mkBonsaiAllService {
+          unitName = "bonsai2.5-pq2-abliterated";
+          modelId = "bonsai2.5-27b-pq2-abliterated";
+          description = "ninfer-all Ternary Bonsai 2.5 27B Heretic PQ2_0";
+          modelFile = "Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer";
+          sha256 = "9012507628c44ef95daea87106fa6ee43fa3642a25ded5aadabfe28b5f2aec1d";
+          conc = 8;
+          ctx = 65536;
+        };
         # Tailscale firewall: open single ninfer port (:8092).
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
           ninferPort
