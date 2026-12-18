@@ -37,9 +37,9 @@
   lib,
   ...
 }: let
-  version = "0.7.32";
-  srcHash = "sha256-oNE+gl57KzOmWl86P6lFy/Zf+d4Kdgr1ah43GrR9aco=";
-  npmDepsHash = "sha256-SbbtKkYnL+8TlmhvX2yzx4VxTcfxosR02cLoTc/IxbQ=";
+  version = "0.8.0";
+  srcHash = "sha256-g+fY9jMarICfiZZoVeruJprFIyWjM3Sq2Y3JHglhitU=";
+  npmDepsHash = "sha256-E8qc3Qe/J4pH5lIOMy6Dn7350slfgdvnui3uO+knDIM=";
 in {
   den.aspects.apps.openrig = {
     homeManager = {
@@ -90,13 +90,17 @@ in {
         # and no network access beyond the FOD are needed.
         dontNpmBuild = false;
 
-        npmFlags = [
-          # build the four workspaces (daemon, ui, cli, tui) from the root
-          "--workspace=packages/daemon"
-          "--workspace=packages/ui"
-          "--workspace=packages/cli"
-          "--workspace=packages/tui"
-        ];
+        # build the workspaces in dependency order matching scripts/build-package.sh
+        buildPhase = ''
+          runHook preBuild
+          npm run build -w packages/work-rules
+          npm run build -w packages/daemon
+          npm run build -w packages/ui
+          npm run build -w packages/studio
+          npm run build -w packages/cli
+          npm run build -w packages/tui
+          runHook postBuild
+        '';
 
         # esbuild (vite 6's bundler for the ui workspace) runs its install
         # script during `npm rebuild`; it only validates the platform
@@ -128,15 +132,32 @@ in {
           # from the tag tarball there is no commit, so keep the compile-time
           # stubs (packages/*/src/build-info.ts) — `rig --version` reads the
           # package.json version either way.
-          rm -rf packages/cli/daemon packages/cli/ui packages/cli/tui
+          rm -rf packages/cli/daemon packages/cli/ui packages/cli/tui packages/cli/work-rules packages/cli/studio
 
-          mkdir -p packages/cli/daemon/dist packages/cli/ui/dist packages/cli/tui/dist
+          mkdir -p packages/cli/daemon/dist packages/cli/ui/dist packages/cli/tui/dist packages/cli/work-rules/dist
           cp -r packages/daemon/dist/.      packages/cli/daemon/dist/
           cp -r packages/daemon/assets/.    packages/cli/daemon/assets/
           cp -r packages/daemon/specs/.     packages/cli/daemon/specs/
           cp -r packages/daemon/policies/.  packages/cli/daemon/policies/
           cp -r packages/ui/dist/.          packages/cli/ui/dist/
           cp -r packages/tui/dist/.         packages/cli/tui/dist/
+          cp -r packages/work-rules/dist/.  packages/cli/work-rules/dist/
+
+          # Studio UI + release bundle (matching scripts/build-package.sh)
+          node --input-type=module -e '
+            import { cp } from "node:fs/promises";
+            import { relative, sep } from "node:path";
+            const [from, to] = process.argv.slice(1);
+            const left = new Set(["test", "e2e", "node_modules"]);
+            await cp(from, to, {
+              recursive: true,
+              verbatimSymlinks: true,
+              filter: (source) => !left.has(relative(from, source).split(sep)[0]),
+            });
+          ' packages/studio packages/cli/studio
+          node scripts/build-studio-release.mjs \
+            --out packages/cli/daemon/assets/studio \
+            --core-version ${version}
 
           # context-packs are GENERATED at package time by
           # scripts/generate-context-packs.mjs (never committed). Running
@@ -145,8 +166,8 @@ in {
           node scripts/generate-context-packs.mjs --version=${version}
           cp -r packages/daemon/context-packs packages/cli/daemon/context-packs
 
-          # the daemon imports @openrig/daemon/<subpath>, which is not
-          # published; rewrite to the shipped daemon/dist copy (fails the
+          # the daemon imports @openrig/daemon/<subpath> and @openrig/work-rules/<subpath>,
+          # which are not published; rewrite to the shipped dist copies (fails the
           # build on any unmapped specifier — upstream's own gate).
           node scripts/rewrite-daemon-imports.mjs
 
@@ -157,40 +178,45 @@ in {
             packages/cli/daemon/assets/plugins/openrig-codex
 
           # the upstream substance-surfaces inventory of the staged roots
-          echo '{"schemaVersion":1,"roots":["daemon/assets","daemon/context-packs","daemon/policies","daemon/specs"]}' \
+          echo '{"schemaVersion":1,"roots":["daemon/assets","daemon/context-packs","daemon/policies","daemon/specs","studio"]}' \
             > packages/cli/daemon/substance-surfaces.json
 
           mkdir -p packages/cli/daemon/docs
           cp -r docs/reference/. packages/cli/daemon/docs/reference/
 
           # Install the assembled package (root manifest + cli + bundled
-          # daemon/ui/tui) into $out/lib/node_modules/@openrig/cli.
+          # daemon/ui/tui/work-rules/studio) into $out/lib/node_modules/@openrig/cli.
           local packageOut=$out/lib/node_modules/@openrig/cli
           mkdir -p "$packageOut"
           cp package.json "$packageOut/"
           cp LICENSE "$packageOut/" 2>/dev/null || true
           # the cli workspace IS the package root the bins resolve from;
           # copy its compiled dist + bundled siblings + mcp entrypoints.
-          cp -r packages/cli/dist/.  "$packageOut/dist/"
-          cp -r packages/cli/daemon  "$packageOut/daemon"
-          cp -r packages/cli/ui      "$packageOut/ui"
-          cp -r packages/cli/tui     "$packageOut/tui"
-          cp packages/cli/mcp.js     "$packageOut/mcp.js"
-          cp packages/cli/mcp.d.ts   "$packageOut/mcp.d.ts"
+          cp -r packages/cli/dist/.     "$packageOut/dist/"
+          cp -r packages/cli/daemon     "$packageOut/daemon"
+          cp -r packages/cli/ui         "$packageOut/ui"
+          cp -r packages/cli/tui        "$packageOut/tui"
+          cp -r packages/cli/work-rules "$packageOut/work-rules"
+          cp -r packages/cli/studio     "$packageOut/studio"
+          cp packages/cli/mcp.js        "$packageOut/mcp.js"
+          cp packages/cli/mcp.d.ts      "$packageOut/mcp.d.ts"
           # node_modules from the `npm ci --ignore-scripts` step: bare
           # imports resolve from here, and better-sqlite3 ships its
           # prebuilt prebuilds/linux-x64.node inside (copied verbatim —
           # verified to load under this host's Nix glibc; see header).
-          # npm linked the four @openrig/* workspaces into it as relative
+          # npm linked the @openrig/* workspaces into it as relative
           # symlinks to ../../packages/*; the compiled dist no longer
-          # imports @openrig/daemon (rewrite above) and the published npm
-          # package never ships them, so remove the symlinks instead of
-          # dragging the whole workspaces tree into the store path.
+          # imports @openrig/daemon or @openrig/work-rules (rewrite above)
+          # and the published npm package never ships them, so remove the
+          # workspace symlinks instead of dragging the whole workspaces tree
+          # into the store path.
           cp -r node_modules         "$packageOut/node_modules"
-          rm "$packageOut"/node_modules/@openrig/cli \
-             "$packageOut"/node_modules/@openrig/daemon \
-             "$packageOut"/node_modules/@openrig/ui \
-             "$packageOut"/node_modules/@openrig/tui
+          rm -f "$packageOut"/node_modules/@openrig/cli \
+                "$packageOut"/node_modules/@openrig/daemon \
+                "$packageOut"/node_modules/@openrig/ui \
+                "$packageOut"/node_modules/@openrig/tui \
+                "$packageOut"/node_modules/@openrig/work-rules \
+                "$packageOut"/node_modules/@openrig/studio-ui
           rmdir "$packageOut/node_modules/@openrig" 2>/dev/null || true
 
           # bin/rig + bin/openrig-tui (package.json "bin"), as executables
