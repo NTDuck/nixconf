@@ -266,6 +266,23 @@
         ln -s ${ninferQwen4LoopAdapter} $out/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer
       '';
 
+      # Muse's v4 artifacts require 2026-12-19.6 or later. Keep this runtime
+      # separate so adding Muse doesn't upgrade the existing WaveCut services.
+      engineVersionMuse = "2026-12-20.4";
+      ninferMuseTarball = pkgs.fetchurl {
+        url = "https://github.com/iamwavecut/ninfer-all/releases/download/${engineVersionMuse}/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-dcd4439171fc.tar.zst.001";
+        hash = "sha256-KzH5XLQSGvcYxQlGD8/m+QBNCV4m4gRX943k/Ib3zag=";
+      };
+      ninferRootMuse = pkgs.runCommand "ninfer-all-muse-${engineVersionMuse}" {
+        nativeBuildInputs = [pkgs.zstd];
+      } ''
+        mkdir -p "$out"
+        tar --zstd -xf ${ninferMuseTarball} -C "$out" --strip-components=1
+        cd "$out"
+        sha256sum -c SHA256SUMS.txt --quiet
+        test -x ninfer-serve
+      '';
+
       # Ternary Bonsai 2 27B: 2.125-bit quant of Qwen3.8-27B, 9.52 GB
       # (6.7 GiB weights). Manifest hash from the release README
       # (WarlaxZ/Ternary-Bonsai-2-27B-NInfer-3090, verified locally with
@@ -309,6 +326,9 @@
       ninferQwen4Iq4xsModel = fetchHf "WaveCut/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-all" "4236d97bc763" "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer" "sha256-J9RPEv8E9mCTkf7ZiCQIrqYGRPdiPPAZjUUcuhdCDkg=";
       ninferQwen4Iq3xxsUncensoredModel = fetchHf "WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-NInfer-v3" "fe397664f3117eb6dba881b054ac472056960390" "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer" "sha256-u8teszJhJ45ShUWxkwV+/o2OVC7aXJIQFb6nCJXJF2o=";
       ninferQwen4LoopAdapter = fetchHf "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3" "5e13a90626745128c0ba05af38695dee8b14ed58" "Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer" "sha256-dLZ4rHtoNwV55zL0H3I53mDtVtbseArWcbEO9BmOOAc=";
+
+      ninferMuseModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-NVFP4-NInfer-all" "b32b6fe6d142c19a99ed9be2dd739769bdecb654" "Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer" "sha256-gjPyStfD5sNXL3jLSUai+PjCsSQmq1ch457wj8Dehto=";
+      ninferMuseAblModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-Uncensored-NVFP4-NInfer-all" "f3463a1fc5a5bb2833ae9251cc9783b68547a7d9" "Muse-Glimmer-1.5-30B-Uncensored-NVFP4-ninferall-v4.ninfer" "sha256-a+vxk99oCKDQ1QD1feqxluTRzTI8DhC/duLYIB3rk00=";
 
       # 2026-11-11 QWEN3.8-27B-ABLITERATED: locally converted from
       # huihui-ai/Huihui-Qwen3.8-27B-abliterated (bf16, 18 shards) with
@@ -431,6 +451,8 @@
         "qwen4-35b-a3b-ud-iq4xs-looped|4x16k,2x32k,1x65k"
         "qwen4-35b-a3b-iq3xxs-uncensored|32x16k,16x32k,8x65k,4x131k,2x262k"
         "qwen4-35b-a3b-iq3xxs-uncensored-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
+        "muse-glimmer-1.5|1x65k,1x131k"
+        "muse-glimmer-1.5-abliterated|1x65k,1x131k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -565,6 +587,8 @@
             "qwen4-35b-a3b-ud-iq4xs-looped|Qwen4-35B-A3B-UD-IQ4_XS-Looped|ninfer-qwen4-ud-iq4xs-looped.service|${toString ninferPort}"
             "qwen4-35b-a3b-iq3xxs-uncensored|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored|ninfer-qwen4-iq3xxs-uncensored.service|${toString ninferPort}"
             "qwen4-35b-a3b-iq3xxs-uncensored-looped|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-Looped|ninfer-qwen4-iq3xxs-uncensored-looped.service|${toString ninferPort}"
+            "muse-glimmer-1.5|Muse Glimmer 1.5 30B NVFP4|ninfer-muse-glimmer-1.5.service|${toString ninferPort}"
+            "muse-glimmer-1.5-abliterated|Muse Glimmer 1.5 30B NVFP4 (Abliterated)|ninfer-muse-glimmer-1.5-abliterated.service|${toString ninferPort}"
           )
 
           SHAPES=(
@@ -587,6 +611,9 @@
             "qwen4-35b-a3b-ud-iq4xs-looped|16384:1:22660:133,16384:2:22996:100,16384:4:23968:45,32768:1:23012:138,32768:2:23282:94,65536:1:23714:127"
             "qwen4-35b-a3b-iq3xxs-uncensored|16384:1:19616:177,16384:2:18314:162,16384:4:19106:79,16384:8:20692:96,16384:16:22752:29,16384:32:23600:14,32768:1:22108:212,32768:2:18720:164,32768:4:19920:83,32768:8:22320:105,32768:16:22594:24,65536:1:22512:204,65536:2:19534:159,65536:4:21548:81,65536:8:23446:66,131072:1:21042:195,131072:2:21164:147,131072:4:23658:76,262144:1:22672:187,262144:2:23272:134"
             "qwen4-35b-a3b-iq3xxs-uncensored-looped|16384:1:21330:139,16384:2:19578:110,16384:4:20968:49,16384:8:22908:61,16384:16:22914:14,32768:1:21680:154,32768:2:20280:106,32768:4:22374:47,32768:8:23110:42,65536:1:22384:131,65536:2:21686:92,65536:4:23512:43,131072:1:22118:134,131072:2:22826:98,262144:1:23258:148"
+            # Upstream fit, not a local throughput measurement.
+            "muse-glimmer-1.5|65536:1:0:0,131072:1:0:0"
+            "muse-glimmer-1.5-abliterated|65536:1:0:0,131072:1:0:0"
           )
           DEFAULT_CTX=65536
           DEFAULT_CONC=4
@@ -600,6 +627,7 @@
               qwen4-35b-a3b-iq3xxs-uncensored) echo "8x65536" ;;
               qwen4-35b-a3b-ud-iq4xs) echo "2x65536" ;;
               qwen4-35b-a3b-ud-iq4xs-looped) echo "1x65536" ;;
+              muse-glimmer-1.5|muse-glimmer-1.5-abliterated) echo "1x131072" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -692,10 +720,12 @@
             local first=1 out=""
             for pair in ''${specs//,/ }; do
               IFS=':' read -r ctxv c peak tps <<< "$pair"
-              tps="''${tps:-0}"
               [ "$first" = 1 ] || out+=","
-              printf -v tps_str "(%03dt/s)" "$tps"
-              out+="''${c}x$((ctxv / 1000))k''$tps_str"
+              out+="''${c}x$((ctxv / 1000))k"
+              if [ "''${tps:-0}" -gt 0 ]; then
+                printf -v tps_str "(%03dt/s)" "$tps"
+                out+="''$tps_str"
+              fi
               first=0
             done
             echo "$out"
@@ -1149,6 +1179,8 @@
                 "''$(shape_env_for ninfer-qwen4-ud-iq4xs-looped)" \
                 "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored)" \
                 "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored-looped)" \
+                "''$(shape_env_for ninfer-muse-glimmer-1.5)" \
+                "''$(shape_env_for ninfer-muse-glimmer-1.5-abliterated)" \
                 2>/dev/null || true
               return 0
             fi
@@ -1169,7 +1201,11 @@
 
             if [ -z "''$found_svc" ]; then
               echo "error: unknown model ''$target" >&2
-              echo "       available: bonsai2-27b, bonsai2-27b-looped, bonsai2-27b-abliterated, bonsai2.5-27b, bonsai2.5-27b-looped, bonsai2.5-27b-pq2, bonsai2.5-27b-pq2-looped, bonsai2.5-27b-pq2-abliterated, qwen3.8-27b, qwen3.8-27b-abliterated, qwen3.8-27b-coder390, qwen3.8-27b-turbo, qwen3.8-27b-qad, qwen4-35b-a3b-gsq-q3k, qwen4-35b-a3b-gsq-q3k-looped, qwen4-35b-a3b-ud-iq4xs, qwen4-35b-a3b-ud-iq4xs-looped, qwen4-35b-a3b-iq3xxs-uncensored, qwen4-35b-a3b-iq3xxs-uncensored-looped, <nil>" >&2
+              {
+                printf '       available:'
+                for entry in "''${MODELS[@]}"; do printf ' %s,' "''${entry%%|*}"; done
+                printf ' <nil>\n'
+              } >&2
               exit 1
             fi
 
@@ -1199,8 +1235,8 @@
                 shape_ctx="''$(shapes_for "''$canonical" | awk -F'[,:]' -v k="''${BASH_REMATCH[1]}" '
                   { for (i = 1; i < NF; i += 2) if (int($i / 1000) == k) { print $i; exit } }')"
                 if [ -z "''$shape_ctx" ]; then
-                  echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
-                  echo "       measured: ''$(shapes_column "''$canonical")" >&2
+                  echo "error: unsupported shape ''$want_shape for ''$canonical" >&2
+                  echo "       supported: ''$(shapes_column "''$canonical")" >&2
                   return 1
                 fi
               fi
@@ -1215,12 +1251,12 @@
               # whole 1..measured-max range on this MoE model, so it stays
               # a hint — the switch still refuses unmeasured pairs).
               if ! [[ "''$ctx_conc_val" =~ (^|[[:space:]])"''$shape_conc"($|[[:space:]]) ]]; then
-                echo "error: shape ''$want_shape is not a measured shape for ''$canonical" >&2
+                echo "error: unsupported shape ''$want_shape for ''$canonical" >&2
                 local nearest="''$(nearest_conc_for "''$canonical" "''$shape_ctx" "''$shape_conc" 2>/dev/null || true)"
                 if [ -n "''$nearest" ]; then
                   echo "       try: ninfer switch ''$canonical ''${nearest}x''${want_shape#*x}" >&2
                 fi
-                echo "       measured: ''$(shapes_column "''$canonical")" >&2
+                echo "       supported: ''$(shapes_column "''$canonical")" >&2
                 return 1
               fi
               # The override must carry the EXACT requested shape; write it
@@ -1438,7 +1474,7 @@
               do_switch "$2" "''${3:-}"
               ;;
             -v|--version|version)
-              echo "ninfer ${ninferCliVersion} (engine ${engineVersionFork} / ${engineVersionAll})"
+              echo "ninfer ${ninferCliVersion} (engine ${engineVersionFork} / ${engineVersionAll} / Muse all-${engineVersionMuse})"
               ;;
             -h|--help|help)
               echo "usage: ninfer [switch <model-id> [C]x<ctx> | list | active | -v]"
@@ -1512,6 +1548,8 @@
                         'qwen4-35b-a3b-ud-iq4xs-looped'
                         'qwen4-35b-a3b-iq3xxs-uncensored'
                         'qwen4-35b-a3b-iq3xxs-uncensored-looped'
+                        'muse-glimmer-1.5'
+                        'muse-glimmer-1.5-abliterated'
                         '\<nil\>'
                         'nil'
                       )
@@ -1589,7 +1627,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
+                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped muse-glimmer-1.5 muse-glimmer-1.5-abliterated <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1629,6 +1667,8 @@
                     complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
                     complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
+                    complete -c ninfer -n "__fish_use_subcommand; or __fish_seen_subcommand_from switch" \
+                      -a "muse-glimmer-1.5 muse-glimmer-1.5-abliterated"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -1658,6 +1698,8 @@
         "ninfer-qwen4-ud-iq4xs-looped.service"
         "ninfer-qwen4-iq3xxs-uncensored.service"
         "ninfer-qwen4-iq3xxs-uncensored-looped.service"
+        "ninfer-muse-glimmer-1.5.service"
+        "ninfer-muse-glimmer-1.5-abliterated.service"
       ];
       conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
 
@@ -1823,6 +1865,51 @@
           PrivateTmp = true;
         };
       };
+
+      mkMuseService = modelId: description: model: let
+        unitName = "ninfer-${modelId}";
+      in {
+        inherit description;
+        after = ["network-online.target"];
+        wants = ["network-online.target"];
+        conflicts = conflictsFor "${unitName}.service";
+        serviceConfig = {
+          Type = "simple";
+          User = "ayin";
+          WorkingDirectory = ninferRootMuse;
+          ExecCondition = pkgs.writeShellScript "${unitName}-boot-gate" ''
+            i=0
+            until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+              i=$((i+1)); [ "$i" -gt 60 ] && exit 1
+              ${pkgs.coreutils}/bin/sleep 1
+            done
+          '';
+          Environment = [
+            "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+            "LD_LIBRARY_PATH=${lib.concatStringsSep ":" ninferLibs}"
+            "NINFER_CONTEXT=131072"
+          ];
+          EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
+          # WaveCut's DFlash2 maps 197 MiB of selector codebooks into host RAM.
+          # Keep this text-only profile on device with drafting disabled.
+          ExecStart = pkgs.writeShellScript "${unitName}-start" ''
+            exec ${ninferRootMuse}/ninfer-serve ${model} \
+              --host 0.0.0.0 --port ${toString ninferPort} --model-id ${modelId} \
+              --max-concurrency 1 --max-context "$NINFER_CONTEXT" \
+              --embedding-residency device --host-cache-mib 0 \
+              --spec none --lookup-ngram 0 --structured-output
+          '';
+          MemoryHigh = "10G";
+          MemoryMax = "12G";
+          Restart = "on-failure";
+          RestartSec = "10s";
+          TimeoutStopSec = "5min";
+          ProtectHome = true;
+          ProtectSystem = "strict";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+        };
+      };
     in {
       specialisation.homelab.configuration = {
         environment.systemPackages = [ninfer];
@@ -1897,6 +1984,7 @@
                 qwen4-35b-a3b-ud-iq4xs-looped) svc=ninfer-qwen4-ud-iq4xs-looped.service ;;
                 qwen4-35b-a3b-iq3xxs-uncensored) svc=ninfer-qwen4-iq3xxs-uncensored.service ;;
                 qwen4-35b-a3b-iq3xxs-uncensored-looped) svc=ninfer-qwen4-iq3xxs-uncensored-looped.service ;;
+                muse-glimmer-1.5|muse-glimmer-1.5-abliterated) svc="ninfer-$mid.service" ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -2448,6 +2536,11 @@
           ctx = 65536;
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
         };
+
+        systemd.services."ninfer-muse-glimmer-1.5" =
+          mkMuseService "muse-glimmer-1.5" "ninfer-all Muse Glimmer 1.5 30B NVFP4" ninferMuseModel;
+        systemd.services."ninfer-muse-glimmer-1.5-abliterated" =
+          mkMuseService "muse-glimmer-1.5-abliterated" "ninfer-all Muse Glimmer 1.5 30B NVFP4 (Abliterated)" ninferMuseAblModel;
 
         systemd.services.bonsai2 = mkBonsaiAllService {
           unitName = "bonsai2";

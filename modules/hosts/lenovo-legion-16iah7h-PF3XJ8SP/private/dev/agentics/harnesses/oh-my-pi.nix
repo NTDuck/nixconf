@@ -322,6 +322,22 @@
               contextWindow = 262144;
               maxTokens = 65536;
             }
+            {
+              id = "muse-glimmer-1.5";
+              name = "Muse Glimmer 1.5 30B NVFP4";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 32768;
+            }
+            {
+              id = "muse-glimmer-1.5-abliterated";
+              name = "Muse Glimmer 1.5 30B NVFP4 (Abliterated)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 32768;
+            }
           ];
         };
       };
@@ -439,6 +455,8 @@
           "ninfer/qwen4-35b-a3b-ud-iq4xs-looped"
           "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
           "ninfer/qwen4-35b-a3b-iq3xxs-uncensored-looped"
+          "ninfer/muse-glimmer-1.5"
+          "ninfer/muse-glimmer-1.5-abliterated"
         ];
         disabledProviders = [
           # implicit keyless local probes
