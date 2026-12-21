@@ -338,6 +338,14 @@
               contextWindow = 131072;
               maxTokens = 32768;
             }
+            {
+              id = "nemochonk-nano";
+              name = "NemoChonk Nano 95B MXFP4 (Direct SSD)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 65536;
+              maxTokens = 16384;
+            }
           ];
         };
       };
@@ -457,6 +465,7 @@
           "ninfer/qwen4-35b-a3b-iq3xxs-uncensored-looped"
           "ninfer/muse-glimmer-1.5"
           "ninfer/muse-glimmer-1.5-abliterated"
+          "ninfer/nemochonk-nano"
         ];
         disabledProviders = [
           # implicit keyless local probes

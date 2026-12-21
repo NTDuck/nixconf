@@ -266,8 +266,8 @@
         ln -s ${ninferQwen4LoopAdapter} $out/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer
       '';
 
-      # Muse's v4 artifacts require 2026-12-19.6 or later. Keep this runtime
-      # separate so adding Muse doesn't upgrade the existing WaveCut services.
+      # Muse v4 and Nano's strict direct SSD mode need a newer runtime.
+      # Keep it separate so existing WaveCut services retain their engine.
       engineVersionMuse = "2026-12-20.4";
       ninferMuseTarball = pkgs.fetchurl {
         url = "https://github.com/iamwavecut/ninfer-all/releases/download/${engineVersionMuse}/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-dcd4439171fc.tar.zst.001";
@@ -329,6 +329,22 @@
 
       ninferMuseModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-NVFP4-NInfer-all" "b32b6fe6d142c19a99ed9be2dd739769bdecb654" "Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer" "sha256-gjPyStfD5sNXL3jLSUai+PjCsSQmq1ch457wj8Dehto=";
       ninferMuseAblModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-Uncensored-NVFP4-NInfer-all" "f3463a1fc5a5bb2833ae9251cc9783b68547a7d9" "Muse-Glimmer-1.5-30B-Uncensored-NVFP4-ninferall-v4.ninfer" "sha256-a+vxk99oCKDQ1QD1feqxluTRzTI8DhC/duLYIB3rk00=";
+      ninferNanoModel = fetchHf "WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all" "55c9994c9eede4b72edbbdb9d7a66b7f0c0570c0" "NemoChonk-Nano-95B-A7B-Preview-MXFP4-ninferall-v4.ninfer" "sha256-M4YYtNjqC6J5cdagVtNJczcPEUamTVCu/G6iQwwfR5I=";
+      # Provision this 57 GiB experimental artifact separately from the OS
+      # closure. Keep the nix build out-link as its GC root.
+      ninferNanoPath = builtins.unsafeDiscardStringContext ninferNanoModel.outPath;
+      ninferNanoPreflight = pkgs.writeShellScript "ninfer-nemochonk-nano-preflight" ''
+        if [ ! -r ${ninferNanoPath} ]; then
+          echo "NemoChonk weights missing: build system.build.ninferNemoChonk first." >&2
+          exit 1
+        fi
+        for device in /dev/ninfer_pin /dev/ninfer_p2p; do
+          if [ ! -r "$device" ] || [ ! -w "$device" ]; then
+            echo "NemoChonk requires read/write access to $device for direct SSD reads." >&2
+            exit 1
+          fi
+        done
+      '';
 
       # 2026-11-11 QWEN3.8-27B-ABLITERATED: locally converted from
       # huihui-ai/Huihui-Qwen3.8-27B-abliterated (bf16, 18 shards) with
@@ -453,6 +469,7 @@
         "qwen4-35b-a3b-iq3xxs-uncensored-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
         "muse-glimmer-1.5|1x65k,1x131k"
         "muse-glimmer-1.5-abliterated|1x65k,1x131k"
+        "nemochonk-nano|1x65k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -589,6 +606,7 @@
             "qwen4-35b-a3b-iq3xxs-uncensored-looped|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-Looped|ninfer-qwen4-iq3xxs-uncensored-looped.service|${toString ninferPort}"
             "muse-glimmer-1.5|Muse Glimmer 1.5 30B NVFP4|ninfer-muse-glimmer-1.5.service|${toString ninferPort}"
             "muse-glimmer-1.5-abliterated|Muse Glimmer 1.5 30B NVFP4 (Abliterated)|ninfer-muse-glimmer-1.5-abliterated.service|${toString ninferPort}"
+            "nemochonk-nano|NemoChonk Nano 95B MXFP4|ninfer-nemochonk-nano.service|${toString ninferPort}"
           )
 
           SHAPES=(
@@ -614,6 +632,7 @@
             # Upstream fit, not a local throughput measurement.
             "muse-glimmer-1.5|65536:1:0:0,131072:1:0:0"
             "muse-glimmer-1.5-abliterated|65536:1:0:0,131072:1:0:0"
+            "nemochonk-nano|65536:1:0:0"
           )
           DEFAULT_CTX=65536
           DEFAULT_CONC=4
@@ -626,7 +645,7 @@
               qwen4-35b-a3b-gsq-q3k|qwen4-35b-a3b-gsq-q3k-looped|qwen4-35b-a3b-iq3xxs-uncensored-looped) echo "4x65536" ;;
               qwen4-35b-a3b-iq3xxs-uncensored) echo "8x65536" ;;
               qwen4-35b-a3b-ud-iq4xs) echo "2x65536" ;;
-              qwen4-35b-a3b-ud-iq4xs-looped) echo "1x65536" ;;
+              qwen4-35b-a3b-ud-iq4xs-looped|nemochonk-nano) echo "1x65536" ;;
               muse-glimmer-1.5|muse-glimmer-1.5-abliterated) echo "1x131072" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
@@ -1181,6 +1200,7 @@
                 "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored-looped)" \
                 "''$(shape_env_for ninfer-muse-glimmer-1.5)" \
                 "''$(shape_env_for ninfer-muse-glimmer-1.5-abliterated)" \
+                "''$(shape_env_for ninfer-nemochonk-nano)" \
                 2>/dev/null || true
               return 0
             fi
@@ -1207,6 +1227,10 @@
                 printf ' <nil>\n'
               } >&2
               exit 1
+            fi
+
+            if [ "$canonical" = nemochonk-nano ]; then
+              ${ninferNanoPreflight} || return 1
             fi
 
             local prev_active
@@ -1550,6 +1574,7 @@
                         'qwen4-35b-a3b-iq3xxs-uncensored-looped'
                         'muse-glimmer-1.5'
                         'muse-glimmer-1.5-abliterated'
+                        'nemochonk-nano'
                         '\<nil\>'
                         'nil'
                       )
@@ -1627,7 +1652,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped muse-glimmer-1.5 muse-glimmer-1.5-abliterated <nil> nil"
+                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped muse-glimmer-1.5 muse-glimmer-1.5-abliterated nemochonk-nano <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1668,7 +1693,7 @@
                     complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
                     complete -c ninfer -n "__fish_use_subcommand; or __fish_seen_subcommand_from switch" \
-                      -a "muse-glimmer-1.5 muse-glimmer-1.5-abliterated"
+                      -a "muse-glimmer-1.5 muse-glimmer-1.5-abliterated nemochonk-nano"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -1700,6 +1725,7 @@
         "ninfer-qwen4-iq3xxs-uncensored-looped.service"
         "ninfer-muse-glimmer-1.5.service"
         "ninfer-muse-glimmer-1.5-abliterated.service"
+        "ninfer-nemochonk-nano.service"
       ];
       conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
 
@@ -1866,7 +1892,13 @@
         };
       };
 
-      mkMuseService = modelId: description: model: let
+      mkTextService = {
+        modelId,
+        description,
+        model,
+        ctx ? 131072,
+        extraArgs ? "",
+      }: let
         unitName = "ninfer-${modelId}";
       in {
         inherit description;
@@ -1887,17 +1919,17 @@
           Environment = [
             "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
             "LD_LIBRARY_PATH=${lib.concatStringsSep ":" ninferLibs}"
-            "NINFER_CONTEXT=131072"
+            "NINFER_CONTEXT=${toString ctx}"
           ];
           EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
-          # WaveCut's DFlash2 maps 197 MiB of selector codebooks into host RAM.
-          # Keep this text-only profile on device with drafting disabled.
+          # Keep these text-only profiles on device: Muse's DFlash2 maps host
+          # codebooks and Nano's default vision overlay uses pinned RAM.
           ExecStart = pkgs.writeShellScript "${unitName}-start" ''
             exec ${ninferRootMuse}/ninfer-serve ${model} \
               --host 0.0.0.0 --port ${toString ninferPort} --model-id ${modelId} \
               --max-concurrency 1 --max-context "$NINFER_CONTEXT" \
               --embedding-residency device --host-cache-mib 0 \
-              --spec none --lookup-ngram 0 --structured-output
+              --spec none --lookup-ngram 0 --structured-output ${extraArgs}
           '';
           MemoryHigh = "10G";
           MemoryMax = "12G";
@@ -1911,6 +1943,8 @@
         };
       };
     in {
+      system.build.ninferNemoChonk = ninferNanoModel;
+
       specialisation.homelab.configuration = {
         environment.systemPackages = [ninfer];
 
@@ -1984,7 +2018,7 @@
                 qwen4-35b-a3b-ud-iq4xs-looped) svc=ninfer-qwen4-ud-iq4xs-looped.service ;;
                 qwen4-35b-a3b-iq3xxs-uncensored) svc=ninfer-qwen4-iq3xxs-uncensored.service ;;
                 qwen4-35b-a3b-iq3xxs-uncensored-looped) svc=ninfer-qwen4-iq3xxs-uncensored-looped.service ;;
-                muse-glimmer-1.5|muse-glimmer-1.5-abliterated) svc="ninfer-$mid.service" ;;
+                muse-glimmer-1.5|muse-glimmer-1.5-abliterated|nemochonk-nano) svc="ninfer-$mid.service" ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -2537,10 +2571,32 @@
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
         };
 
-        systemd.services."ninfer-muse-glimmer-1.5" =
-          mkMuseService "muse-glimmer-1.5" "ninfer-all Muse Glimmer 1.5 30B NVFP4" ninferMuseModel;
-        systemd.services."ninfer-muse-glimmer-1.5-abliterated" =
-          mkMuseService "muse-glimmer-1.5-abliterated" "ninfer-all Muse Glimmer 1.5 30B NVFP4 (Abliterated)" ninferMuseAblModel;
+        systemd.services."ninfer-muse-glimmer-1.5" = mkTextService {
+          modelId = "muse-glimmer-1.5";
+          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4";
+          model = ninferMuseModel;
+        };
+        systemd.services."ninfer-muse-glimmer-1.5-abliterated" = mkTextService {
+          modelId = "muse-glimmer-1.5-abliterated";
+          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4 (Abliterated)";
+          model = ninferMuseAblModel;
+        };
+        systemd.services.ninfer-nemochonk-nano = let
+          unit = mkTextService {
+            modelId = "nemochonk-nano";
+            description = "ninfer-all NemoChonk Nano 95B MXFP4 (direct SSD)";
+            model = ninferNanoPath;
+            ctx = 65536;
+            # `on` refuses host staging; DMA share 1 sends all misses to the GPU.
+            extraArgs = "--expert-residency disk --expert-direct on --expert-dma-share 1";
+          };
+        in
+          unit // {
+            serviceConfig = unit.serviceConfig // {
+              ExecStartPre = ninferNanoPreflight;
+              Restart = "no";
+            };
+          };
 
         systemd.services.bonsai2 = mkBonsaiAllService {
           unitName = "bonsai2";
