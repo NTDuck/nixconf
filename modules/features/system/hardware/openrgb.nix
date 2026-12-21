@@ -160,11 +160,35 @@
       # disconnect 1-12s later (9 restarts in 15min, journal 2026-11-25),
       # re-triggering the unit: a self-sustaining dark-slam loop. The unit and
       # its udev rule are gone; OpenRGB never writes to the keyboard now.
-      # CAVEAT: the -off profile lives in /var/lib/OpenRGB/profiles (mutable
-      # state, like the static-rainbow one below). The Keychron controller
-      # section was stripped from it by hand on 2026-11-25; re-saving the
-      # profile from the OpenRGB GUI re-adds a block for every connected
-      # device — keep the Keychron out or the next --profile load goes dark.
+      # 2026-12-21: even without that unit, OpenRGB's own HID detector probe
+      # for "Keychron Gaming Keyboard 1" (05ac:024f, Sonix) takes ~10s and
+      # triggers a USB disconnect/re-enumeration on every boot (twice with
+      # egpu-rgb-rescan). Force those detectors off in OpenRGB.json and keep
+      # Keychron out of the -off profile before each server start so a GUI
+      # re-save cannot re-introduce the disconnect or dark-slam.
+      systemd.services.openrgb.serviceConfig.ExecStartPre = pkgs.writeShellScript "openrgb-disable-keychron" ''
+        set -eu
+        cfg=/var/lib/OpenRGB/OpenRGB.json
+        if [ -f "$cfg" ]; then
+          tmp=$(${coreutils}/bin/mktemp "$cfg.XXXXXX")
+          ${pkgs.jq}/bin/jq '
+            .Detectors.detectors["Keychron Gaming Keyboard 1"] = false
+            | .Detectors.detectors["Keychron RGB QMK/ZMK Keyboard"] = false
+          ' "$cfg" > "$tmp"
+          ${coreutils}/bin/mv "$tmp" "$cfg"
+        fi
+        prof=/var/lib/OpenRGB/profiles/lenovo-legion-16iah7h-PF3XJ8SP-off.json
+        if [ -f "$prof" ]; then
+          tmp=$(${coreutils}/bin/mktemp "$prof.XXXXXX")
+          ${pkgs.jq}/bin/jq '
+            .controllers |= map(select(
+              ((.name // "") | test("keychron"; "i") | not)
+              and ((.vendor // "") | test("keychron"; "i") | not)
+            ))
+          ' "$prof" > "$tmp"
+          ${coreutils}/bin/mv "$tmp" "$prof"
+        fi
+      '';
 
       # Forensic trail (2026-11-23): server logs rotate (10 files), so a
       # "keyboard was missing at boot" report days later is unverifiable.
