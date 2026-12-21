@@ -1,0 +1,63 @@
+[19:13:09] [bonsai2.5-27b-pq2-abl] 16384_C1: OK tps=234.9 agg=234.9 peak=8322MiB
+[19:13:28] [bonsai2.5-27b-pq2-abl] 16384_C2: OK tps=183.8 agg=367.7 peak=8912MiB
+[19:14:01] [bonsai2.5-27b-pq2-abl] 16384_C4: OK tps=115.2 agg=597.2 peak=10108MiB
+[19:14:58] [bonsai2.5-27b-pq2-abl] 16384_C8: OK tps=334.1 agg=2609.5 peak=12492MiB
+[19:16:40] [bonsai2.5-27b-pq2-abl] 16384_C16: OK tps=32.4 agg=521.2 peak=14302MiB
+[19:19:59] [bonsai2.5-27b-pq2-abl] 16384_C32: OK tps=18.7 agg=620.8 peak=20008MiB
+[19:20:18] [bonsai2.5-27b-pq2-abl] 32768_C1: OK tps=250.8 agg=250.8 peak=8620MiB
+[19:20:52] [bonsai2.5-27b-pq2-abl] 32768_C2: OK tps=187.5 agg=374.9 peak=9508MiB
+[19:21:53] [bonsai2.5-27b-pq2-abl] 32768_C4: OK tps=129.2 agg=632.9 peak=11298MiB
+[19:23:45] [bonsai2.5-27b-pq2-abl] 32768_C8: OK tps=314.3 agg=2515.2 peak=14872MiB
+[19:27:17] [bonsai2.5-27b-pq2-abl] 32768_C16: OK tps=25.0 agg=413.9 peak=18782MiB
+[19:27:22] [bonsai2.5-27b-pq2-abl] 32768_C32: FAILED/OOM (2026-12-21 19:27:21.488  ERROR startup failed | finalizing target | 314 ms | 2026-12-21 19:27:21.491  ERROR requested Engine runtime reservation requires 22303507200 bytes, but onl) -> stopping higher C for ctx=32768
+[19:27:57] [bonsai2.5-27b-pq2-abl] 65536_C1: OK tps=227.3 agg=227.3 peak=9214MiB
+[19:29:05] [bonsai2.5-27b-pq2-abl] 65536_C2: OK tps=154.9 agg=309.8 peak=10698MiB
+[19:31:15] [bonsai2.5-27b-pq2-abl] 65536_C4: OK tps=121.9 agg=562.9 peak=13678MiB
+[19:35:24] [bonsai2.5-27b-pq2-abl] 65536_C8: OK tps=288.1 agg=2255.2 peak=19632MiB
+[19:35:29] [bonsai2.5-27b-pq2-abl] 65536_C16: FAILED/OOM (2026-12-21 19:35:28.419  ERROR startup failed | finalizing target | 229 ms | 2026-12-21 19:35:28.422  ERROR requested Engine runtime reservation requires 21016261120 bytes, but onl) -> stopping higher C for ctx=65536
+[19:36:50] [bonsai2.5-27b-pq2-abl] 131072_C1: OK tps=186.4 agg=186.4 peak=10404MiB
+[19:39:32] [bonsai2.5-27b-pq2-abl] 131072_C2: OK tps=151.2 agg=302.5 peak=13078MiB
+[19:44:49] [bonsai2.5-27b-pq2-abl] 131072_C4: OK tps=102.0 agg=455.4 peak=18438MiB
+[19:44:56] [bonsai2.5-27b-pq2-abl] 131072_C8: FAILED/OOM (2026-12-21 19:44:54.208  ERROR startup failed | finalizing target | 557 ms | 2026-12-21 19:44:54.211  ERROR requested Engine runtime reservation requires 22413954304 bytes, but onl) -> stopping higher C for ctx=131072
+[19:48:42] [bonsai2.5-27b-pq2-abl] 262144_C1: OK tps=130.3 agg=130.3 peak=12784MiB
+[19:56:11] [bonsai2.5-27b-pq2-abl] 262144_C2: OK tps=95.7 agg=191.3 peak=17838MiB
+[19:56:16] [bonsai2.5-27b-pq2-abl] 262144_C4: FAILED/OOM (2026-12-21 19:56:16.691  ERROR startup failed | finalizing target | 504 ms | 2026-12-21 19:56:16.694  ERROR requested Engine runtime reservation requires 21294571008 bytes, but onl) -> stopping higher C for ctx=262144
+[19:56:36] [qwen3.8-27b-abl] 16384_C1: OK tps=148.4 agg=148.4 peak=18620MiB
+[19:57:09] [qwen3.8-27b-abl] 16384_C2: OK tps=178.4 agg=356.7 peak=19578MiB
+[19:58:03] [qwen3.8-27b-abl] 16384_C4: OK tps=118.0 agg=518.8 peak=21484MiB
+[19:59:22] [qwen3.8-27b-abl] 16384_C6: OK tps=82.0 agg=654.0 peak=22268MiB
+[19:59:31] [qwen3.8-27b-abl] 16384_C8: FAILED/OOM (2026-12-21 19:59:30.989  ERROR startup failed | finalizing target | 59.8 ms | 2026-12-21 19:59:30.998  ERROR requested Engine runtime reservation requires 8144114688 bytes, but onl) -> stopping higher C for ctx=16384
+[20:00:01] [qwen3.8-27b-abl] 32768_C1: OK tps=183.6 agg=183.6 peak=18900MiB
+[20:00:54] [qwen3.8-27b-abl] 32768_C2: OK tps=143.7 agg=287.4 peak=20138MiB
+[20:02:30] [qwen3.8-27b-abl] 32768_C4: OK tps=143.0 agg=571.5 peak=22604MiB
+[20:02:39] [qwen3.8-27b-abl] 32768_C6: FAILED/OOM (2026-12-21 20:02:38.085  ERROR startup failed | finalizing target | 56.8 ms | 2026-12-21 20:02:38.094  ERROR requested Engine runtime reservation requires 7938640384 bytes, but onl) -> stopping higher C for ctx=32768
+[20:03:32] [qwen3.8-27b-abl] 65536_C1: OK tps=144.3 agg=144.3 peak=19474MiB
+[20:05:13] [qwen3.8-27b-abl] 65536_C2: OK tps=125.3 agg=250.7 peak=21282MiB
+[20:05:22] [qwen3.8-27b-abl] 65536_C4: FAILED/OOM (2026-12-21 20:05:21.723  ERROR startup failed | finalizing target | 54.2 ms | 2026-12-21 20:05:21.732  ERROR requested Engine runtime reservation requires 7934489600 bytes, but onl) -> stopping higher C for ctx=65536
+[20:07:15] [qwen3.8-27b-abl] 131072_C1: OK tps=143.1 agg=143.1 peak=20594MiB
+[20:10:56] [qwen3.8-27b-abl] 131072_C2: OK tps=112.5 agg=225.0 peak=23522MiB
+[20:11:05] [qwen3.8-27b-abl] 131072_C4: FAILED/OOM (2026-12-21 20:11:04.195  ERROR startup failed | finalizing target | 52.3 ms | 2026-12-21 20:11:04.203  ERROR requested Engine runtime reservation requires 12632126464 bytes, but on) -> stopping higher C for ctx=131072
+[20:15:44] [qwen3.8-27b-abl] 262144_C1: OK tps=154.0 agg=154.0 peak=22834MiB
+[20:15:53] [qwen3.8-27b-abl] 262144_C2: FAILED/OOM (2026-12-21 20:15:52.011  ERROR startup failed | finalizing target | 47.9 ms | 2026-12-21 20:15:52.019  ERROR requested Engine runtime reservation requires 11151579648 bytes, but on) -> stopping higher C for ctx=262144
+[20:16:21] [qwen3.8-27b-pi] 16384_C1: OK tps=148.5 agg=148.5 peak=18906MiB
+[20:17:05] [qwen3.8-27b-pi] 16384_C2: OK tps=95.6 agg=191.1 peak=19660MiB
+[20:17:20] [qwen3.8-27b-pi] 16384_C4: FAILED/OOM (2026-12-21 20:17:18.477  ERROR startup failed | finalizing target | 23.8 ms | 2026-12-21 20:17:18.507  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=16384
+[20:18:02] [qwen3.8-27b-pi] 32768_C1: OK tps=155.2 agg=155.2 peak=19186MiB
+[20:19:13] [qwen3.8-27b-pi] 32768_C2: OK tps=97.1 agg=194.1 peak=20220MiB
+[20:19:28] [qwen3.8-27b-pi] 32768_C4: FAILED/OOM (2026-12-21 20:19:26.701  ERROR startup failed | finalizing target | 15.6 ms | 2026-12-21 20:19:26.734  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=32768
+[20:20:41] [qwen3.8-27b-pi] 65536_C1: OK tps=180.3 agg=180.3 peak=19762MiB
+[20:20:56] [qwen3.8-27b-pi] 65536_C2: FAILED/OOM (2026-12-21 20:20:54.816  ERROR startup failed | finalizing target | 13.6 ms | 2026-12-21 20:20:54.846  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=65536
+[20:23:24] [qwen3.8-27b-pi] 131072_C1: OK tps=130.6 agg=130.6 peak=20882MiB
+[20:23:39] [qwen3.8-27b-pi] 131072_C2: FAILED/OOM (2026-12-21 20:23:37.681  ERROR startup failed | finalizing target | 24.7 ms | 2026-12-21 20:23:37.712  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=131072
+[20:23:53] [qwen3.8-27b-pi] 262144_C1: FAILED/OOM (2026-12-21 20:23:51.624  ERROR startup failed | finalizing target | 9.02 ms | 2026-12-21 20:23:51.666  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=262144
+[20:24:22] [qwen3.8-27b-loop] 16384_C1: OK tps=95.3 agg=95.3 peak=19392MiB
+[20:25:12] [qwen3.8-27b-loop] 16384_C2: OK tps=68.9 agg=137.8 peak=20774MiB
+[20:26:41] [qwen3.8-27b-loop] 16384_C4: OK tps=47.6 agg=239.3 peak=22536MiB
+[20:27:30] [qwen3.8-27b-loop] 32768_C1: OK tps=86.3 agg=86.3 peak=19812MiB
+[20:28:55] [qwen3.8-27b-loop] 32768_C2: OK tps=66.2 agg=132.3 peak=21616MiB
+[20:29:05] [qwen3.8-27b-loop] 32768_C4: FAILED/OOM (2026-12-21 20:29:04.300  ERROR startup failed | finalizing target | 84.1 ms | 2026-12-21 20:29:04.311  ERROR requested Engine runtime reservation requires 7818374656 bytes, but onl) -> stopping higher C for ctx=32768
+[20:30:33] [qwen3.8-27b-loop] 65536_C1: OK tps=86.5 agg=86.5 peak=20676MiB
+[20:33:21] [qwen3.8-27b-loop] 65536_C2: OK tps=64.2 agg=128.3 peak=23344MiB
+[20:33:30] [qwen3.8-27b-loop] 65536_C4: FAILED/OOM (2026-12-21 20:33:29.411  ERROR startup failed | finalizing target | 83.0 ms | 2026-12-21 20:33:29.421  ERROR requested Engine runtime reservation requires 11643588096 bytes, but on) -> stopping higher C for ctx=65536
+[20:36:39] [qwen3.8-27b-loop] 131072_C1: OK tps=68.8 agg=68.8 peak=22356MiB
+[20:36:48] [qwen3.8-27b-loop] 131072_C2: FAILED/OOM (2026-12-21 20:36:47.651  ERROR startup failed | finalizing target | 78.1 ms | 2026-12-21 20:36:47.662  ERROR requested Engine runtime reservation requires 9524556800 bytes, but onl) -> stopping higher C for ctx=131072

@@ -59,46 +59,6 @@
 
         models = [
           {
-            id = "bonsai2-27b";
-            name = "Ternary-Bonsai-2-27B";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "bonsai2-27b-looped";
-            name = "Ternary-Bonsai-2-27B-Looped";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "bonsai2-27b-abliterated";
-            name = "Ternary-Bonsai-2-27B-Heretic-Abliterated";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "bonsai2.5-27b";
-            name = "Ternary-Bonsai-2.5-27B-PTQ1_0";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "bonsai2.5-27b-looped";
-            name = "Ternary-Bonsai-2.5-27B-PTQ1_0-Looped";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
             id = "bonsai2.5-27b-pq2";
             name = "Ternary-Bonsai-2.5-27B-PQ2_0";
             reasoning = true;
@@ -107,16 +67,16 @@
             maxTokens = 65536;
           }
           {
-            id = "bonsai2.5-27b-pq2-looped";
-            name = "Ternary-Bonsai-2.5-27B-PQ2_0-Looped";
+            id = "bonsai2.5-27b-pq2-abl";
+            name = "Ternary-Bonsai-2.5-27B-PQ2_0 (AtomicChat Abliteration LoRA)";
             reasoning = true;
             input = ["text" "image"];
             contextWindow = 262144;
             maxTokens = 65536;
           }
           {
-            id = "bonsai2.5-27b-pq2-abliterated";
-            name = "Ternary-Bonsai-2.5-27B-Heretic-PQ2_0";
+            id = "bonsai2.5-27b-pq2-loop";
+            name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop)";
             reasoning = true;
             input = ["text" "image"];
             contextWindow = 262144;
@@ -131,55 +91,31 @@
             maxTokens = 65536;
           }
           {
-            id = "qwen3.8-27b-abliterated";
-            name = "Qwen3.8-27B-Huihui-Abliterated";
+            id = "qwen3.8-27b-abl";
+            name = "Qwen3.8-27B (mrfakename Rank-1 Abliteration LoRA)";
             reasoning = true;
             input = ["text" "image"];
             contextWindow = 262144;
             maxTokens = 65536;
           }
           {
-            id = "qwen3.8-27b-coder390";
-            name = "Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2";
+            id = "qwen3.8-27b-pi";
+            name = "Qwen3.8-27B (Harness Hub Pi LoRA)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 262144;
+            contextWindow = 131072;
             maxTokens = 65536;
           }
           {
-            id = "qwen3.8-27b-turbo";
-            name = "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP";
+            id = "qwen3.8-27b-loop";
+            name = "Qwen3.8-27B (Loop)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 262144;
+            contextWindow = 131072;
             maxTokens = 65536;
           }
           {
-            id = "qwen3.8-27b-qad";
-            name = "Qwen3.8-27B-NVFP4-QAD";
-            reasoning = true;
-            input = ["text" "image"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "qwen4-35b-a3b-gsq-q3k";
-            name = "Qwen4-35B-A3B-GSQ-RCO-Q3_K";
-            reasoning = true;
-            input = ["text"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "qwen4-35b-a3b-gsq-q3k-looped";
-            name = "Qwen4-35B-A3B-Looped-GSQ-RCO-Q3_K";
-            reasoning = true;
-            input = ["text"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-          }
-          {
-            id = "qwen4-35b-a3b-ud-iq4xs";
+            id = "qwen4-35b-a3b";
             name = "Qwen4-35B-A3B-UD-IQ4_XS";
             reasoning = true;
             input = ["text"];
@@ -187,28 +123,28 @@
             maxTokens = 65536;
           }
           {
-            id = "qwen4-35b-a3b-ud-iq4xs-looped";
-            name = "Qwen4-35B-A3B-Looped-UD-IQ4_XS";
+            id = "qwen4-35b-a3b-loop";
+            name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop)";
             reasoning = true;
             input = ["text"];
             contextWindow = 65536;
             maxTokens = 32768;
           }
           {
-            id = "qwen4-35b-a3b-iq3xxs-uncensored";
-            name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored";
+            id = "muse-glimmer-1.5";
+            name = "Muse Glimmer 1.5 30B NVFP4";
             reasoning = true;
             input = ["text"];
-            contextWindow = 262144;
-            maxTokens = 65536;
+            contextWindow = 131072;
+            maxTokens = 32768;
           }
           {
-            id = "qwen4-35b-a3b-iq3xxs-uncensored-looped";
-            name = "Qwen4-35B-A3B-Looped-GSQ-RCO-IQ3_XXS-Uncensored";
+            id = "nemochonk-nano";
+            name = "NemoChonk Nano 95B MXFP4 (Direct SSD)";
             reasoning = true;
             input = ["text"];
-            contextWindow = 262144;
-            maxTokens = 65536;
+            contextWindow = 65536;
+            maxTokens = 16384;
           }
         ];
       };
@@ -249,37 +185,29 @@
       # ninfer engine on Legion (:8092), running under an isolated profile dir.
       omplOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b-gsq-q3k:high";
-          smol = "ninfer/qwen3.8-27b-turbo:high";
-          slow = "ninfer/qwen3.8-27b-turbo:high";
-          vision = "ninfer/qwen3.8-27b-turbo:high";
-          plan = "ninfer/qwen3.8-27b-turbo:high";
-          commit = "ninfer/qwen3.8-27b-turbo:high";
-          task = "ninfer/qwen3.8-27b-turbo:high";
-          advisor = "ninfer/qwen3.8-27b-turbo:high";
-          judge = "ninfer/qwen3.8-27b-turbo:high";
+          default = "ninfer/qwen4-35b-a3b:high";
+          smol = "ninfer/qwen3.8-27b-pi:high";
+          slow = "ninfer/qwen3.8-27b-pi:high";
+          vision = "ninfer/qwen3.8-27b-pi:high";
+          plan = "ninfer/qwen3.8-27b-pi:high";
+          commit = "ninfer/qwen3.8-27b-pi:high";
+          task = "ninfer/qwen3.8-27b-pi:high";
+          advisor = "ninfer/qwen3.8-27b-pi:high";
+          judge = "ninfer/qwen3.8-27b-pi:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2-27b"
-          "ninfer/bonsai2-27b-looped"
-          "ninfer/bonsai2-27b-abliterated"
-          "ninfer/bonsai2.5-27b"
-          "ninfer/bonsai2.5-27b-looped"
           "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2-looped"
-          "ninfer/bonsai2.5-27b-pq2-abliterated"
+          "ninfer/bonsai2.5-27b-pq2-abl"
+          "ninfer/bonsai2.5-27b-pq2-loop"
           "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b-abliterated"
-          "ninfer/qwen3.8-27b-coder390"
-          "ninfer/qwen3.8-27b-turbo"
-          "ninfer/qwen3.8-27b-qad"
-          "ninfer/qwen4-35b-a3b-gsq-q3k"
-          "ninfer/qwen4-35b-a3b-gsq-q3k-looped"
-          "ninfer/qwen4-35b-a3b-ud-iq4xs"
-          "ninfer/qwen4-35b-a3b-ud-iq4xs-looped"
-          "ninfer/qwen4-35b-a3b-iq3xxs-uncensored"
-          "ninfer/qwen4-35b-a3b-iq3xxs-uncensored-looped"
+          "ninfer/qwen3.8-27b-abl"
+          "ninfer/qwen3.8-27b-pi"
+          "ninfer/qwen3.8-27b-loop"
+          "ninfer/qwen4-35b-a3b"
+          "ninfer/qwen4-35b-a3b-loop"
+          "ninfer/muse-glimmer-1.5"
+          "ninfer/nemochonk-nano"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -322,25 +250,29 @@
       #   git.enabled: false           - suppress git branch/status checks and UI indicators
       omprpOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b-gsq-q3k:high";
-          smol = "ninfer/qwen3.8-27b-turbo:high";
-          slow = "ninfer/qwen3.8-27b-turbo:high";
-          vision = "ninfer/qwen3.8-27b-turbo:high";
-          plan = "ninfer/qwen3.8-27b-turbo:high";
-          commit = "ninfer/qwen3.8-27b-turbo:high";
-          task = "ninfer/qwen3.8-27b-turbo:high";
-          advisor = "ninfer/qwen3.8-27b-turbo:high";
-          judge = "ninfer/qwen3.8-27b-turbo:high";
+          default = "ninfer/qwen4-35b-a3b:high";
+          smol = "ninfer/qwen3.8-27b-abl:high";
+          slow = "ninfer/qwen3.8-27b-abl:high";
+          vision = "ninfer/qwen3.8-27b-abl:high";
+          plan = "ninfer/qwen3.8-27b-abl:high";
+          commit = "ninfer/qwen3.8-27b-abl:high";
+          task = "ninfer/qwen3.8-27b-abl:high";
+          advisor = "ninfer/qwen3.8-27b-abl:high";
+          judge = "ninfer/qwen3.8-27b-abl:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2-27b"
-          "ninfer/bonsai2-27b-abliterated"
+          "ninfer/bonsai2.5-27b-pq2"
+          "ninfer/bonsai2.5-27b-pq2-abl"
+          "ninfer/bonsai2.5-27b-pq2-loop"
           "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b-abliterated"
-          "ninfer/qwen3.8-27b-coder390"
-          "ninfer/qwen3.8-27b-turbo"
+          "ninfer/qwen3.8-27b-abl"
+          "ninfer/qwen3.8-27b-pi"
+          "ninfer/qwen3.8-27b-loop"
           "ninfer/qwen4-35b-a3b"
+          "ninfer/qwen4-35b-a3b-loop"
+          "ninfer/muse-glimmer-1.5"
+          "ninfer/nemochonk-nano"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -439,7 +371,7 @@
 
         ompl = lib.removeSuffix "\n" ''
           active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-          active_model="''${active_model:-qwen4-35b-a3b-gsq-q3k}"
+          active_model="''${active_model:-qwen4-35b-a3b}"
           # Live served context from the legion engine's /props (2026-11-14
           # user fix): models.yml pins contextWindow=262144 per variant,
           # but ninfer serves whatever shape `ninfer switch` applied
@@ -472,7 +404,7 @@
 
         omprp = lib.removeSuffix "\n" ''
           active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-          active_model="''${active_model:-qwen4-35b-a3b-gsq-q3k}"
+          active_model="''${active_model:-qwen4-35b-a3b}"
           # Live served context from /props — see the ompl alias comment
           # above for the full rationale.
           live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"

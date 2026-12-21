@@ -1,0 +1,24 @@
+[19:13:09] [bonsai2.5-27b-pq2-abl] 16384_C1: OK tps=234.9 agg=234.9 peak=8322MiB
+[19:13:28] [bonsai2.5-27b-pq2-abl] 16384_C2: OK tps=183.8 agg=367.7 peak=8912MiB
+[19:14:01] [bonsai2.5-27b-pq2-abl] 16384_C4: OK tps=115.2 agg=597.2 peak=10108MiB
+[19:14:58] [bonsai2.5-27b-pq2-abl] 16384_C8: OK tps=334.1 agg=2609.5 peak=12492MiB
+[19:16:40] [bonsai2.5-27b-pq2-abl] 16384_C16: OK tps=32.4 agg=521.2 peak=14302MiB
+[19:19:59] [bonsai2.5-27b-pq2-abl] 16384_C32: OK tps=18.7 agg=620.8 peak=20008MiB
+[19:20:18] [bonsai2.5-27b-pq2-abl] 32768_C1: OK tps=250.8 agg=250.8 peak=8620MiB
+[19:20:52] [bonsai2.5-27b-pq2-abl] 32768_C2: OK tps=187.5 agg=374.9 peak=9508MiB
+[19:21:53] [bonsai2.5-27b-pq2-abl] 32768_C4: OK tps=129.2 agg=632.9 peak=11298MiB
+[19:23:45] [bonsai2.5-27b-pq2-abl] 32768_C8: OK tps=314.3 agg=2515.2 peak=14872MiB
+[19:27:17] [bonsai2.5-27b-pq2-abl] 32768_C16: OK tps=25.0 agg=413.9 peak=18782MiB
+[19:27:22] [bonsai2.5-27b-pq2-abl] 32768_C32: FAILED/OOM (2026-12-21 19:27:21.488  ERROR startup failed | finalizing target | 314 ms | 2026-12-21 19:27:21.491  ERROR requested Engine runtime reservation requires 22303507200 bytes, but onl) -> stopping higher C for ctx=32768
+[19:27:57] [bonsai2.5-27b-pq2-abl] 65536_C1: OK tps=227.3 agg=227.3 peak=9214MiB
+[19:29:05] [bonsai2.5-27b-pq2-abl] 65536_C2: OK tps=154.9 agg=309.8 peak=10698MiB
+[19:31:15] [bonsai2.5-27b-pq2-abl] 65536_C4: OK tps=121.9 agg=562.9 peak=13678MiB
+[19:35:24] [bonsai2.5-27b-pq2-abl] 65536_C8: OK tps=288.1 agg=2255.2 peak=19632MiB
+[19:35:29] [bonsai2.5-27b-pq2-abl] 65536_C16: FAILED/OOM (2026-12-21 19:35:28.419  ERROR startup failed | finalizing target | 229 ms | 2026-12-21 19:35:28.422  ERROR requested Engine runtime reservation requires 21016261120 bytes, but onl) -> stopping higher C for ctx=65536
+[19:36:50] [bonsai2.5-27b-pq2-abl] 131072_C1: OK tps=186.4 agg=186.4 peak=10404MiB
+[19:39:32] [bonsai2.5-27b-pq2-abl] 131072_C2: OK tps=151.2 agg=302.5 peak=13078MiB
+[19:44:49] [bonsai2.5-27b-pq2-abl] 131072_C4: OK tps=102.0 agg=455.4 peak=18438MiB
+[19:44:56] [bonsai2.5-27b-pq2-abl] 131072_C8: FAILED/OOM (2026-12-21 19:44:54.208  ERROR startup failed | finalizing target | 557 ms | 2026-12-21 19:44:54.211  ERROR requested Engine runtime reservation requires 22413954304 bytes, but onl) -> stopping higher C for ctx=131072
+[19:48:42] [bonsai2.5-27b-pq2-abl] 262144_C1: OK tps=130.3 agg=130.3 peak=12784MiB
+[19:56:11] [bonsai2.5-27b-pq2-abl] 262144_C2: OK tps=95.7 agg=191.3 peak=17838MiB
+[19:56:16] [bonsai2.5-27b-pq2-abl] 262144_C4: FAILED/OOM (2026-12-21 19:56:16.691  ERROR startup failed | finalizing target | 504 ms | 2026-12-21 19:56:16.694  ERROR requested Engine runtime reservation requires 21294571008 bytes, but onl) -> stopping higher C for ctx=262144

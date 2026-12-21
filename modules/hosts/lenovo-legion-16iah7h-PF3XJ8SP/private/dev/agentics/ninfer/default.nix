@@ -167,28 +167,7 @@
         curlOptsList = ["--http1.1"];
       };
 
-      # Upstream HF artifact is still NInfer v2 (nixinfer-serve 0.15.0
-      # refuses it); converted to v3 in ninferTurboModel below.
-      ninferTurboModelV2 = pkgs.fetchurl {
-        url = "https://huggingface.co/amynporb/Qwen3.8-27B-TURBO-NInfer/resolve/main/qwen38_turbo_sm86.ninfer";
-        hash = "sha256-/4LLBv22ph2Vd4+CmcdPO55HTgSHURoVO0LwepXlmuE=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # v3 conversion of the upstream v2 artifact. The upgrade tool's
-      # header identity is pinned (see tools/upgrade script) so
-      # this build is deterministic and byte-identical to the locally
-      # verified artifact (sha256 794fbbac...).
-      ninferTurboModel =
-        pkgs.runCommand "qwen38_turbo_sm86-v3.ninfer"
-        {
-          nativeBuildInputs = [pkgs.python3];
-        }
-        ''
-          cp -r ${./tools} ./ninfer-tools
-          python3 ./ninfer-tools/upgrade_ninfer_v2_to_v3.py \
-            ${ninferTurboModelV2} $out
-        '';
+      # Upstream HF artifact is still NInfer v2 (removed; keeping stock qwen3.8-27b only).
 
       # 2026-11-21 INKLING-2-MINI ENGINE: third distribution —
       # iamwavecut/ninfer-all, the consolidation of the Neroued ->
@@ -253,16 +232,10 @@
         # tarball's.
         test -x $out/ninfer-serve || { ls -la $out; exit 1; }
         mkdir -p $out/models
-        ln -s ${ninferBonsai2Model} $out/models/Ternary-Bonsai-2-27B-ninfer-v3.ninfer
-        ln -s ${ninferBonsai2HereticModel} $out/models/bonsai2_27b_heretic.ninfer
-        ln -s ${ninferBonsai25Ptq1Model} $out/models/Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer
         ln -s ${ninferBonsai25Pq2Model} $out/models/Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer
-        ln -s ${ninferBonsai25Pq2AblModel} $out/models/Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer
         ln -s ${ninferBonsaiLoopAdapter} $out/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer
         ln -s ${ninferQwen4NgramBF16} $out/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer
-        ln -s ${ninferQwen4Q3kModel} $out/models/Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer
         ln -s ${ninferQwen4Iq4xsModel} $out/models/Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer
-        ln -s ${ninferQwen4Iq3xxsUncensoredModel} $out/models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer
         ln -s ${ninferQwen4LoopAdapter} $out/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer
       '';
 
@@ -303,32 +276,27 @@
           curlOptsList = ["--http1.1"];
         };
 
-      # Ternary Bonsai 2 / 2.5 (ninfer-all, with shared WaveCut loop adapter).
-      ninferBonsai2Model = fetchHf "WaveCut/Ternary-Bonsai-2-27B-NInfer-all" "299757d99b09" "Ternary-Bonsai-2-27B-ninfer-v3.ninfer" "sha256-zcSBCw/xfEDQ9izyFLbgvNCDRunrBcpTNxUHA3eTwUo=";
-
-      ninferBonsai2HereticModel = pkgs.fetchurl {
-        url = "https://huggingface.co/emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer";
-        hash = "sha256-mflPRL7UiJK3xeHE3INJ4NuLS0TSvYrXzUOM/Bgd4v0=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      ninferBonsai25Ptq1Model = fetchHf "WaveCut/Ternary-Bonsai-2.5-27B-PTQ1_0-NInfer.all" "6ef6a4433d15" "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer" "sha256-dswAVkiaJ50EawOV3qpoQK1MoXV9/VCckV6EwtZCN+0=";
+      # Base checkpoints (5 total) + runtime adapters.
       ninferBonsai25Pq2Model = fetchHf "WaveCut/Ternary-Bonsai-2.5-27B-PQ2_0-NInfer-all" "fae3159c6985" "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer" "sha256-R27SHrTAqZ/uSR7/ERJX0AUUGIw+MEp7H+9/1ZQdxrc=";
-      ninferBonsai25Pq2AblModel = fetchHf "m070122/Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-NInfer-v3" "c5875c6b2db7" "Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer" "sha256-kBJQdijETvldrqhxBvpu5D+jZCol3tWq2r/ii18q7B0=";
       ninferBonsaiLoopAdapter = fetchHf "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all" "6a8e8efd080a" "Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer" "sha256-iguJF1mtoZrgsYax5/zqxyxi6cypH8AcM817qMFQuBo=";
 
-      # Qwen3.8-27B NVIDIA NVFP4 QAD (ninfer-3090).
-      ninferQadModel = fetchHf "WarlaxZ/Qwen3.8-27B-NVFP4-QAD-NInfer-V100" "fd6dff546566" "qwen3_8_27b_nvfp4_qad.ninfer" "sha256-fGJJGjHOlQ+K0gU4YfA4Q90cdQZAKKsuByYHtqja3LE=";
+      # Runtime LoRA adapters (verified 2026-12-21 on RTX 3090).
+      atomicBonsai25Lora = fetchHf "AtomicChat/Ternary-Bonsai-2.5-27B-Uncensored-LoRA-GGUF" "26f8baddc1862c7387abb63ac9db33afecc273a4" "Ternary-Bonsai-2.5-27B-Uncensored-LoRA.gguf" "sha256-BXOgT6df+/ciguXP8TrpWwX+ZZi2U9KWxgB8/9uCQw0=";
+      mrfakenameQwen38Lora = fetchHf "mrfakename/Qwen3.8-27B-abliterated" "e571f9ca4cf45471319e60bc7634126fd1b603e6" "abliteration-lora.gguf" "sha256-W/70i7HB5HVTwh9Ipxkv0NWQhcMIRsDCHg6jC8v7opk=";
+      piQwen38Config = fetchHf "harness-hub/Qwen3.8-27B-pi-adapted" "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7" "adapter_config.json" "sha256-vwRs4X6c+wZRsfZPDRz50xLBQKqvA8Loo6NehGzTB9s=";
+      piQwen38Weights = fetchHf "harness-hub/Qwen3.8-27B-pi-adapted" "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7" "adapter_model.safetensors" "sha256-hpsqCJiCwNrEaDmT8RCBvXDtwwsyxkqYjGiNasJreSo=";
+      piQwen38LoraDir = pkgs.runCommand "qwen3.8-27b-pi-lora" {} ''
+        mkdir -p $out
+        ln -s ${piQwen38Config} $out/adapter_config.json
+        ln -s ${piQwen38Weights} $out/adapter_model.safetensors
+      '';
 
-      # Qwen4-35B-A3B variants for ninfer-all (shared BF16 n-gram table + loop adapter).
+      # Qwen4-35B-A3B official UD-IQ4_XS (shared BF16 n-gram table + loop adapter).
       ninferQwen4NgramBF16 = fetchHf "WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3" "92204f96be61cf515011bebe002f70685f4e0f5c" "Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer" "sha256-La6CgpECiBUn1PhAEUZjjRIceEzb1iLddmHZpq49XHs=";
-      ninferQwen4Q3kModel = fetchHf "WaveCut/Qwen4-35B-A3B-GSQ-RCO-Q3_K-NInfer-all" "4d434df78c42" "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer" "sha256-IovUHR5/IGycmNnubZKwdUgoUjnw7yXzyTrQX++xewA=";
       ninferQwen4Iq4xsModel = fetchHf "WaveCut/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-all" "4236d97bc763" "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer" "sha256-J9RPEv8E9mCTkf7ZiCQIrqYGRPdiPPAZjUUcuhdCDkg=";
-      ninferQwen4Iq3xxsUncensoredModel = fetchHf "WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-NInfer-v3" "fe397664f3117eb6dba881b054ac472056960390" "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer" "sha256-u8teszJhJ45ShUWxkwV+/o2OVC7aXJIQFb6nCJXJF2o=";
       ninferQwen4LoopAdapter = fetchHf "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3" "5e13a90626745128c0ba05af38695dee8b14ed58" "Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer" "sha256-dLZ4rHtoNwV55zL0H3I53mDtVtbseArWcbEO9BmOOAc=";
 
       ninferMuseModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-NVFP4-NInfer-all" "b32b6fe6d142c19a99ed9be2dd739769bdecb654" "Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer" "sha256-gjPyStfD5sNXL3jLSUai+PjCsSQmq1ch457wj8Dehto=";
-      ninferMuseAblModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-Uncensored-NVFP4-NInfer-all" "f3463a1fc5a5bb2833ae9251cc9783b68547a7d9" "Muse-Glimmer-1.5-30B-Uncensored-NVFP4-ninferall-v4.ninfer" "sha256-a+vxk99oCKDQ1QD1feqxluTRzTI8DhC/duLYIB3rk00=";
       ninferNanoModel = fetchHf "WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all" "55c9994c9eede4b72edbbdb9d7a66b7f0c0570c0" "NemoChonk-Nano-95B-A7B-Preview-MXFP4-ninferall-v4.ninfer" "sha256-M4YYtNjqC6J5cdagVtNJczcPEUamTVCu/G6iQwwfR5I=";
       # Provision this 57 GiB experimental artifact separately from the OS
       # closure. Keep the nix build out-link as its GC root.
@@ -345,36 +313,6 @@
           fi
         done
       '';
-
-      # 2026-11-11 QWEN3.8-27B-ABLITERATED: locally converted from
-      # huihui-ai/Huihui-Qwen3.8-27B-abliterated (bf16, 18 shards) with
-      # the ashalliants/ninfer-3090 tools/convert recipe qwen3_8_27b
-      # (components text,vision,mtp + proposal; imatrix from WarlaxZ's
-      # published qwen3_8_27b.imatrix.safetensors). Same pipeline as the
-      # 2026-10-10 campaign's huihui_abl artifact. No public .ninfer
-      # exists for this repo, and the 16.76 GB file CANNOT be store-
-      # ingested by `nix store add-file` (in-RAM hashing; OOM-killed on
-      # this 15 GiB box, 2026-11-11 and 2026-11-12 — see skill
-      # ninfer-model-quant-and-deploy §0). Cutover 2026-11-12: ingested
-      # via STREAMING fetchurl file:// (curl, 88 MiB memory peak) as a
-      # systemd transient unit; the unit pins the verified store path.
-      # Artifact has NO dflash2 component -> NINFER_SPEC=mtp (turbo-unit
-      # shape), not dflash2 (dense lane).
-      huihuiAblArtifact = "/nix/store/bl01zwxxdscz232ihpbcqgsxn0rzsknh-huihui_abl_qwen3_8_27b.ninfer";
-
-      # Qwen3.8-27B-Coder390-EfficientThink (2026-11-13 re-conversion):
-      # nerkyor HF BF16 -> tools/convert recipe qwen3_8_27b, components
-      # text,vision,mtp,dflash2, imatrix from the abliterated coder390
-      # sibling (documented substitution — conversion-assessment.md,
-      # archived at benchmarks/engines-2026-10/ninfer-conversion/).
-      # tokenizer.json + tokenizer_config.json overridden with the base
-      # Qwen3.8-27B resources (--resource, per provenance v2/v3): the
-      # source repo's own tokenizer uses \p{L}-without-\p{M} Split
-      # regex the engine's Qwen reader rejects (2026-11-13 sweep
-      # failure: every cell FATAL pre_tokenizer.Split). Same
-      # streaming-store cutover as huihuiAblArtifact (18G file,
-      # add-file OOMs this box; fetchurl file:// streams at ~88 MiB).
-      coder390Artifact = "/nix/store/s9nxfh94rgzv0axmk7yzmz740gz0d3xb-coder390_qwen3_8_27b.ninfer";
 
       # Engine root (2026-11-28 swap to the NTDuck fork; 2026-12-03
       # repoint to upstream ashalliants v0.22.0 — see header): binaries
@@ -414,10 +352,6 @@
         cp ${inputs.ninfer-3090}/scripts/download-model.sh $out/download-model.sh
         cp ${inputs.ninfer-3090}/scripts/profiles/*.json $out/profiles/
         ln -s ${ninferQwen38Model} $out/models/qwen3_8_27b.ninfer
-        ln -s ${ninferTurboModel} $out/models/qwen38_turbo_sm86.ninfer
-        ln -s ${ninferQadModel} $out/models/qwen3_8_27b_nvfp4_qad.ninfer
-        # huihui_abl + coder390 artifacts NOT in the store: referenced
-        # by literal path (see huihuiAblArtifact / coder390Artifact).
       '';
       # 2026-11-28 ENGINE SWAP: the old prism-llamacpp/ffmpeg-full/curl/
       # nvidia-x11/zstd LD pins are gone. The fork binaries are built by
@@ -448,27 +382,16 @@
       # (accepts raw and k forms). 2026-11-30: full measured ladders —
       # several C values per ctx are listed.
       ninferShapeTable = [
-        "bonsai2-27b|32x16k,16x32k,8x65k,4x131k,2x262k"
-        "bonsai2-27b-looped|16x16k,16x32k,4x65k,4x131k,2x262k"
-        "bonsai2-27b-abliterated|32x16k,16x32k,8x65k,4x131k,2x262k"
-        "bonsai2.5-27b|32x16k,16x32k,8x65k,4x131k,2x262k"
-        "bonsai2.5-27b-looped|16x16k,16x32k,8x65k,4x131k,2x262k"
         "bonsai2.5-27b-pq2|32x16k,16x32k,8x65k,4x131k,2x262k"
-        "bonsai2.5-27b-pq2-looped|16x16k,16x32k,4x65k,4x131k,2x262k"
-        "bonsai2.5-27b-pq2-abliterated|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b-pq2-abl|32x16k,16x32k,8x65k,4x131k,2x262k"
+        "bonsai2.5-27b-pq2-loop|16x16k,16x32k,4x65k,4x131k,2x262k"
         "qwen3.8-27b|8x16k,8x32k,4x65k,2x131k,1x262k"
-        "qwen3.8-27b-abliterated|8x16k,8x32k,4x65k,2x131k,1x262k"
-        "qwen3.8-27b-coder390|4x16k,4x32k,2x65k,1x131k,1x262k"
-        "qwen3.8-27b-turbo|8x16k,6x32k,4x65k,2x131k,1x262k"
-        "qwen3.8-27b-qad|8x16k,6x32k,4x65k,2x131k,1x262k"
-        "qwen4-35b-a3b-gsq-q3k|16x16k,16x32k,4x65k,4x131k,2x262k"
-        "qwen4-35b-a3b-gsq-q3k-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
-        "qwen4-35b-a3b-ud-iq4xs|8x16k,4x32k,2x65k,1x131k"
-        "qwen4-35b-a3b-ud-iq4xs-looped|4x16k,2x32k,1x65k"
-        "qwen4-35b-a3b-iq3xxs-uncensored|32x16k,16x32k,8x65k,4x131k,2x262k"
-        "qwen4-35b-a3b-iq3xxs-uncensored-looped|16x16k,8x32k,4x65k,2x131k,1x262k"
+        "qwen3.8-27b-abl|6x16k,4x32k,2x65k,2x131k,1x262k"
+        "qwen3.8-27b-pi|2x16k,2x32k,1x65k,1x131k"
+        "qwen3.8-27b-loop|4x16k,2x32k,2x65k,1x131k"
+        "qwen4-35b-a3b|8x16k,4x32k,2x65k,1x131k"
+        "qwen4-35b-a3b-loop|4x16k,2x32k,1x65k"
         "muse-glimmer-1.5|1x65k,1x131k"
-        "muse-glimmer-1.5-abliterated|1x65k,1x131k"
         "nemochonk-nano|1x65k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
@@ -585,68 +508,43 @@
           }
 
           MODELS=(
-            "bonsai2-27b|Ternary-Bonsai-2-27B-PQ2_0|bonsai2.service|${toString ninferPort}"
-            "bonsai2-27b-looped|Ternary-Bonsai-2-27B-Looped|bonsai2-looped.service|${toString ninferPort}"
-            "bonsai2-27b-abliterated|Ternary-Bonsai-2-27B-Heretic-Abliterated|bonsai2-abliterated.service|${toString ninferPort}"
-            "bonsai2.5-27b|Ternary-Bonsai-2.5-27B-PTQ1_0|bonsai2.5.service|${toString ninferPort}"
-            "bonsai2.5-27b-looped|Ternary-Bonsai-2.5-27B-PTQ1_0-Looped|bonsai2.5-looped.service|${toString ninferPort}"
             "bonsai2.5-27b-pq2|Ternary-Bonsai-2.5-27B-PQ2_0|bonsai2.5-pq2.service|${toString ninferPort}"
-            "bonsai2.5-27b-pq2-looped|Ternary-Bonsai-2.5-27B-PQ2_0-Looped|bonsai2.5-pq2-looped.service|${toString ninferPort}"
-            "bonsai2.5-27b-pq2-abliterated|Ternary-Bonsai-2.5-27B-Heretic-PQ2_0|bonsai2.5-pq2-abliterated.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-abl|Ternary-Bonsai-2.5-27B-PQ2_0 (AtomicChat LoRA)|bonsai2.5-pq2-abl.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-loop|Ternary-Bonsai-2.5-27B-PQ2_0 (Loop)|bonsai2.5-pq2-loop.service|${toString ninferPort}"
             "qwen3.8-27b|Qwen3.8-27B|ninfer-df2.service|${toString ninferPort}"
-            "qwen3.8-27b-abliterated|Qwen3.8-27B-Huihui-Abliterated|ninfer-df2-abliterated.service|${toString ninferPort}"
-            "qwen3.8-27b-coder390|Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2|ninfer-df2-coder390.service|${toString ninferPort}"
-            "qwen3.8-27b-turbo|Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP|ninfer-df2-turbo.service|${toString ninferPort}"
-            "qwen3.8-27b-qad|Qwen3.8-27B-NVFP4-QAD|ninfer-df2-qad.service|${toString ninferPort}"
-            "qwen4-35b-a3b-gsq-q3k|Qwen4-35B-A3B-GSQ-RCO-Q3_K|ninfer-qwen4-gsq-q3k.service|${toString ninferPort}"
-            "qwen4-35b-a3b-gsq-q3k-looped|Qwen4-35B-A3B-GSQ-RCO-Q3_K-Looped|ninfer-qwen4-gsq-q3k-looped.service|${toString ninferPort}"
-            "qwen4-35b-a3b-ud-iq4xs|Qwen4-35B-A3B-UD-IQ4_XS|ninfer-qwen4-ud-iq4xs.service|${toString ninferPort}"
-            "qwen4-35b-a3b-ud-iq4xs-looped|Qwen4-35B-A3B-UD-IQ4_XS-Looped|ninfer-qwen4-ud-iq4xs-looped.service|${toString ninferPort}"
-            "qwen4-35b-a3b-iq3xxs-uncensored|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored|ninfer-qwen4-iq3xxs-uncensored.service|${toString ninferPort}"
-            "qwen4-35b-a3b-iq3xxs-uncensored-looped|Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-Looped|ninfer-qwen4-iq3xxs-uncensored-looped.service|${toString ninferPort}"
+            "qwen3.8-27b-abl|Qwen3.8-27B (mrfakename Rank-1 LoRA)|ninfer-qwen3.8-abl.service|${toString ninferPort}"
+            "qwen3.8-27b-pi|Qwen3.8-27B (Harness Hub Pi LoRA)|ninfer-qwen3.8-pi.service|${toString ninferPort}"
+            "qwen3.8-27b-loop|Qwen3.8-27B (Loop)|ninfer-qwen3.8-loop.service|${toString ninferPort}"
+            "qwen4-35b-a3b|Qwen4-35B-A3B-UD-IQ4_XS|ninfer-qwen4-a3b.service|${toString ninferPort}"
+            "qwen4-35b-a3b-loop|Qwen4-35B-A3B-UD-IQ4_XS (Loop)|ninfer-qwen4-a3b-loop.service|${toString ninferPort}"
             "muse-glimmer-1.5|Muse Glimmer 1.5 30B NVFP4|ninfer-muse-glimmer-1.5.service|${toString ninferPort}"
-            "muse-glimmer-1.5-abliterated|Muse Glimmer 1.5 30B NVFP4 (Abliterated)|ninfer-muse-glimmer-1.5-abliterated.service|${toString ninferPort}"
             "nemochonk-nano|NemoChonk Nano 95B MXFP4|ninfer-nemochonk-nano.service|${toString ninferPort}"
           )
 
           SHAPES=(
-            "bonsai2-27b|16384:1:8524:192,16384:2:9114:141,16384:4:10306:83,16384:8:12682:178,16384:16:14298:34,16384:32:20004:19,32768:1:8822:192,32768:2:9710:137,32768:4:11496:78,32768:8:15062:160,32768:16:18778:22,65536:1:9416:163,65536:2:10900:122,65536:4:13876:73,65536:8:19824:60,131072:1:10606:166,131072:2:13280:122,131072:4:18636:67,262144:1:12986:113,262144:2:18040:87"
-            "bonsai2-27b-looped|16384:1:9148:138,16384:2:10032:113,16384:4:11836:72,16384:8:15390:52,16384:16:18124:20,32768:1:9586:131,32768:2:10908:110,32768:4:13586:70,32768:8:18890:48,32768:16:23946:16,65536:1:10460:92,65536:2:12658:72,65536:4:17086:42,131072:1:12210:88,131072:2:16158:68,131072:4:23638:39,262144:1:15710:67,262144:2:23158:54"
-            "bonsai2-27b-abliterated|16384:1:8524:216,16384:2:9114:160,16384:4:10306:88,16384:8:12682:80,16384:16:14298:35,16384:32:20004:20,32768:1:8822:207,32768:2:9710:150,32768:4:11496:82,32768:8:15062:71,32768:16:18778:27,65536:1:9416:190,65536:2:10900:128,65536:4:13876:77,65536:8:19824:61,131072:1:10606:141,131072:2:13280:105,131072:4:18636:64,262144:1:12986:100,262144:2:18040:76"
-            "bonsai2.5-27b|16384:1:7204:158,16384:2:7796:118,16384:4:8996:64,16384:8:11400:67,16384:16:13204:29,16384:32:18910:17,32768:1:7502:164,32768:2:8392:117,32768:4:10186:65,32768:8:13780:122,32768:16:17684:23,65536:1:8096:143,65536:2:9582:114,65536:4:12566:60,65536:8:18540:51,131072:1:9286:127,131072:2:11962:95,131072:4:17326:53,262144:1:11666:88,262144:2:16722:76"
-            "bonsai2.5-27b-looped|16384:1:7774:107,16384:2:8664:77,16384:4:10474:41,16384:8:14072:40,16384:16:16986:17,32768:1:8212:102,32768:2:9540:73,32768:4:12224:39,32768:8:17572:37,32768:16:23706:14,65536:1:9086:85,65536:2:11290:69,65536:4:15724:36,65536:8:23674:32,131072:1:10836:77,131072:2:14790:57,131072:4:22724:33,262144:1:14336:65,262144:2:21790:47"
             "bonsai2.5-27b-pq2|16384:1:8320:211,16384:2:8912:140,16384:4:10104:85,16384:8:12488:93,16384:16:14298:34,16384:32:20004:20,32768:1:8618:188,32768:2:9508:148,32768:4:11294:83,32768:8:14868:269,32768:16:18778:27,65536:1:9212:174,65536:2:10698:134,65536:4:13674:76,65536:8:19628:64,131072:1:10402:140,131072:2:13078:117,131072:4:18434:64,262144:1:12782:105,262144:2:17838:95"
-            "bonsai2.5-27b-pq2-looped|16384:1:8946:117,16384:2:9830:88,16384:4:11636:52,16384:8:15188:51,16384:16:18124:20,32768:1:9384:122,32768:2:10706:89,32768:4:13386:49,32768:8:18688:46,32768:16:23946:16,65536:1:10258:98,65536:2:12456:75,65536:4:16886:44,131072:1:12008:79,131072:2:15956:58,131072:4:23886:38,262144:1:15508:61,262144:2:22956:48"
-            "bonsai2.5-27b-pq2-abliterated|16384:1:8320:214,16384:2:8912:151,16384:4:10104:86,16384:8:12488:83,16384:16:14298:34,16384:32:20004:20,32768:1:8618:194,32768:2:9508:140,32768:4:11294:81,32768:8:14868:75,32768:16:18778:27,65536:1:9212:184,65536:2:10698:132,65536:4:13674:76,65536:8:19628:65,131072:1:10402:144,131072:2:13078:109,131072:4:18434:63,262144:1:12782:120,262144:2:17838:90"
+            "bonsai2.5-27b-pq2-abl|16384:1:8322:235,16384:2:8912:184,16384:4:10108:115,16384:8:12492:334,16384:16:14302:32,16384:32:20008:19,32768:1:8620:251,32768:2:9508:188,32768:4:11298:129,32768:8:14872:314,32768:16:18782:25,65536:1:9214:227,65536:2:10698:155,65536:4:13678:122,65536:8:19632:288,131072:1:10404:186,131072:2:13078:151,131072:4:18438:102,262144:1:12784:130,262144:2:17838:96"
+            "bonsai2.5-27b-pq2-loop|16384:1:8946:117,16384:2:9830:88,16384:4:11636:52,16384:8:15188:51,16384:16:18124:20,32768:1:9384:122,32768:2:10706:89,32768:4:13386:49,32768:8:18688:46,32768:16:23946:16,65536:1:10258:98,65536:2:12456:75,65536:4:16886:44,131072:1:12008:79,131072:2:15956:58,131072:4:23886:38,262144:1:15508:61,262144:2:22956:48"
             "qwen3.8-27b|16384:1:16712:117,16384:2:17320:107,16384:4:18538:79,16384:6:19752:56,16384:8:20972:48,32768:1:17008:104,32768:2:17916:84,32768:4:19728:66,32768:6:21538:50,32768:8:23352:44,65536:1:17604:105,65536:2:19106:85,65536:4:22108:58,131072:1:18794:100,131072:2:21486:70,262144:1:21174:74"
-            "qwen3.8-27b-abliterated|16384:1:16712:117,16384:2:17320:104,16384:4:18538:79,16384:6:19752:56,16384:8:20972:46,32768:1:17008:104,32768:2:17916:98,32768:4:19728:72,32768:6:21538:50,32768:8:23352:41,65536:1:17604:105,65536:2:19106:85,65536:4:22108:58,131072:1:18794:100,131072:2:21486:69,262144:1:21174:74"
-            "qwen3.8-27b-coder390|16384:1:18550:185,16384:2:19254:130,16384:4:20664:88,32768:1:18830:202,32768:2:19814:134,32768:4:21784:76,65536:1:19396:160,65536:2:20950:105,131072:1:20516:124,262144:1:22756:100"
-            "qwen3.8-27b-turbo|16384:1:18102:119,16384:2:18710:100,16384:4:19928:72,16384:6:21142:60,16384:8:22362:50,32768:1:18398:93,32768:2:19306:92,32768:4:21118:68,32768:6:22928:49,65536:1:18994:102,65536:2:20496:82,65536:4:23498:57,131072:1:20184:89,131072:2:22876:63,262144:1:22564:74"
-            "qwen3.8-27b-qad|16384:1:18052:59,16384:2:18658:72,16384:4:19876:52,16384:6:21092:33,16384:8:22312:27,32768:1:18348:61,32768:2:19254:80,32768:4:21066:54,32768:6:22878:34,65536:1:18944:57,65536:2:20444:71,65536:4:23446:46,131072:1:20134:50,131072:2:22824:56,262144:1:22514:46"
-            "qwen4-35b-a3b-gsq-q3k|16384:1:20520:196,16384:2:19216:142,16384:4:20008:75,16384:8:21596:90,16384:16:23080:25,32768:1:20724:175,32768:2:19622:145,32768:4:20822:76,32768:8:22652:93,32768:16:23498:24,65536:1:21132:248,65536:2:20436:160,65536:4:22450:82,131072:1:21946:208,131072:2:22066:143,131072:4:24068:70,262144:1:22430:188,262144:2:23930:140"
-            "qwen4-35b-a3b-gsq-q3k-looped|16384:1:22234:144,16384:2:20482:100,16384:4:21870:45,16384:8:22974:43,16384:16:23820:14,32768:1:22584:126,32768:2:21184:88,32768:4:22440:45,32768:8:24014:42,65536:1:21616:136,65536:2:22590:90,65536:4:23530:41,131072:1:23022:139,131072:2:23730:93,262144:1:23670:126"
-            "qwen4-35b-a3b-ud-iq4xs|16384:1:23148:210,16384:2:22986:156,16384:4:23206:89,16384:8:23234:79,32768:1:22208:221,32768:2:22820:165,32768:4:23448:77,65536:1:22614:229,65536:2:23062:145,131072:1:23428:197"
-            "qwen4-35b-a3b-ud-iq4xs-looped|16384:1:22660:133,16384:2:22996:100,16384:4:23968:45,32768:1:23012:138,32768:2:23282:94,65536:1:23714:127"
-            "qwen4-35b-a3b-iq3xxs-uncensored|16384:1:19616:177,16384:2:18314:162,16384:4:19106:79,16384:8:20692:96,16384:16:22752:29,16384:32:23600:14,32768:1:22108:212,32768:2:18720:164,32768:4:19920:83,32768:8:22320:105,32768:16:22594:24,65536:1:22512:204,65536:2:19534:159,65536:4:21548:81,65536:8:23446:66,131072:1:21042:195,131072:2:21164:147,131072:4:23658:76,262144:1:22672:187,262144:2:23272:134"
-            "qwen4-35b-a3b-iq3xxs-uncensored-looped|16384:1:21330:139,16384:2:19578:110,16384:4:20968:49,16384:8:22908:61,16384:16:22914:14,32768:1:21680:154,32768:2:20280:106,32768:4:22374:47,32768:8:23110:42,65536:1:22384:131,65536:2:21686:92,65536:4:23512:43,131072:1:22118:134,131072:2:22826:98,262144:1:23258:148"
+            "qwen3.8-27b-abl|16384:1:18620:148,16384:2:19578:178,16384:4:21484:118,16384:6:22268:82,32768:1:18900:184,32768:2:20138:144,32768:4:22604:143,65536:1:19474:144,65536:2:21282:125,131072:1:20594:143,131072:2:23522:112,262144:1:22834:154"
+            "qwen3.8-27b-pi|16384:1:18906:148,16384:2:19660:96,32768:1:19186:155,32768:2:20220:97,65536:1:19762:180,131072:1:20882:131"
+            "qwen3.8-27b-loop|16384:1:19392:95,16384:2:20774:69,16384:4:22536:48,32768:1:19812:86,32768:2:21616:66,65536:1:20676:86,65536:2:23344:64,131072:1:22356:69"
+            "qwen4-35b-a3b|16384:1:23148:210,16384:2:22986:156,16384:4:23206:89,16384:8:23234:79,32768:1:22208:221,32768:2:22820:165,32768:4:23448:77,65536:1:22614:229,65536:2:23062:145,131072:1:23428:197"
+            "qwen4-35b-a3b-loop|16384:1:22660:133,16384:2:22996:100,16384:4:23968:45,32768:1:23012:138,32768:2:23282:94,65536:1:23714:127"
             # Upstream fit, not a local throughput measurement.
             "muse-glimmer-1.5|65536:1:0:0,131072:1:0:0"
-            "muse-glimmer-1.5-abliterated|65536:1:0:0,131072:1:0:0"
             "nemochonk-nano|65536:1:0:0"
           )
           DEFAULT_CTX=65536
           DEFAULT_CONC=4
           default_shape_for() {
             case "$1" in
-              bonsai2-27b|bonsai2-27b-abliterated|bonsai2.5-27b|bonsai2.5-27b-looped|bonsai2.5-27b-pq2|bonsai2.5-27b-pq2-abliterated) echo "8x65536" ;;
-              bonsai2-27b-looped|bonsai2.5-27b-pq2-looped) echo "4x65536" ;;
-              qwen3.8-27b|qwen3.8-27b-abliterated|qwen3.8-27b-turbo|qwen3.8-27b-qad) echo "4x65536" ;;
-              qwen3.8-27b-coder390) echo "2x65536" ;;
-              qwen4-35b-a3b-gsq-q3k|qwen4-35b-a3b-gsq-q3k-looped|qwen4-35b-a3b-iq3xxs-uncensored-looped) echo "4x65536" ;;
-              qwen4-35b-a3b-iq3xxs-uncensored) echo "8x65536" ;;
-              qwen4-35b-a3b-ud-iq4xs) echo "2x65536" ;;
-              qwen4-35b-a3b-ud-iq4xs-looped|nemochonk-nano) echo "1x65536" ;;
-              muse-glimmer-1.5|muse-glimmer-1.5-abliterated) echo "1x131072" ;;
+              bonsai2.5-27b-pq2|bonsai2.5-27b-pq2-abl) echo "8x65536" ;;
+              bonsai2.5-27b-pq2-loop) echo "4x65536" ;;
+              qwen3.8-27b|qwen3.8-27b-abl|qwen3.8-27b-pi) echo "4x65536" ;;
+              qwen3.8-27b-loop|qwen4-35b-a3b) echo "2x65536" ;;
+              qwen4-35b-a3b-loop|nemochonk-nano) echo "1x65536" ;;
+              muse-glimmer-1.5) echo "1x131072" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -1119,19 +1017,9 @@
             mpath="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.model_path // empty' 2>/dev/null || true )"
             if [ -n "$mpath" ]; then
               case "$mpath" in
-                *coder390*) echo "qwen3.8-27b-coder390"; return 0 ;;
-                *turbo*) echo "qwen3.8-27b-turbo"; return 0 ;;
-                *huihui_abl*) echo "qwen3.8-27b-abliterated"; return 0 ;;
-                *nvfp4_qad*) echo "qwen3.8-27b-qad"; return 0 ;;
                 *qwen3_8_27b*) echo "qwen3.8-27b"; return 0 ;;
-                *bonsai2_27b_heretic*) echo "bonsai2-27b-abliterated"; return 0 ;;
-                *Ternary-Bonsai-2-27B*) echo "bonsai2-27b"; return 0 ;;
-                *Bonsai-2.5-27B-PTQ1_0*) echo "bonsai2.5-27b"; return 0 ;;
-                *Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0*) echo "bonsai2.5-27b-pq2-abliterated"; return 0 ;;
                 *Bonsai-2.5-27B-PQ2_0*) echo "bonsai2.5-27b-pq2"; return 0 ;;
-                *GSQ-RCO-Q3_K*) echo "qwen4-35b-a3b-gsq-q3k"; return 0 ;;
-                *UD-IQ4_XS*) echo "qwen4-35b-a3b-ud-iq4xs"; return 0 ;;
-                *GSQ-RCO-IQ3_XXS-Uncensored*) echo "qwen4-35b-a3b-iq3xxs-uncensored"; return 0 ;;
+                *UD-IQ4_XS*) echo "qwen4-35b-a3b"; return 0 ;;
               esac
             fi
 
@@ -1179,27 +1067,16 @@
                 fi
               done
               rm -f "''$state_file" \
-                "''$(shape_env_for bonsai2)" \
-                "''$(shape_env_for bonsai2-looped)" \
-                "''$(shape_env_for bonsai2-abliterated)" \
-                "''$(shape_env_for bonsai2.5)" \
-                "''$(shape_env_for bonsai2.5-looped)" \
                 "''$(shape_env_for bonsai2.5-pq2)" \
-                "''$(shape_env_for bonsai2.5-pq2-looped)" \
-                "''$(shape_env_for bonsai2.5-pq2-abliterated)" \
+                "''$(shape_env_for bonsai2.5-pq2-abl)" \
+                "''$(shape_env_for bonsai2.5-pq2-loop)" \
                 "''$(shape_env_for ninfer-df2)" \
-                "''$(shape_env_for ninfer-df2-abliterated)" \
-                "''$(shape_env_for ninfer-df2-coder390)" \
-                "''$(shape_env_for ninfer-df2-turbo)" \
-                "''$(shape_env_for ninfer-df2-qad)" \
-                "''$(shape_env_for ninfer-qwen4-gsq-q3k)" \
-                "''$(shape_env_for ninfer-qwen4-gsq-q3k-looped)" \
-                "''$(shape_env_for ninfer-qwen4-ud-iq4xs)" \
-                "''$(shape_env_for ninfer-qwen4-ud-iq4xs-looped)" \
-                "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored)" \
-                "''$(shape_env_for ninfer-qwen4-iq3xxs-uncensored-looped)" \
+                "''$(shape_env_for ninfer-qwen3.8-abl)" \
+                "''$(shape_env_for ninfer-qwen3.8-pi)" \
+                "''$(shape_env_for ninfer-qwen3.8-loop)" \
+                "''$(shape_env_for ninfer-qwen4-a3b)" \
+                "''$(shape_env_for ninfer-qwen4-a3b-loop)" \
                 "''$(shape_env_for ninfer-muse-glimmer-1.5)" \
-                "''$(shape_env_for ninfer-muse-glimmer-1.5-abliterated)" \
                 "''$(shape_env_for ninfer-nemochonk-nano)" \
                 2>/dev/null || true
               return 0
@@ -1553,27 +1430,16 @@
                       )
 
                       models=(
-                        'bonsai2-27b'
-                        'bonsai2-27b-looped'
-                        'bonsai2-27b-abliterated'
-                        'bonsai2.5-27b'
-                        'bonsai2.5-27b-looped'
                         'bonsai2.5-27b-pq2'
-                        'bonsai2.5-27b-pq2-looped'
-                        'bonsai2.5-27b-pq2-abliterated'
+                        'bonsai2.5-27b-pq2-abl'
+                        'bonsai2.5-27b-pq2-loop'
                         'qwen3.8-27b'
-                        'qwen3.8-27b-abliterated'
-                        'qwen3.8-27b-coder390'
-                        'qwen3.8-27b-turbo'
-                        'qwen3.8-27b-qad'
-                        'qwen4-35b-a3b-gsq-q3k'
-                        'qwen4-35b-a3b-gsq-q3k-looped'
-                        'qwen4-35b-a3b-ud-iq4xs'
-                        'qwen4-35b-a3b-ud-iq4xs-looped'
-                        'qwen4-35b-a3b-iq3xxs-uncensored'
-                        'qwen4-35b-a3b-iq3xxs-uncensored-looped'
+                        'qwen3.8-27b-abl'
+                        'qwen3.8-27b-pi'
+                        'qwen3.8-27b-loop'
+                        'qwen4-35b-a3b'
+                        'qwen4-35b-a3b-loop'
                         'muse-glimmer-1.5'
-                        'muse-glimmer-1.5-abliterated'
                         'nemochonk-nano'
                         '\<nil\>'
                         'nil'
@@ -1652,7 +1518,7 @@
                       prev="''${COMP_WORDS[COMP_CWORD-1]}"
                       shapes_conf="@NINFER_SHAPES_CONF@"
 
-                      local models="bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped muse-glimmer-1.5 muse-glimmer-1.5-abliterated nemochonk-nano <nil> nil"
+                      local models="bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-abl bonsai2.5-27b-pq2-loop qwen3.8-27b qwen3.8-27b-abl qwen3.8-27b-pi qwen3.8-27b-loop qwen4-35b-a3b qwen4-35b-a3b-loop muse-glimmer-1.5 nemochonk-nano <nil> nil"
                       local commands="switch list status active current version"
 
                       if [ "$COMP_CWORD" -eq 2 ] && [ "''${COMP_WORDS[1]}" = "switch" ]; then
@@ -1690,10 +1556,8 @@
                     complete -c ninfer -n "__fish_use_subcommand" -a active -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -a current -d "show active model"
                     complete -c ninfer -n "__fish_use_subcommand" -s v -l version -d "show version"
-                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
-                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2-27b bonsai2-27b-looped bonsai2-27b-abliterated bonsai2.5-27b bonsai2.5-27b-looped bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-looped bonsai2.5-27b-pq2-abliterated qwen3.8-27b qwen3.8-27b-abliterated qwen3.8-27b-coder390 qwen3.8-27b-turbo qwen3.8-27b-qad qwen4-35b-a3b-gsq-q3k qwen4-35b-a3b-gsq-q3k-looped qwen4-35b-a3b-ud-iq4xs qwen4-35b-a3b-ud-iq4xs-looped qwen4-35b-a3b-iq3xxs-uncensored qwen4-35b-a3b-iq3xxs-uncensored-looped <nil> nil"
-                    complete -c ninfer -n "__fish_use_subcommand; or __fish_seen_subcommand_from switch" \
-                      -a "muse-glimmer-1.5 muse-glimmer-1.5-abliterated nemochonk-nano"
+                    complete -c ninfer -n "__fish_use_subcommand" -a "bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-abl bonsai2.5-27b-pq2-loop qwen3.8-27b qwen3.8-27b-abl qwen3.8-27b-pi qwen3.8-27b-loop qwen4-35b-a3b qwen4-35b-a3b-loop muse-glimmer-1.5 nemochonk-nano <nil> nil"
+                    complete -c ninfer -n "__fish_seen_subcommand_from switch" -a "bonsai2.5-27b-pq2 bonsai2.5-27b-pq2-abl bonsai2.5-27b-pq2-loop qwen3.8-27b qwen3.8-27b-abl qwen3.8-27b-pi qwen3.8-27b-loop qwen4-35b-a3b qwen4-35b-a3b-loop muse-glimmer-1.5 nemochonk-nano <nil> nil"
                     complete -c ninfer -n "__fish_seen_subcommand_from switch; and __fish_prev_arg_in switch; and test (count (commandline -opc)) -ge 3" \
                       -a "(begin; set -l mid (commandline -opc)[3]; set -l row (grep -m1 '^'\$mid'|' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2); if test -n \"\$row\"; string split ',' \$row; else; grep -v '^#' @NINFER_SHAPES_CONF@ 2>/dev/null | cut -d'|' -f2 | string split ','; end; end)"
           FISH
@@ -1704,38 +1568,29 @@
       };
 
       allServiceUnits = [
-        "bonsai2.service"
-        "bonsai2-looped.service"
-        "bonsai2-abliterated.service"
-        "bonsai2.5.service"
-        "bonsai2.5-looped.service"
         "bonsai2.5-pq2.service"
-        "bonsai2.5-pq2-looped.service"
-        "bonsai2.5-pq2-abliterated.service"
+        "bonsai2.5-pq2-abl.service"
+        "bonsai2.5-pq2-loop.service"
         "ninfer-df2.service"
-        "ninfer-df2-abliterated.service"
-        "ninfer-df2-coder390.service"
-        "ninfer-df2-turbo.service"
-        "ninfer-df2-qad.service"
-        "ninfer-qwen4-gsq-q3k.service"
-        "ninfer-qwen4-gsq-q3k-looped.service"
-        "ninfer-qwen4-ud-iq4xs.service"
-        "ninfer-qwen4-ud-iq4xs-looped.service"
-        "ninfer-qwen4-iq3xxs-uncensored.service"
-        "ninfer-qwen4-iq3xxs-uncensored-looped.service"
+        "ninfer-qwen3.8-abl.service"
+        "ninfer-qwen3.8-pi.service"
+        "ninfer-qwen3.8-loop.service"
+        "ninfer-qwen4-a3b.service"
+        "ninfer-qwen4-a3b-loop.service"
         "ninfer-muse-glimmer-1.5.service"
-        "ninfer-muse-glimmer-1.5-abliterated.service"
         "ninfer-nemochonk-nano.service"
       ];
       conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
 
-      # Shared helper for WaveCut ninfer-all Bonsai 2 / 2.5 variants (VRAM-only, no host KV/state).
+      # Shared helper for WaveCut ninfer-all Bonsai 2.5 PQ2_0 variants (VRAM-only, no host KV/state).
       mkBonsaiAllService = {
         unitName,
         modelId,
         description,
         modelFile,
         sha256,
+        engineRoot ? ninferRootAll,
+        modelPath ? "${ninferRootAll}/models/${modelFile}",
         conc ? 8,
         ctx ? 65536,
         extraArgs ? "",
@@ -1747,14 +1602,14 @@
         serviceConfig = {
           Type = "simple";
           User = "ayin";
-          WorkingDirectory = ninferRootAll;
+          WorkingDirectory = engineRoot;
           ExecCondition = pkgs.writeShellScript "${unitName}-boot-gate" ''
             i=0
             until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
               i=$((i+1)); [ $i -gt 60 ] && exit 1
               sleep 1
             done
-            echo "${sha256}  ${ninferRootAll}/models/${modelFile}" \
+            echo "${sha256}  ${modelPath}" \
               | ${pkgs.coreutils}/bin/sha256sum -c -
           '';
           Environment = let
@@ -1773,7 +1628,7 @@
           ];
           EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
           ExecStart = pkgs.writeShellScript "${unitName}-start" ''
-            model="${ninferRootAll}/models/${modelFile}"
+            model="${modelPath}"
             conc="''${NINFER_CONCURRENCY:-${toString conc}}"
             ctx="''${NINFER_CONTEXT:-${toString ctx}}"
             kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
@@ -1783,15 +1638,89 @@
             else
               spec_args=(--spec none)
             fi
-            exec ${ninferRootAll}/ninfer-serve "$model" \
+            exec ${engineRoot}/ninfer-serve "$model" \
               --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
               --model-id "${modelId}" \
               --kv-resident all \
+              --kv-dtype rk4v4 \
+              --gdn-state-fp16 \
               --host-kv-mib 0 \
               --host-state-slots 0 \
               --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
               --device-state-slots "$slots" \
               "''${spec_args[@]}" ${extraArgs}
+          '';
+          ReadWritePaths = "/var/lib/ninfer";
+          MemoryHigh = "10G";
+          MemoryMax = "12G";
+          LimitMEMLOCK = "infinity";
+          Restart = "on-failure";
+          RestartSec = "10s";
+          TimeoutStopSec = "5min";
+          ProtectHome = true;
+          ProtectSystem = "strict";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+        };
+      };
+
+      # Shared helper for WaveCut ninfer-all-muse Qwen3.8-27B adapter profiles (mrfakename LoRA / loop adapter).
+      mkQwen38AllService = {
+        unitName,
+        modelId,
+        description,
+        conc ? 4,
+        ctx ? 65536,
+        extraArgs ? "",
+      }: {
+        inherit description;
+        after = ["network-online.target"];
+        wants = ["network-online.target"];
+        conflicts = conflictsFor "${unitName}.service";
+        serviceConfig = {
+          Type = "simple";
+          User = "ayin";
+          WorkingDirectory = ninferRootMuse;
+          ExecCondition = pkgs.writeShellScript "${unitName}-boot-gate" ''
+            i=0
+            until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+              i=$((i+1)); [ $i -gt 60 ] && exit 1
+              sleep 1
+            done
+            echo "7f2a0086a071ee932c66106e1552d118a85cfec8ddef13c67a54cd64abb39706  ${ninferRootFork}/models/qwen3_8_27b.ninfer" \
+              | ${pkgs.coreutils}/bin/sha256sum -c -
+          '';
+          Environment = let
+            ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+          in [
+            "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+            "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+            "LD_LIBRARY_PATH=${ld}"
+            "NINFER_HOST=0.0.0.0"
+            "NINFER_PORT=${toString ninferPort}"
+            "NINFER_MODEL_ID=${modelId}"
+            "NINFER_CONCURRENCY=${toString conc}"
+            "NINFER_CONTEXT=${toString ctx}"
+            "NINFER_KV_CAPACITY=${toString (conc * ctx)}"
+            "NINFER_DEVICE_STATE_SLOTS=${toString (if conc < 8 then conc else 8)}"
+          ];
+          EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
+          ExecStart = pkgs.writeShellScript "${unitName}-start" ''
+            model="${ninferRootFork}/models/qwen3_8_27b.ninfer"
+            conc="''${NINFER_CONCURRENCY:-${toString conc}}"
+            ctx="''${NINFER_CONTEXT:-${toString ctx}}"
+            kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
+            slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+            exec ${ninferRootMuse}/ninfer-serve "$model" \
+              --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
+              --model-id "${modelId}" \
+              --kv-resident all \
+              --kv-dtype rk4v4 \
+              --host-kv-mib 0 \
+              --host-state-slots 0 \
+              --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
+              --device-state-slots "$slots" \
+              --spec dflash2 --draft-tokens 7 ${extraArgs}
           '';
           ReadWritePaths = "/var/lib/ninfer";
           MemoryHigh = "10G";
@@ -1982,43 +1911,33 @@
               # "turbo = boot default when no choice" UX by starting it
               # explicitly whenever there is no valid persisted model
               # (missing/empty/<nil>/nil/unknown).
-              start_turbo_default() {
-                if systemctl is-active --quiet ninfer-qwen4-gsq-q3k.service; then
-                  echo "ninfer-restore: ninfer-qwen4-gsq-q3k already active"
+              start_default() {
+                if systemctl is-active --quiet ninfer-qwen4-a3b.service; then
+                  echo "ninfer-restore: ninfer-qwen4-a3b already active"
                 else
-                  echo "ninfer-restore: no persisted model; starting ninfer-qwen4-gsq-q3k (boot default)"
-                  systemctl start --no-block ninfer-qwen4-gsq-q3k.service
+                  echo "ninfer-restore: no persisted model; starting ninfer-qwen4-a3b (boot default)"
+                  systemctl start --no-block ninfer-qwen4-a3b.service
                 fi
               }
               if [ ! -r "$state" ] || [ ! -s "$state" ]; then
-                start_turbo_default
+                start_default
                 exit 0
               fi
               mid="$(cat "$state" 2>/dev/null || true)"
               case "$mid" in
-                ""|"<nil>"|nil) start_turbo_default; exit 0 ;;
+                ""|"<nil>"|nil) start_default; exit 0 ;;
               esac
               case "$mid" in
-                bonsai2-27b) svc=bonsai2.service ;;
-                bonsai2-27b-looped) svc=bonsai2-looped.service ;;
-                bonsai2-27b-abliterated) svc=bonsai2-abliterated.service ;;
-                bonsai2.5-27b) svc=bonsai2.5.service ;;
-                bonsai2.5-27b-looped) svc=bonsai2.5-looped.service ;;
                 bonsai2.5-27b-pq2) svc=bonsai2.5-pq2.service ;;
-                bonsai2.5-27b-pq2-looped) svc=bonsai2.5-pq2-looped.service ;;
-                bonsai2.5-27b-pq2-abliterated) svc=bonsai2.5-pq2-abliterated.service ;;
+                bonsai2.5-27b-pq2-abl) svc=bonsai2.5-pq2-abl.service ;;
+                bonsai2.5-27b-pq2-loop) svc=bonsai2.5-pq2-loop.service ;;
                 qwen3.8-27b) svc=ninfer-df2.service ;;
-                qwen3.8-27b-abliterated) svc=ninfer-df2-abliterated.service ;;
-                qwen3.8-27b-coder390) svc=ninfer-df2-coder390.service ;;
-                qwen3.8-27b-turbo) svc=ninfer-df2-turbo.service ;;
-                qwen3.8-27b-qad) svc=ninfer-df2-qad.service ;;
-                qwen4-35b-a3b-gsq-q3k) svc=ninfer-qwen4-gsq-q3k.service ;;
-                qwen4-35b-a3b-gsq-q3k-looped) svc=ninfer-qwen4-gsq-q3k-looped.service ;;
-                qwen4-35b-a3b-ud-iq4xs) svc=ninfer-qwen4-ud-iq4xs.service ;;
-                qwen4-35b-a3b-ud-iq4xs-looped) svc=ninfer-qwen4-ud-iq4xs-looped.service ;;
-                qwen4-35b-a3b-iq3xxs-uncensored) svc=ninfer-qwen4-iq3xxs-uncensored.service ;;
-                qwen4-35b-a3b-iq3xxs-uncensored-looped) svc=ninfer-qwen4-iq3xxs-uncensored-looped.service ;;
-                muse-glimmer-1.5|muse-glimmer-1.5-abliterated|nemochonk-nano) svc="ninfer-$mid.service" ;;
+                qwen3.8-27b-abl) svc=ninfer-qwen3.8-abl.service ;;
+                qwen3.8-27b-pi) svc=ninfer-qwen3.8-pi.service ;;
+                qwen3.8-27b-loop) svc=ninfer-qwen3.8-loop.service ;;
+                qwen4-35b-a3b) svc=ninfer-qwen4-a3b.service ;;
+                qwen4-35b-a3b-loop) svc=ninfer-qwen4-a3b-loop.service ;;
+                muse-glimmer-1.5|nemochonk-nano) svc="ninfer-$mid.service" ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -2203,62 +2122,65 @@
         # mid-activation). The 2026-11-29 Conflicts gap fix below handled
         # only the boot path; the activation path stayed broken until
         # this change.
-        systemd.services.ninfer-df2-turbo = {
-          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B MTP3 Turbo (Heretic Uncensored)";
+        systemd.services."ninfer-qwen3.8-abl" = mkQwen38AllService {
+          unitName = "ninfer-qwen3.8-abl";
+          modelId = "qwen3.8-27b-abl";
+          description = "ninfer-all-muse Qwen3.8-27B (mrfakename Rank-1 Abliteration LoRA)";
+          conc = 2;
+          ctx = 65536;
+          extraArgs = "--lora-scaled ${mrfakenameQwen38Lora}:1.0";
+        };
+
+        systemd.services."ninfer-qwen3.8-pi" = {
+          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B (Harness Hub Pi LoRA)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = conflictsFor "ninfer-df2-turbo.service";
+          conflicts = conflictsFor "ninfer-qwen3.8-pi.service";
           serviceConfig = {
             Type = "simple";
             User = "ayin";
             WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "ninfer-df2-turbo-boot-gate" ''
+            ExecCondition = pkgs.writeShellScript "ninfer-qwen3.8-pi-boot-gate" ''
               i=0
               until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
                 sleep 1
               done
-              echo "794fbbac426e16eb027bb5e683de190346bbd7a38318172553c5e993f7a5a3ce  ${ninferRootFork}/models/qwen38_turbo_sm86.ninfer" \
+              echo "7f2a0086a071ee932c66106e1552d118a85cfec8ddef13c67a54cd64abb39706  ${ninferRootFork}/models/qwen3_8_27b.ninfer" \
                 | ${pkgs.coreutils}/bin/sha256sum -c -
             '';
             Environment = let
               ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
             in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
+              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
               "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
               "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=mtp"
-              "NINFER_DRAFT_TOKENS=3"
               "NINFER_HOST=0.0.0.0"
               "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_MODEL_ID=qwen3.8-27b-turbo"
-              # 2026-12-01 fork re-measure: C8 holds through 131k
-              # (champion default C8x65536, 103 t/s).
+              "NINFER_MODEL_ID=qwen3.8-27b-pi"
               "NINFER_CONCURRENCY=4"
               "NINFER_CONTEXT=65536"
               "NINFER_KV_CAPACITY=262144"
               "NINFER_DEVICE_STATE_SLOTS=4"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
             ];
-            # Same per-shape override contract as ninfer-df2 above.
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-turbo.env";
-            ExecStart = pkgs.writeShellScript "ninfer-df2-turbo-start" ''
-              export NINFER_MODEL="${ninferRootFork}/models/qwen38_turbo_sm86.ninfer"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
+            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-qwen3.8-pi.env";
+            ExecStart = pkgs.writeShellScript "ninfer-qwen3.8-pi-start" ''
+              conc="''${NINFER_CONCURRENCY:-1}"
+              ctx="''${NINFER_CONTEXT:-65536}"
+              kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
+              slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+              exec ${ninferRootFork}/ninfer-serve.real \
+                ${ninferRootFork}/models/qwen3_8_27b.ninfer \
+                --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
+                --model-id qwen3.8-27b-pi \
+                --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
+                --host-context-mib 0 \
+                --device-state-slots "$slots" \
+                --kv-dtype rk4v4 --prefill-chunk 1024 \
+                --spec dflash2 --draft-tokens 7 \
+                --lora pi=${piQwen38LoraDir} --default-lora pi
             '';
+            ReadWritePaths = "/var/lib/ninfer";
             MemoryHigh = "10G";
             MemoryMax = "12G";
             Restart = "on-failure";
@@ -2271,302 +2193,31 @@
           };
         };
 
-        # Qwen3.8-27B Abliterated (Huihui) daemon (port 8092), on-demand
-        # (2026-11-11 user request: reinstate the dense abliterated model).
-        # Locally converted artifact (see huihuiAblArtifact): mtp-only
-        # (no dflash2 component), so NINFER_SPEC=mtp — the turbo unit's
-        # engine spec, NOT the dense unit's dflash2 lane. Same shape
-        # contract (C8x65536 default; the 2026-10-10 campaign's huihui_abl
-        # measured 20 cells on the same recipe).
-        systemd.services.ninfer-df2-abliterated = {
-          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B MTP3 (Huihui Abliterated)";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = conflictsFor "ninfer-df2-abliterated.service";
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "ninfer-df2-abliterated-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-            '';
-            Environment = let
-              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=mtp"
-              "NINFER_DRAFT_TOKENS=3"
-              "NINFER_HOST=0.0.0.0"
-              "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_MODEL_ID=qwen3.8-27b-abliterated"
-              # 2026-12-01 fork re-measure: C8 holds at every ctx
-              # (champion default C8x65536, 101 t/s).
-              "NINFER_CONCURRENCY=4"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=262144"
-              "NINFER_DEVICE_STATE_SLOTS=4"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
-            ];
-            # Same per-shape override contract as ninfer-df2 above.
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-abliterated.env";
-            ExecStart = pkgs.writeShellScript "ninfer-df2-abliterated-start" ''
-              export NINFER_MODEL="${huihuiAblArtifact}"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
-            '';
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            # NO ProtectHome: the artifact lives at ~/models (see
-            # huihuiAblArtifact) and the engine + boot gate must read it.
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
-        };
-
-        # Qwen3.8-27B Coder390 (EfficientThink) daemon (port 8092),
-        # on-demand (2026-11-11 user request: retry the rejected model
-        # with a proper conversion). Locally converted artifact (see
-        # coder390Artifact): full DFlash2 bundle (text,vision,mtp,
-        # dflash2 — mirrors the official qwen3_8_27b.ninfer shape), so
-        # NINFER_SPEC=dflash2 — the dense unit's winner lane. Same
-        # shape contract (C6x65k default); SHAPES row MEASURED in
-        # the 2026-11-14 rerun sweep (see SHAPES comment).
-        systemd.services.ninfer-df2-coder390 = {
-          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B Coder390 (EfficientThink)";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = conflictsFor "ninfer-df2-coder390.service";
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "ninfer-df2-coder390-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-            '';
-            Environment = let
-              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
-            in [
-              "PATH=${
-                lib.makeBinPath [
-                  pkgs.bash
-                  pkgs.coreutils
-                  # fork run.sh (0.21.0) shells out: profile_value/banner
-                  # sed+grep (245/917/919/922/935), env-name tr (770).
-                  # 0.15.0 unit script needed neither — units on the old
-                  # engine booted with bash+coreutils only.
-                  pkgs.gnused
-                  pkgs.gnugrep
-                ]
-              }"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=dflash2"
-              "NINFER_HOST=0.0.0.0"
-              "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_MODEL_ID=qwen3.8-27b-coder390"
-              # Measured sweep (2026-12-01 fork re-measure, engine
-              # fork-0.21.0-rtx3090-a9e541485): 16k→C6 (20512 MiB, 154 tps),
-              # 32k→C6 (20792, 123), 65k→C4 (20834, 112), 131k→C3
-              # (21676, 101); 262144 DEAD even at C1 (DFlash2 runtime
-              # reservation + KV outgrows the card). Boundary cells die on
-              # the engine runtime reservation (C7/C8 refused at every
-              # ctx; old 2026-11-13 C8/C7 boundaries gone with the
-              # re-rebase). Champion default = C4x65k.
-              "NINFER_CONCURRENCY=2"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=131072"
-              "NINFER_DEVICE_STATE_SLOTS=2"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
-            ];
-            # Same per-shape override contract as ninfer-df2 above.
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-coder390.env";
-            ExecStart = pkgs.writeShellScript "ninfer-df2-coder390-start" ''
-              export NINFER_MODEL="${coder390Artifact}"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
-            '';
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            # NO ProtectHome: the artifact lives at ~/models (see
-            # coder390Artifact) and the engine + boot gate must read it.
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
-        };
-
-        # Qwen4-35B-A3B (Unsloth UD-IQ4_XS, upstream-converted) daemon
-        # (port 8092), on-demand (2026-12-07 user request; IQ4_XS
-        # same-day rework). Engine v0.24.0 is the FIRST with qwen4_exp
-        # support (#707). Upstream has NO run.sh key/profile for the
-        # 3090 build (the qwen4-35b-a3b key resolves to the Q8_0 V100
-        # artifact), so this unit execs ninfer-serve DIRECTLY with the
-        # model card's measured command (hostkv shim keeps the
-        # --host-context-mib 8192 clamp-out contract — the card
-        # command sets no host pin and the shim leaves everything else
-        # untouched). Flags from upstream
-        # model-cards/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-3090: IQ4_XS puts
-        # every routed expert in VRAM (upstream 551f8c51) so NO
-        # --partial-ram-residency / host-RAM pinning, INT8 KV only,
-        # --mtp-draft-vocab is the model's default (short drafter
-        # list, -144 MiB VRAM), NO --moe-gate-up-registers (refused by
-        # this model's expert shape), NO --ngram-ram-mib auto (the
-        # 10.9 GiB volume stays disk-streamed from the NVMe store
-        # path). Unit default shape: the 2026-12-08 re-bench champion
-        # C4x65536 (Environment= above; 2026-12-08 re-bench of engine
-        # 662bfb092: C4 435.2 t/s agg beats C6 384.8 — before that
-        # correction the unit booted its script-internal C1x16k
-        # defaults because no shape was pinned, see the CLI's
-        # unit_env_shape_for).
-        #
-        # 2026-12-07 CORRECTION (boot failure: "RAM: 11.4 of 15.4 GiB
-        # free, but Qwen3.8-Flash-Next pins 16.2 GiB of experts and
-        # weights"): "every routed expert fits in VRAM" is about the
-        # expert FRAMES on the GPU — the engine still keeps a pinned
-        # host-RAM staging of the expert banks unless told otherwise,
-        # and the card's Run it line REQUIRES --partial-ram-residency
-        # on hosts without 64 GB RAM (2 GiB pinned expert slots + 4 GiB
-        # prefix cache instead of the full 15.8-16.2 GiB pin). It is
-        # NOT a weights-offload flag: decoding still reads experts
-        # from VRAM (97.4% frames resident per the card). Restored.
-        systemd.services.ninfer-df2-qad = {
-          description = "ninfer v0.27.0-rtx3090 Qwen3.8-27B NVFP4 QAD MTP3";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          conflicts = conflictsFor "ninfer-df2-qad.service";
-          serviceConfig = {
-            Type = "simple";
-            User = "ayin";
-            WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "ninfer-df2-qad-boot-gate" ''
-              i=0
-              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
-                i=$((i+1)); [ $i -gt 60 ] && exit 1
-                sleep 1
-              done
-              echo "7c62491a31ce950f8ad2053861f03843dd1c75064028ab2e072607b6a8dadcb1  ${ninferRootFork}/models/qwen3_8_27b_nvfp4_qad.ninfer" \
-                | ${pkgs.coreutils}/bin/sha256sum -c -
-            '';
-            Environment = let
-              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
-            in [
-              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils pkgs.gnused pkgs.gnugrep]}"
-              "NINFER_HOT_EMBEDDING_ROWS=0"
-              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
-              "LD_LIBRARY_PATH=${ld}"
-              "NINFER_SPEC=mtp"
-              "NINFER_DRAFT_TOKENS=3"
-              "NINFER_HOST=0.0.0.0"
-              "NINFER_PORT=${toString ninferPort}"
-              "NINFER_FALLBACK=off"
-              "NINFER_MODEL_ID=qwen3.8-27b-qad"
-              "NINFER_CONCURRENCY=4"
-              "NINFER_CONTEXT=65536"
-              "NINFER_KV_CAPACITY=262144"
-              "NINFER_DEVICE_STATE_SLOTS=4"
-              "NINFER_SERVER=${ninferRootFork}/ninfer-serve"
-            ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-df2-qad.env";
-            ExecStart = pkgs.writeShellScript "ninfer-df2-qad-start" ''
-              export NINFER_MODEL="${ninferRootFork}/models/qwen3_8_27b_nvfp4_qad.ninfer"
-              exec ${ninferRootFork}/run.sh qwen38-27b tuned
-            '';
-            MemoryHigh = "10G";
-            MemoryMax = "12G";
-            Restart = "on-failure";
-            RestartSec = "10s";
-            TimeoutStopSec = "5min";
-            ProtectHome = true;
-            ProtectSystem = "strict";
-            NoNewPrivileges = true;
-            PrivateTmp = true;
-          };
-        };
-
-        systemd.services.ninfer-qwen4-gsq-q3k = mkQwen4AllService {
-          unitName = "ninfer-qwen4-gsq-q3k";
-          modelId = "qwen4-35b-a3b-gsq-q3k";
-          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO Q3_K (BF16 n-gram)";
-          modelFile = "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer";
-          sha256 = "228bd41d1e7f206c9c98d9ee6d92b07548285239f0ef25f3c93ad05fefb17b00";
-          conc = 4;
+        systemd.services."ninfer-qwen3.8-loop" = mkQwen38AllService {
+          unitName = "ninfer-qwen3.8-loop";
+          modelId = "qwen3.8-27b-loop";
+          description = "ninfer-all-muse Qwen3.8-27B (Loop Adapter)";
+          conc = 2;
           ctx = 65536;
+          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
         };
-        systemd.services.ninfer-qwen4-gsq-q3k-looped = mkQwen4AllService {
-          unitName = "ninfer-qwen4-gsq-q3k-looped";
-          modelId = "qwen4-35b-a3b-gsq-q3k-looped";
-          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO Q3_K Looped (BF16 n-gram)";
-          modelFile = "Qwen4-35B-A3B-GSQ-RCO-Q3_K-ninfer-v3.ninfer";
-          sha256 = "228bd41d1e7f206c9c98d9ee6d92b07548285239f0ef25f3c93ad05fefb17b00";
-          conc = 4;
-          ctx = 65536;
-          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
-        };
-        systemd.services.ninfer-qwen4-ud-iq4xs = mkQwen4AllService {
-          unitName = "ninfer-qwen4-ud-iq4xs";
-          modelId = "qwen4-35b-a3b-ud-iq4xs";
+
+        systemd.services.ninfer-qwen4-a3b = mkQwen4AllService {
+          unitName = "ninfer-qwen4-a3b";
+          modelId = "qwen4-35b-a3b";
           description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS (BF16 n-gram)";
           modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
           sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
           conc = 2;
           ctx = 65536;
         };
-        systemd.services.ninfer-qwen4-ud-iq4xs-looped = mkQwen4AllService {
-          unitName = "ninfer-qwen4-ud-iq4xs-looped";
-          modelId = "qwen4-35b-a3b-ud-iq4xs-looped";
+        systemd.services.ninfer-qwen4-a3b-loop = mkQwen4AllService {
+          unitName = "ninfer-qwen4-a3b-loop";
+          modelId = "qwen4-35b-a3b-loop";
           description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS Looped (BF16 n-gram)";
           modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
           sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
           conc = 1;
-          ctx = 65536;
-          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
-        };
-        systemd.services.ninfer-qwen4-iq3xxs-uncensored = mkQwen4AllService {
-          unitName = "ninfer-qwen4-iq3xxs-uncensored";
-          modelId = "qwen4-35b-a3b-iq3xxs-uncensored";
-          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO IQ3_XXS Uncensored (BF16 n-gram)";
-          modelFile = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer";
-          sha256 = "bbcb5eb33261278e528545b193057efe8d8e542eda5c921015bea70895c9176a";
-          conc = 8;
-          ctx = 65536;
-        };
-        systemd.services.ninfer-qwen4-iq3xxs-uncensored-looped = mkQwen4AllService {
-          unitName = "ninfer-qwen4-iq3xxs-uncensored-looped";
-          modelId = "qwen4-35b-a3b-iq3xxs-uncensored-looped";
-          description = "ninfer-all Qwen4-35B-A3B GSQ-RCO IQ3_XXS Uncensored Looped (BF16 n-gram)";
-          modelFile = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Uncensored-ninfer-v3.ninfer";
-          sha256 = "bbcb5eb33261278e528545b193057efe8d8e542eda5c921015bea70895c9176a";
-          conc = 4;
           ctx = 65536;
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer";
         };
@@ -2575,11 +2226,6 @@
           modelId = "muse-glimmer-1.5";
           description = "ninfer-all Muse Glimmer 1.5 30B NVFP4";
           model = ninferMuseModel;
-        };
-        systemd.services."ninfer-muse-glimmer-1.5-abliterated" = mkTextService {
-          modelId = "muse-glimmer-1.5-abliterated";
-          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4 (Abliterated)";
-          model = ninferMuseAblModel;
         };
         systemd.services.ninfer-nemochonk-nano = let
           unit = mkTextService {
@@ -2598,53 +2244,6 @@
             };
           };
 
-        systemd.services.bonsai2 = mkBonsaiAllService {
-          unitName = "bonsai2";
-          modelId = "bonsai2-27b";
-          description = "ninfer-all Ternary Bonsai 2 27B PQ2_0";
-          modelFile = "Ternary-Bonsai-2-27B-ninfer-v3.ninfer";
-          sha256 = "cdc4810b0ff17c40d0f62cf214b6e0bcd08346e9eb05ca53371507037793c14a";
-          conc = 8;
-          ctx = 65536;
-        };
-        systemd.services.bonsai2-looped = mkBonsaiAllService {
-          unitName = "bonsai2-looped";
-          modelId = "bonsai2-27b-looped";
-          description = "ninfer-all Ternary Bonsai 2 27B PQ2_0 Looped";
-          modelFile = "Ternary-Bonsai-2-27B-ninfer-v3.ninfer";
-          sha256 = "cdc4810b0ff17c40d0f62cf214b6e0bcd08346e9eb05ca53371507037793c14a";
-          conc = 4;
-          ctx = 65536;
-          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
-        };
-        systemd.services.bonsai2-abliterated = mkBonsaiAllService {
-          unitName = "bonsai2-abliterated";
-          modelId = "bonsai2-27b-abliterated";
-          description = "ninfer-all Ternary Bonsai 2 27B Heretic Abliterated";
-          modelFile = "bonsai2_27b_heretic.ninfer";
-          sha256 = "99f94f44bed48892b7c5e1c4dc8349e0db8b4b44d2bd8ad7cd438cfc181de2fd";
-          conc = 8;
-          ctx = 65536;
-        };
-        systemd.services."bonsai2.5" = mkBonsaiAllService {
-          unitName = "bonsai2.5";
-          modelId = "bonsai2.5-27b";
-          description = "ninfer-all Ternary Bonsai 2.5 27B PTQ1_0";
-          modelFile = "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer";
-          sha256 = "76cc0056489a279d046b0395deaa6840ad4ca1757dfd509c915e84c2d64237ed";
-          conc = 8;
-          ctx = 65536;
-        };
-        systemd.services."bonsai2.5-looped" = mkBonsaiAllService {
-          unitName = "bonsai2.5-looped";
-          modelId = "bonsai2.5-27b-looped";
-          description = "ninfer-all Ternary Bonsai 2.5 27B PTQ1_0 Looped";
-          modelFile = "Ternary-Bonsai-2.5-27B-PTQ1_0-ninfer-v3.ninfer";
-          sha256 = "76cc0056489a279d046b0395deaa6840ad4ca1757dfd509c915e84c2d64237ed";
-          conc = 8;
-          ctx = 65536;
-          extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
-        };
         systemd.services."bonsai2.5-pq2" = mkBonsaiAllService {
           unitName = "bonsai2.5-pq2";
           modelId = "bonsai2.5-27b-pq2";
@@ -2654,24 +2253,27 @@
           conc = 8;
           ctx = 65536;
         };
-        systemd.services."bonsai2.5-pq2-looped" = mkBonsaiAllService {
-          unitName = "bonsai2.5-pq2-looped";
-          modelId = "bonsai2.5-27b-pq2-looped";
+        systemd.services."bonsai2.5-pq2-abl" = mkBonsaiAllService {
+          unitName = "bonsai2.5-pq2-abl";
+          modelId = "bonsai2.5-27b-pq2-abl";
+          description = "ninfer-all-muse Ternary Bonsai 2.5 27B PQ2_0 (AtomicChat LoRA)";
+          engineRoot = ninferRootMuse;
+          modelFile = "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          modelPath = "${ninferRootAll}/models/Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          sha256 = "476ed21eb4c0a99fee491eff111257d00514188c3e304a7b1fef7fd5941dc6b7";
+          conc = 8;
+          ctx = 65536;
+          extraArgs = "--lora-scaled ${atomicBonsai25Lora}:1.25";
+        };
+        systemd.services."bonsai2.5-pq2-loop" = mkBonsaiAllService {
+          unitName = "bonsai2.5-pq2-loop";
+          modelId = "bonsai2.5-27b-pq2-loop";
           description = "ninfer-all Ternary Bonsai 2.5 27B PQ2_0 Looped";
           modelFile = "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
           sha256 = "476ed21eb4c0a99fee491eff111257d00514188c3e304a7b1fef7fd5941dc6b7";
           conc = 4;
           ctx = 65536;
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer";
-        };
-        systemd.services."bonsai2.5-pq2-abliterated" = mkBonsaiAllService {
-          unitName = "bonsai2.5-pq2-abliterated";
-          modelId = "bonsai2.5-27b-pq2-abliterated";
-          description = "ninfer-all Ternary Bonsai 2.5 27B Heretic PQ2_0";
-          modelFile = "Ternary-Bonsai-2.5-27B-Uncensored-Heretic-PQ2_0-ninfer-v3.ninfer";
-          sha256 = "9012507628c44ef95daea87106fa6ee43fa3642a25ded5aadabfe28b5f2aec1d";
-          conc = 8;
-          ctx = 65536;
         };
         # Tailscale firewall: open single ninfer port (:8092).
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [

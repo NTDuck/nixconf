@@ -1,0 +1,11 @@
+[20:16:21] [qwen3.8-27b-pi] 16384_C1: OK tps=148.5 agg=148.5 peak=18906MiB
+[20:17:05] [qwen3.8-27b-pi] 16384_C2: OK tps=95.6 agg=191.1 peak=19660MiB
+[20:17:20] [qwen3.8-27b-pi] 16384_C4: FAILED/OOM (2026-12-21 20:17:18.477  ERROR startup failed | finalizing target | 23.8 ms | 2026-12-21 20:17:18.507  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=16384
+[20:18:02] [qwen3.8-27b-pi] 32768_C1: OK tps=155.2 agg=155.2 peak=19186MiB
+[20:19:13] [qwen3.8-27b-pi] 32768_C2: OK tps=97.1 agg=194.1 peak=20220MiB
+[20:19:28] [qwen3.8-27b-pi] 32768_C4: FAILED/OOM (2026-12-21 20:19:26.701  ERROR startup failed | finalizing target | 15.6 ms | 2026-12-21 20:19:26.734  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=32768
+[20:20:41] [qwen3.8-27b-pi] 65536_C1: OK tps=180.3 agg=180.3 peak=19762MiB
+[20:20:56] [qwen3.8-27b-pi] 65536_C2: FAILED/OOM (2026-12-21 20:20:54.816  ERROR startup failed | finalizing target | 13.6 ms | 2026-12-21 20:20:54.846  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=65536
+[20:23:24] [qwen3.8-27b-pi] 131072_C1: OK tps=130.6 agg=130.6 peak=20882MiB
+[20:23:39] [qwen3.8-27b-pi] 131072_C2: FAILED/OOM (2026-12-21 20:23:37.681  ERROR startup failed | finalizing target | 24.7 ms | 2026-12-21 20:23:37.712  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=131072
+[20:23:53] [qwen3.8-27b-pi] 262144_C1: FAILED/OOM (2026-12-21 20:23:51.624  ERROR startup failed | finalizing target | 9.02 ms | 2026-12-21 20:23:51.666  FATAL server failed during startup | requested Engine runtime reservation req) -> stopping higher C for ctx=262144

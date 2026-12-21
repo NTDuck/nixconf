@@ -1,0 +1,11 @@
+[20:24:22] [qwen3.8-27b-loop] 16384_C1: OK tps=95.3 agg=95.3 peak=19392MiB
+[20:25:12] [qwen3.8-27b-loop] 16384_C2: OK tps=68.9 agg=137.8 peak=20774MiB
+[20:26:41] [qwen3.8-27b-loop] 16384_C4: OK tps=47.6 agg=239.3 peak=22536MiB
+[20:27:30] [qwen3.8-27b-loop] 32768_C1: OK tps=86.3 agg=86.3 peak=19812MiB
+[20:28:55] [qwen3.8-27b-loop] 32768_C2: OK tps=66.2 agg=132.3 peak=21616MiB
+[20:29:05] [qwen3.8-27b-loop] 32768_C4: FAILED/OOM (2026-12-21 20:29:04.300  ERROR startup failed | finalizing target | 84.1 ms | 2026-12-21 20:29:04.311  ERROR requested Engine runtime reservation requires 7818374656 bytes, but onl) -> stopping higher C for ctx=32768
+[20:30:33] [qwen3.8-27b-loop] 65536_C1: OK tps=86.5 agg=86.5 peak=20676MiB
+[20:33:21] [qwen3.8-27b-loop] 65536_C2: OK tps=64.2 agg=128.3 peak=23344MiB
+[20:33:30] [qwen3.8-27b-loop] 65536_C4: FAILED/OOM (2026-12-21 20:33:29.411  ERROR startup failed | finalizing target | 83.0 ms | 2026-12-21 20:33:29.421  ERROR requested Engine runtime reservation requires 11643588096 bytes, but on) -> stopping higher C for ctx=65536
+[20:36:39] [qwen3.8-27b-loop] 131072_C1: OK tps=68.8 agg=68.8 peak=22356MiB
+[20:36:48] [qwen3.8-27b-loop] 131072_C2: FAILED/OOM (2026-12-21 20:36:47.651  ERROR startup failed | finalizing target | 78.1 ms | 2026-12-21 20:36:47.662  ERROR requested Engine runtime reservation requires 9524556800 bytes, but onl) -> stopping higher C for ctx=131072
