@@ -1,0 +1,96 @@
+[23:54:41] [bonsai2.5-27b-pq2] 16384_C1: OK 200±1 (runs=[199.4, 200.8, 201.0]) peak=8320MiB
+[23:55:04] [bonsai2.5-27b-pq2] 16384_C2: OK 207±10 (runs=[197.3, 216.5, 216.3]) peak=8912MiB
+[23:55:53] [bonsai2.5-27b-pq2] 16384_C4: OK 148±27 (runs=[162.0, 120.9, 175.3]) peak=10104MiB
+[23:57:25] [bonsai2.5-27b-pq2] 16384_C8: OK 85±15 (runs=[100.0, 98.3, 70.6]) peak=12488MiB
+[00:03:06] [bonsai2.5-27b-pq2] 16384_C16: OK 32±3 (runs=[31.6, 28.8, 35.2]) peak=14298MiB
+[00:15:04] [bonsai2.5-27b-pq2] 16384_C32: OK 15±0 (runs=[15.2, 15.1, 15.4]) peak=20004MiB
+[00:15:53] [bonsai2.5-27b-pq2] 32768_C1: OK 189±5 (runs=[184.0, 193.1, 193.0]) peak=8618MiB
+[00:16:56] [bonsai2.5-27b-pq2] 32768_C2: OK 150±9 (runs=[158.9, 141.4, 147.7]) peak=9508MiB
+[00:18:52] [bonsai2.5-27b-pq2] 32768_C4: OK 69±4 (runs=[72.6, 65.2, 67.1]) peak=11294MiB
+[00:21:17] [bonsai2.5-27b-pq2] 32768_C8: OK 84±15 (runs=[99.9, 96.2, 69.0]) peak=14868MiB
+[00:32:30] [bonsai2.5-27b-pq2] 32768_C16: OK 24±1 (runs=[23.4, 25.7, 23.2]) peak=18778MiB
+[00:32:35] [bonsai2.5-27b-pq2] 32768_C32: FAILED/OOM (2026-12-22 00:32:35.480  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 00:32:35.491  ERR) -> stopping higher C for ctx=32768
+[00:34:31] [bonsai2.5-27b-pq2] 65536_C1: OK 188±14 (runs=[174.1, 201.9, 201.8]) peak=9212MiB
+[00:37:07] [bonsai2.5-27b-pq2] 65536_C2: OK 138±6 (runs=[140.8, 143.3, 131.7]) peak=10698MiB
+[00:41:49] [bonsai2.5-27b-pq2] 65536_C4: OK 60±3 (runs=[63.2, 56.5, 60.5]) peak=13674MiB
+[00:48:29] [bonsai2.5-27b-pq2] 65536_C8: OK 52±9 (runs=[61.0, 44.6, 43.5]) peak=19628MiB
+[00:48:34] [bonsai2.5-27b-pq2] 65536_C16: FAILED/OOM (2026-12-22 00:48:33.964  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 00:48:33.964  ERR) -> stopping higher C for ctx=65536
+[00:53:36] [bonsai2.5-27b-pq2] 131072_C1: OK 145±5 (runs=[140.1, 149.9, 149.9]) peak=10402MiB
+[01:00:33] [bonsai2.5-27b-pq2] 131072_C2: OK 114±1 (runs=[115.0, 113.0, 113.0]) peak=13078MiB
+[01:15:00] [bonsai2.5-27b-pq2] 131072_C4: OK 60±4 (runs=[56.7, 57.5, 64.3]) peak=18434MiB
+[01:15:07] [bonsai2.5-27b-pq2] 131072_C8: FAILED/OOM (2026-12-22 01:15:06.134  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 01:15:06.134  ERR) -> stopping higher C for ctx=131072
+[01:29:43] [bonsai2.5-27b-pq2] 262144_C1: OK 96±5 (runs=[91.4, 101.0, 101.3]) peak=12782MiB
+[01:45:09] [bonsai2.5-27b-pq2] 262144_C2: OK 73±9 (runs=[75.1, 81.6, 64.4]) peak=17838MiB
+[01:45:16] [bonsai2.5-27b-pq2] 262144_C4: FAILED/OOM (2026-12-22 01:45:14.392  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 01:45:14.394  ERR) -> stopping higher C for ctx=262144
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144

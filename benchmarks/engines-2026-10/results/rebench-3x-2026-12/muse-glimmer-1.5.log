@@ -1,0 +1,10 @@
+[10:29:54] [muse-glimmer-1.5] 16384_C1: FAILED/OOM (2026-12-22 10:29:53.103  INFO  loading weights | 14.6 GiB | 2026-12-22 10:29:53.104  ERROR startup failed | loading weights | 566 us | 2026-12-22 10:29:53.104  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:30:27] [muse-glimmer-1.5] 32768_C1: FAILED/OOM (2026-12-22 10:30:25.857  INFO  loading weights | 14.6 GiB | 2026-12-22 10:30:25.857  ERROR startup failed | loading weights | 565 us | 2026-12-22 10:30:25.858  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:30:59] [muse-glimmer-1.5] 65536_C1: FAILED/OOM (2026-12-22 10:30:58.718  INFO  loading weights | 14.6 GiB | 2026-12-22 10:30:58.718  ERROR startup failed | loading weights | 579 us | 2026-12-22 10:30:58.719  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:31:32] [muse-glimmer-1.5] 131072_C1: FAILED/OOM (2026-12-22 10:31:31.548  INFO  loading weights | 14.6 GiB | 2026-12-22 10:31:31.548  ERROR startup failed | loading weights | 553 us | 2026-12-22 10:31:31.548  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:32:05] [muse-glimmer-1.5] 262144_C1: FAILED/OOM (2026-12-22 10:32:04.387  INFO  loading weights | 14.6 GiB | 2026-12-22 10:32:04.388  ERROR startup failed | loading weights | 558 us | 2026-12-22 10:32:04.388  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[13:12:05] [muse-glimmer-1.5] 16384_C1: OK 52±0 (runs=[52.4, 52.4, 52.4]) peak=16417MiB
+[13:12:49] [muse-glimmer-1.5] 32768_C1: OK 69±0 (runs=[69.4, 69.5, 69.5]) peak=16689MiB
+[13:14:06] [muse-glimmer-1.5] 65536_C1: OK 61±0 (runs=[61.3, 61.3, 61.3]) peak=17233MiB
+[13:16:34] [muse-glimmer-1.5] 131072_C1: OK 56±0 (runs=[56.5, 56.5, 56.4]) peak=18321MiB
+[13:21:55] [muse-glimmer-1.5] 262144_C1: OK 48±0 (runs=[48.1, 48.1, 48.0]) peak=20497MiB

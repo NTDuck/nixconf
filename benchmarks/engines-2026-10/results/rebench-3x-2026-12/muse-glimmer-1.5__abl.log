@@ -1,0 +1,10 @@
+[10:32:38] [muse-glimmer-1.5+abl] 16384_C1: FAILED/OOM (2026-12-22 10:32:37.236  INFO  loading weights | 14.6 GiB | 2026-12-22 10:32:37.237  ERROR startup failed | loading weights | 587 us | 2026-12-22 10:32:37.237  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:33:11] [muse-glimmer-1.5+abl] 32768_C1: FAILED/OOM (2026-12-22 10:33:10.041  INFO  loading weights | 14.6 GiB | 2026-12-22 10:33:10.041  ERROR startup failed | loading weights | 571 us | 2026-12-22 10:33:10.042  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:33:44] [muse-glimmer-1.5+abl] 65536_C1: FAILED/OOM (2026-12-22 10:33:42.883  INFO  loading weights | 14.6 GiB | 2026-12-22 10:33:42.884  ERROR startup failed | loading weights | 586 us | 2026-12-22 10:33:42.884  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:34:16] [muse-glimmer-1.5+abl] 131072_C1: FAILED/OOM (2026-12-22 10:34:15.664  INFO  loading weights | 14.6 GiB | 2026-12-22 10:34:15.664  ERROR startup failed | loading weights | 552 us | 2026-12-22 10:34:15.664  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:34:49] [muse-glimmer-1.5+abl] 262144_C1: FAILED/OOM (2026-12-22 10:34:48.513  INFO  loading weights | 14.6 GiB | 2026-12-22 10:34:48.514  ERROR startup failed | loading weights | 581 us | 2026-12-22 10:34:48.514  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[13:22:22] [muse-glimmer-1.5+abl] 16384_C1: OK 52±0 (runs=[51.9, 52.0, 52.0]) peak=16421MiB
+[13:23:08] [muse-glimmer-1.5+abl] 32768_C1: OK 62±0 (runs=[62.0, 62.1, 62.0]) peak=16693MiB
+[13:24:25] [muse-glimmer-1.5+abl] 65536_C1: OK 59±0 (runs=[59.0, 59.0, 59.0]) peak=17237MiB
+[13:26:53] [muse-glimmer-1.5+abl] 131072_C1: OK 52±0 (runs=[52.2, 52.2, 52.2]) peak=18325MiB
+[13:32:15] [muse-glimmer-1.5+abl] 262144_C1: OK 43±0 (runs=[43.1, 43.1, 43.2]) peak=20501MiB

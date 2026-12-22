@@ -1,0 +1,17 @@
+[10:06:41] [qwen3.8-27b+loop] 16384_C1: FAILED/OOM (2026-12-22 10:06:39.649  INFO  loading weights | 17.2 GiB | 2026-12-22 10:06:39.650  ERROR startup failed | loading weights | 538 us | 2026-12-22 10:06:39.650  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:07:13] [qwen3.8-27b+loop] 32768_C1: FAILED/OOM (2026-12-22 10:07:12.455  INFO  loading weights | 17.2 GiB | 2026-12-22 10:07:12.456  ERROR startup failed | loading weights | 646 us | 2026-12-22 10:07:12.457  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:07:46] [qwen3.8-27b+loop] 65536_C1: FAILED/OOM (2026-12-22 10:07:45.262  INFO  loading weights | 17.2 GiB | 2026-12-22 10:07:45.262  ERROR startup failed | loading weights | 580 us | 2026-12-22 10:07:45.263  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:08:19] [qwen3.8-27b+loop] 131072_C1: FAILED/OOM (2026-12-22 10:08:18.093  INFO  loading weights | 17.2 GiB | 2026-12-22 10:08:18.093  ERROR startup failed | loading weights | 525 us | 2026-12-22 10:08:18.094  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:08:52] [qwen3.8-27b+loop] 262144_C1: FAILED/OOM (2026-12-22 10:08:50.890  INFO  loading weights | 17.2 GiB | 2026-12-22 10:08:50.891  ERROR startup failed | loading weights | 528 us | 2026-12-22 10:08:50.891  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[11:30:55] [qwen3.8-27b+loop] 16384_C1: OK 92±0 (runs=[92.1, 92.3, 92.3]) peak=19401MiB
+[11:31:50] [qwen3.8-27b+loop] 16384_C2: OK 81±11 (runs=[69.6, 91.8, 91.8]) peak=20783MiB
+[11:33:46] [qwen3.8-27b+loop] 16384_C4: OK 48±12 (runs=[47.5, 60.1, 35.5]) peak=22545MiB
+[11:35:32] [qwen3.8-27b+loop] 32768_C1: OK 86±0 (runs=[86.2, 86.2, 86.2]) peak=19821MiB
+[11:37:39] [qwen3.8-27b+loop] 32768_C2: OK 70±15 (runs=[64.8, 85.1, 55.5]) peak=21625MiB
+[11:37:48] [qwen3.8-27b+loop] 32768_C4: FAILED/OOM (2026-12-22 11:37:47.785  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:37:47.785  ERR) -> stopping higher C for ctx=32768
+[11:41:36] [qwen3.8-27b+loop] 65536_C1: OK 79±0 (runs=[78.8, 78.8, 78.9]) peak=20685MiB
+[11:46:28] [qwen3.8-27b+loop] 65536_C2: OK 74±13 (runs=[63.1, 86.5, 60.6]) peak=23353MiB
+[11:46:37] [qwen3.8-27b+loop] 65536_C4: FAILED/OOM (2026-12-22 11:46:36.223  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:46:36.223  ERR) -> stopping higher C for ctx=65536
+[11:55:26] [qwen3.8-27b+loop] 131072_C1: OK 69±0 (runs=[68.7, 68.7, 68.7]) peak=22365MiB
+[11:55:35] [qwen3.8-27b+loop] 131072_C2: FAILED/OOM (2026-12-22 11:55:34.702  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:34.702  ERR) -> stopping higher C for ctx=131072
+[11:55:43] [qwen3.8-27b+loop] 262144_C1: FAILED/OOM (2026-12-22 11:55:42.764  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:42.764  ERR) -> stopping higher C for ctx=262144

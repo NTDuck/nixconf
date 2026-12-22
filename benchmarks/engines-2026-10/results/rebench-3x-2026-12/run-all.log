@@ -1,0 +1,560 @@
+[23:54:41] [bonsai2.5-27b-pq2] 16384_C1: OK 200±1 (runs=[199.4, 200.8, 201.0]) peak=8320MiB
+[23:55:04] [bonsai2.5-27b-pq2] 16384_C2: OK 207±10 (runs=[197.3, 216.5, 216.3]) peak=8912MiB
+[23:55:53] [bonsai2.5-27b-pq2] 16384_C4: OK 148±27 (runs=[162.0, 120.9, 175.3]) peak=10104MiB
+[23:57:25] [bonsai2.5-27b-pq2] 16384_C8: OK 85±15 (runs=[100.0, 98.3, 70.6]) peak=12488MiB
+[00:03:06] [bonsai2.5-27b-pq2] 16384_C16: OK 32±3 (runs=[31.6, 28.8, 35.2]) peak=14298MiB
+[00:15:04] [bonsai2.5-27b-pq2] 16384_C32: OK 15±0 (runs=[15.2, 15.1, 15.4]) peak=20004MiB
+[00:15:53] [bonsai2.5-27b-pq2] 32768_C1: OK 189±5 (runs=[184.0, 193.1, 193.0]) peak=8618MiB
+[00:16:56] [bonsai2.5-27b-pq2] 32768_C2: OK 150±9 (runs=[158.9, 141.4, 147.7]) peak=9508MiB
+[00:18:52] [bonsai2.5-27b-pq2] 32768_C4: OK 69±4 (runs=[72.6, 65.2, 67.1]) peak=11294MiB
+[00:21:17] [bonsai2.5-27b-pq2] 32768_C8: OK 84±15 (runs=[99.9, 96.2, 69.0]) peak=14868MiB
+[00:32:30] [bonsai2.5-27b-pq2] 32768_C16: OK 24±1 (runs=[23.4, 25.7, 23.2]) peak=18778MiB
+[00:32:35] [bonsai2.5-27b-pq2] 32768_C32: FAILED/OOM (2026-12-22 00:32:35.480  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 00:32:35.491  ERR) -> stopping higher C for ctx=32768
+[00:34:31] [bonsai2.5-27b-pq2] 65536_C1: OK 188±14 (runs=[174.1, 201.9, 201.8]) peak=9212MiB
+[00:37:07] [bonsai2.5-27b-pq2] 65536_C2: OK 138±6 (runs=[140.8, 143.3, 131.7]) peak=10698MiB
+[00:41:49] [bonsai2.5-27b-pq2] 65536_C4: OK 60±3 (runs=[63.2, 56.5, 60.5]) peak=13674MiB
+[00:48:29] [bonsai2.5-27b-pq2] 65536_C8: OK 52±9 (runs=[61.0, 44.6, 43.5]) peak=19628MiB
+[00:48:34] [bonsai2.5-27b-pq2] 65536_C16: FAILED/OOM (2026-12-22 00:48:33.964  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 00:48:33.964  ERR) -> stopping higher C for ctx=65536
+[00:53:36] [bonsai2.5-27b-pq2] 131072_C1: OK 145±5 (runs=[140.1, 149.9, 149.9]) peak=10402MiB
+[01:00:33] [bonsai2.5-27b-pq2] 131072_C2: OK 114±1 (runs=[115.0, 113.0, 113.0]) peak=13078MiB
+[01:15:00] [bonsai2.5-27b-pq2] 131072_C4: OK 60±4 (runs=[56.7, 57.5, 64.3]) peak=18434MiB
+[01:15:07] [bonsai2.5-27b-pq2] 131072_C8: FAILED/OOM (2026-12-22 01:15:06.134  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 01:15:06.134  ERR) -> stopping higher C for ctx=131072
+[01:29:43] [bonsai2.5-27b-pq2] 262144_C1: OK 96±5 (runs=[91.4, 101.0, 101.3]) peak=12782MiB
+[01:45:09] [bonsai2.5-27b-pq2] 262144_C2: OK 73±9 (runs=[75.1, 81.6, 64.4]) peak=17838MiB
+[01:45:16] [bonsai2.5-27b-pq2] 262144_C4: FAILED/OOM (2026-12-22 01:45:14.392  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 01:45:14.394  ERR) -> stopping higher C for ctx=262144
+Traceback (most recent call last):
+  File "/home/ayin/projs/nixconf/benchmarks/engines-2026-10/ninfer_rebench_3x_2026_12.py", line 458, in <module>
+    main()
+    ~~~~^^
+  File "/home/ayin/projs/nixconf/benchmarks/engines-2026-10/ninfer_rebench_3x_2026_12.py", line 454, in main
+    run_profile(name, contexts, concs, force=args.force)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ayin/projs/nixconf/benchmarks/engines-2026-10/ninfer_rebench_3x_2026_12.py", line 410, in run_profile
+    proc = subprocess.Popen(cmd, env=env, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
+  File "/nix/store/phzh0ymkfypfmmcgcdmj6rhd73iypiax-python3-3.14.10/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/phzh0ymkfypfmmcgcdmj6rhd73iypiax-python3-3.14.10/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/nix/store/cbw7bn6x5nk6hzwbym3pwx3ljk8dbra6-ninfer-all-muse-2026-12-21.6/ninfer-serve'
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[03:54:22] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[03:54:22] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[03:54:22] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[03:54:22] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[03:54:22] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[03:54:36] [bonsai2.5-27b-pq2+abl] 16384_C1: OK 228±0 (runs=[228.4, 228.5, 228.6]) peak=8322MiB
+[03:54:59] [bonsai2.5-27b-pq2+abl] 16384_C2: OK 218±35 (runs=[183.2, 252.6, 252.7]) peak=8912MiB
+[03:55:42] [bonsai2.5-27b-pq2+abl] 16384_C4: OK 146±34 (runs=[113.6, 180.6, 111.6]) peak=10108MiB
+[03:56:45] [bonsai2.5-27b-pq2+abl] 16384_C8: OK 216±117 (runs=[333.8, 99.0, 101.1]) peak=12492MiB
+[04:01:09] [bonsai2.5-27b-pq2+abl] 16384_C16: OK 28±4 (runs=[32.2, 23.5, 30.4]) peak=14302MiB
+[04:10:25] [bonsai2.5-27b-pq2+abl] 16384_C32: OK 16±2 (runs=[18.4, 14.9, 13.5]) peak=20008MiB
+[04:11:08] [bonsai2.5-27b-pq2+abl] 32768_C1: OK 211±6 (runs=[204.8, 215.7, 216.6]) peak=8620MiB
+[04:12:11] [bonsai2.5-27b-pq2+abl] 32768_C2: OK 203±32 (runs=[173.0, 235.0, 170.1]) peak=9508MiB
+[04:14:08] [bonsai2.5-27b-pq2+abl] 32768_C4: OK 102±27 (runs=[128.5, 109.5, 74.7]) peak=11298MiB
+[04:17:03] [bonsai2.5-27b-pq2+abl] 32768_C8: OK 188±126 (runs=[314.4, 77.9, 62.6]) peak=14872MiB
+[04:26:34] [bonsai2.5-27b-pq2+abl] 32768_C16: OK 21±2 (runs=[23.2, 20.1, 18.9]) peak=18782MiB
+[04:26:45] [bonsai2.5-27b-pq2+abl] 32768_C32: FAILED/OOM (2026-12-22 04:26:43.231  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 04:26:43.232  ERR) -> stopping higher C for ctx=32768
+[04:28:17] [bonsai2.5-27b-pq2+abl] 65536_C1: OK 197±5 (runs=[192.1, 201.7, 200.5]) peak=9214MiB
+[04:30:40] [bonsai2.5-27b-pq2+abl] 65536_C2: OK 165±27 (runs=[137.7, 192.1, 140.8]) peak=10698MiB
+[04:35:31] [bonsai2.5-27b-pq2+abl] 65536_C4: OK 89±12 (runs=[101.4, 76.6, 76.4]) peak=13678MiB
+[04:41:14] [bonsai2.5-27b-pq2+abl] 65536_C8: OK 162±120 (runs=[281.9, 53.6, 42.0]) peak=19632MiB
+[04:41:29] [bonsai2.5-27b-pq2+abl] 65536_C16: FAILED/OOM (2026-12-22 04:41:27.400  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 04:41:27.400  ERR) -> stopping higher C for ctx=65536
+[04:45:22] [bonsai2.5-27b-pq2+abl] 131072_C1: OK 183±5 (runs=[177.9, 187.1, 187.7]) peak=10404MiB
+[04:49:48] [bonsai2.5-27b-pq2+abl] 131072_C2: OK 153±28 (runs=[144.0, 181.1, 124.5]) peak=13078MiB
+[05:00:30] [bonsai2.5-27b-pq2+abl] 131072_C4: OK 79±21 (runs=[99.7, 86.5, 58.4]) peak=18438MiB
+[05:00:38] [bonsai2.5-27b-pq2+abl] 131072_C8: FAILED/OOM (2026-12-22 05:00:37.451  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 05:00:37.452  ERR) -> stopping higher C for ctx=131072
+[05:11:44] [bonsai2.5-27b-pq2+abl] 262144_C1: OK 140±2 (runs=[141.7, 138.2, 140.0]) peak=12784MiB
+[05:26:56] [bonsai2.5-27b-pq2+abl] 262144_C2: OK 111±3 (runs=[111.7, 107.5, 114.0]) peak=17838MiB
+[05:27:03] [bonsai2.5-27b-pq2+abl] 262144_C4: FAILED/OOM (2026-12-22 05:27:01.652  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 05:27:01.652  ERR) -> stopping higher C for ctx=262144
+[05:27:23] [bonsai2.5-27b-pq2+loop] 16384_C1: OK 121±3 (runs=[117.1, 124.0, 124.0]) peak=8946MiB
+[05:27:57] [bonsai2.5-27b-pq2+loop] 16384_C2: OK 110±18 (runs=[91.7, 128.4, 128.1]) peak=9830MiB
+[05:28:54] [bonsai2.5-27b-pq2+loop] 16384_C4: OK 83±31 (runs=[51.4, 114.2, 103.7]) peak=11636MiB
+[05:30:32] [bonsai2.5-27b-pq2+loop] 16384_C8: OK 62±11 (runs=[50.6, 65.7, 73.1]) peak=15188MiB
+[05:37:38] [bonsai2.5-27b-pq2+loop] 16384_C16: OK 19±2 (runs=[20.6, 21.2, 16.3]) peak=18124MiB
+[05:37:45] [bonsai2.5-27b-pq2+loop] 16384_C32: FAILED/OOM (2026-12-22 05:37:43.446  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 05:37:43.446  ERR) -> stopping higher C for ctx=16384
+[05:38:48] [bonsai2.5-27b-pq2+loop] 32768_C1: OK 112±8 (runs=[104.6, 120.3, 120.3]) peak=9384MiB
+[05:40:27] [bonsai2.5-27b-pq2+loop] 32768_C2: OK 85±3 (runs=[81.5, 86.3, 88.2]) peak=10706MiB
+[05:43:13] [bonsai2.5-27b-pq2+loop] 32768_C4: OK 44±5 (runs=[49.1, 42.0, 39.0]) peak=13386MiB
+[05:46:45] [bonsai2.5-27b-pq2+loop] 32768_C8: OK 47±6 (runs=[45.7, 41.7, 52.8]) peak=18688MiB
+[06:02:30] [bonsai2.5-27b-pq2+loop] 32768_C16: OK 15±1 (runs=[16.1, 16.1, 14.4]) peak=23946MiB
+[06:02:37] [bonsai2.5-27b-pq2+loop] 32768_C32: FAILED/OOM (2026-12-22 06:02:35.910  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:02:35.910  ERR) -> stopping higher C for ctx=32768
+[06:05:03] [bonsai2.5-27b-pq2+loop] 65536_C1: OK 102±4 (runs=[98.1, 105.7, 105.7]) peak=10258MiB
+[06:08:59] [bonsai2.5-27b-pq2+loop] 65536_C2: OK 76±1 (runs=[75.0, 76.8, 76.7]) peak=12456MiB
+[06:15:45] [bonsai2.5-27b-pq2+loop] 65536_C4: OK 39±5 (runs=[44.4, 43.0, 33.9]) peak=16886MiB
+[06:15:53] [bonsai2.5-27b-pq2+loop] 65536_C8: FAILED/OOM (2026-12-22 06:15:52.455  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:15:52.455  ERR) -> stopping higher C for ctx=65536
+[06:21:59] [bonsai2.5-27b-pq2+loop] 131072_C1: OK 86±4 (runs=[81.7, 89.3, 89.4]) peak=12008MiB
+[06:30:40] [bonsai2.5-27b-pq2+loop] 131072_C2: OK 63±3 (runs=[60.3, 66.6, 66.2]) peak=15956MiB
+[06:47:35] [bonsai2.5-27b-pq2+loop] 131072_C4: OK 37±3 (runs=[39.8, 33.7, 33.9]) peak=23886MiB
+[06:47:43] [bonsai2.5-27b-pq2+loop] 131072_C8: FAILED/OOM (2026-12-22 06:47:42.173  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:47:42.184  ERR) -> stopping higher C for ctx=131072
+[07:04:55] [bonsai2.5-27b-pq2+loop] 262144_C1: OK 66±3 (runs=[62.9, 68.6, 68.5]) peak=15508MiB
+[07:23:15] [bonsai2.5-27b-pq2+loop] 262144_C2: OK 56±13 (runs=[51.4, 68.4, 43.3]) peak=22956MiB
+[07:23:23] [bonsai2.5-27b-pq2+loop] 262144_C4: FAILED/OOM (2026-12-22 07:23:21.711  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 07:23:21.711  ERR) -> stopping higher C for ctx=262144
+[07:23:40] [bonsai2.5-27b-pq2+loop2] 16384_C1: OK 168±1 (runs=[168.6, 166.7, 166.6]) peak=8800MiB
+[07:24:08] [bonsai2.5-27b-pq2+loop2] 16384_C2: OK 126±19 (runs=[107.3, 144.4, 114.0]) peak=9540MiB
+[07:24:55] [bonsai2.5-27b-pq2+loop2] 16384_C4: OK 97±31 (runs=[65.8, 119.6, 127.5]) peak=11058MiB
+[07:26:34] [bonsai2.5-27b-pq2+loop2] 16384_C8: OK 58±17 (runs=[62.9, 75.0, 41.0]) peak=14026MiB
+[07:32:27] [bonsai2.5-27b-pq2+loop2] 16384_C16: OK 22±4 (runs=[25.5, 26.0, 19.0]) peak=16388MiB
+[07:44:41] [bonsai2.5-27b-pq2+loop2] 16384_C32: OK 12±1 (runs=[13.2, 11.3, 13.3]) peak=23514MiB
+[07:45:34] [bonsai2.5-27b-pq2+loop2] 32768_C1: OK 133±6 (runs=[127.1, 139.4, 139.4]) peak=9168MiB
+[07:46:56] [bonsai2.5-27b-pq2+loop2] 32768_C2: OK 98±4 (runs=[94.4, 100.9, 102.5]) peak=10276MiB
+[07:49:30] [bonsai2.5-27b-pq2+loop2] 32768_C4: OK 54±6 (runs=[59.5, 48.1, 47.8]) peak=12528MiB
+[07:52:24] [bonsai2.5-27b-pq2+loop2] 32768_C8: OK 59±6 (runs=[57.3, 52.8, 65.2]) peak=16966MiB
+[08:04:24] [bonsai2.5-27b-pq2+loop2] 32768_C16: OK 20±1 (runs=[19.9, 20.7, 19.1]) peak=21988MiB
+[08:04:32] [bonsai2.5-27b-pq2+loop2] 32768_C32: FAILED/OOM (2026-12-22 08:04:30.118  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 08:04:30.118  ERR) -> stopping higher C for ctx=32768
+[08:06:31] [bonsai2.5-27b-pq2+loop2] 65536_C1: OK 135±5 (runs=[129.6, 140.3, 140.2]) peak=9904MiB
+[08:09:33] [bonsai2.5-27b-pq2+loop2] 65536_C2: OK 116±21 (runs=[95.2, 136.7, 97.7]) peak=11746MiB
+[08:15:17] [bonsai2.5-27b-pq2+loop2] 65536_C4: OK 53±3 (runs=[55.5, 52.1, 49.9]) peak=15468MiB
+[08:23:30] [bonsai2.5-27b-pq2+loop2] 65536_C8: OK 41±8 (runs=[48.2, 40.8, 33.0]) peak=22846MiB
+[08:23:38] [bonsai2.5-27b-pq2+loop2] 65536_C16: FAILED/OOM (2026-12-22 08:23:36.559  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 08:23:36.560  ERR) -> stopping higher C for ctx=65536
+[08:28:39] [bonsai2.5-27b-pq2+loop2] 131072_C1: OK 113±6 (runs=[107.8, 118.9, 119.0]) peak=11374MiB
+[08:36:02] [bonsai2.5-27b-pq2+loop2] 131072_C2: OK 86±1 (runs=[84.9, 87.4, 86.8]) peak=14686MiB
+[08:49:55] [bonsai2.5-27b-pq2+loop2] 131072_C4: OK 45±3 (runs=[48.1, 42.6, 42.0]) peak=21348MiB
+[08:50:03] [bonsai2.5-27b-pq2+loop2] 131072_C8: FAILED/OOM (2026-12-22 08:50:01.840  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 08:50:01.841  ERR) -> stopping higher C for ctx=131072
+[09:04:14] [bonsai2.5-27b-pq2+loop2] 262144_C1: OK 82±1 (runs=[81.0, 82.3, 82.7]) peak=14314MiB
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[09:08:40] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[09:08:40] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[09:08:40] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[09:08:40] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[09:08:40] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C1: cached 228±0 (runs=[228.4, 228.5, 228.6])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C2: cached 218±35 (runs=[183.2, 252.6, 252.7])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C4: cached 146±34 (runs=[113.6, 180.6, 111.6])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C8: cached 216±117 (runs=[333.8, 99.0, 101.1])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C16: cached 28±4 (runs=[32.2, 23.5, 30.4])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 16384_C32: cached 16±2 (runs=[18.4, 14.9, 13.5])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C1: cached 211±6 (runs=[204.8, 215.7, 216.6])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C2: cached 203±32 (runs=[173.0, 235.0, 170.1])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C4: cached 102±27 (runs=[128.5, 109.5, 74.7])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C8: cached 188±126 (runs=[314.4, 77.9, 62.6])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C16: cached 21±2 (runs=[23.2, 20.1, 18.9])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:08:40] [bonsai2.5-27b-pq2+abl] 65536_C1: cached 197±5 (runs=[192.1, 201.7, 200.5])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 65536_C2: cached 165±27 (runs=[137.7, 192.1, 140.8])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 65536_C4: cached 89±12 (runs=[101.4, 76.6, 76.4])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 65536_C8: cached 162±120 (runs=[281.9, 53.6, 42.0])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:08:40] [bonsai2.5-27b-pq2+abl] 131072_C1: cached 183±5 (runs=[177.9, 187.1, 187.7])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 131072_C2: cached 153±28 (runs=[144.0, 181.1, 124.5])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 131072_C4: cached 79±21 (runs=[99.7, 86.5, 58.4])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:08:40] [bonsai2.5-27b-pq2+abl] 262144_C1: cached 140±2 (runs=[141.7, 138.2, 140.0])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 262144_C2: cached 111±3 (runs=[111.7, 107.5, 114.0])
+[09:08:40] [bonsai2.5-27b-pq2+abl] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C1: cached 121±3 (runs=[117.1, 124.0, 124.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C2: cached 110±18 (runs=[91.7, 128.4, 128.1])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C4: cached 83±31 (runs=[51.4, 114.2, 103.7])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C8: cached 62±11 (runs=[50.6, 65.7, 73.1])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C16: cached 19±2 (runs=[20.6, 21.2, 16.3])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 16384_C32: cached FAIL -> stopping higher C for ctx=16384
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C1: cached 112±8 (runs=[104.6, 120.3, 120.3])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C2: cached 85±3 (runs=[81.5, 86.3, 88.2])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C4: cached 44±5 (runs=[49.1, 42.0, 39.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C8: cached 47±6 (runs=[45.7, 41.7, 52.8])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C16: cached 15±1 (runs=[16.1, 16.1, 14.4])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:08:40] [bonsai2.5-27b-pq2+loop] 65536_C1: cached 102±4 (runs=[98.1, 105.7, 105.7])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 65536_C2: cached 76±1 (runs=[75.0, 76.8, 76.7])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 65536_C4: cached 39±5 (runs=[44.4, 43.0, 33.9])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 65536_C8: cached FAIL -> stopping higher C for ctx=65536
+[09:08:40] [bonsai2.5-27b-pq2+loop] 131072_C1: cached 86±4 (runs=[81.7, 89.3, 89.4])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 131072_C2: cached 63±3 (runs=[60.3, 66.6, 66.2])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 131072_C4: cached 37±3 (runs=[39.8, 33.7, 33.9])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:08:40] [bonsai2.5-27b-pq2+loop] 262144_C1: cached 66±3 (runs=[62.9, 68.6, 68.5])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 262144_C2: cached 56±13 (runs=[51.4, 68.4, 43.3])
+[09:08:40] [bonsai2.5-27b-pq2+loop] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C1: cached 168±1 (runs=[168.6, 166.7, 166.6])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C2: cached 126±19 (runs=[107.3, 144.4, 114.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C4: cached 97±31 (runs=[65.8, 119.6, 127.5])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C8: cached 58±17 (runs=[62.9, 75.0, 41.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C16: cached 22±4 (runs=[25.5, 26.0, 19.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 16384_C32: cached 12±1 (runs=[13.2, 11.3, 13.3])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C1: cached 133±6 (runs=[127.1, 139.4, 139.4])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C2: cached 98±4 (runs=[94.4, 100.9, 102.5])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C4: cached 54±6 (runs=[59.5, 48.1, 47.8])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C8: cached 59±6 (runs=[57.3, 52.8, 65.2])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C16: cached 20±1 (runs=[19.9, 20.7, 19.1])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 65536_C1: cached 135±5 (runs=[129.6, 140.3, 140.2])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 65536_C2: cached 116±21 (runs=[95.2, 136.7, 97.7])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 65536_C4: cached 53±3 (runs=[55.5, 52.1, 49.9])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 65536_C8: cached 41±8 (runs=[48.2, 40.8, 33.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 131072_C1: cached 113±6 (runs=[107.8, 118.9, 119.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 131072_C2: cached 86±1 (runs=[84.9, 87.4, 86.8])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 131072_C4: cached 45±3 (runs=[48.1, 42.6, 42.0])
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:08:40] [bonsai2.5-27b-pq2+loop2] 262144_C1: cached 82±1 (runs=[81.0, 82.3, 82.7])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C1: cached 200±1 (runs=[199.4, 200.8, 201.0])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C2: cached 207±10 (runs=[197.3, 216.5, 216.3])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C4: cached 148±27 (runs=[162.0, 120.9, 175.3])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C8: cached 85±15 (runs=[100.0, 98.3, 70.6])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C16: cached 32±3 (runs=[31.6, 28.8, 35.2])
+[09:11:01] [bonsai2.5-27b-pq2] 16384_C32: cached 15±0 (runs=[15.2, 15.1, 15.4])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C1: cached 189±5 (runs=[184.0, 193.1, 193.0])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C2: cached 150±9 (runs=[158.9, 141.4, 147.7])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C4: cached 69±4 (runs=[72.6, 65.2, 67.1])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C8: cached 84±15 (runs=[99.9, 96.2, 69.0])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C16: cached 24±1 (runs=[23.4, 25.7, 23.2])
+[09:11:01] [bonsai2.5-27b-pq2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C1: cached 188±14 (runs=[174.1, 201.9, 201.8])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C2: cached 138±6 (runs=[140.8, 143.3, 131.7])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C4: cached 60±3 (runs=[63.2, 56.5, 60.5])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C8: cached 52±9 (runs=[61.0, 44.6, 43.5])
+[09:11:01] [bonsai2.5-27b-pq2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C1: cached 145±5 (runs=[140.1, 149.9, 149.9])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C2: cached 114±1 (runs=[115.0, 113.0, 113.0])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C4: cached 60±4 (runs=[56.7, 57.5, 64.3])
+[09:11:01] [bonsai2.5-27b-pq2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C1: cached 96±5 (runs=[91.4, 101.0, 101.3])
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C2: cached 73±9 (runs=[75.1, 81.6, 64.4])
+[09:11:01] [bonsai2.5-27b-pq2] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C1: cached 228±0 (runs=[228.4, 228.5, 228.6])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C2: cached 218±35 (runs=[183.2, 252.6, 252.7])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C4: cached 146±34 (runs=[113.6, 180.6, 111.6])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C8: cached 216±117 (runs=[333.8, 99.0, 101.1])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C16: cached 28±4 (runs=[32.2, 23.5, 30.4])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 16384_C32: cached 16±2 (runs=[18.4, 14.9, 13.5])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C1: cached 211±6 (runs=[204.8, 215.7, 216.6])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C2: cached 203±32 (runs=[173.0, 235.0, 170.1])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C4: cached 102±27 (runs=[128.5, 109.5, 74.7])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C8: cached 188±126 (runs=[314.4, 77.9, 62.6])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C16: cached 21±2 (runs=[23.2, 20.1, 18.9])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:11:01] [bonsai2.5-27b-pq2+abl] 65536_C1: cached 197±5 (runs=[192.1, 201.7, 200.5])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 65536_C2: cached 165±27 (runs=[137.7, 192.1, 140.8])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 65536_C4: cached 89±12 (runs=[101.4, 76.6, 76.4])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 65536_C8: cached 162±120 (runs=[281.9, 53.6, 42.0])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:11:01] [bonsai2.5-27b-pq2+abl] 131072_C1: cached 183±5 (runs=[177.9, 187.1, 187.7])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 131072_C2: cached 153±28 (runs=[144.0, 181.1, 124.5])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 131072_C4: cached 79±21 (runs=[99.7, 86.5, 58.4])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:11:01] [bonsai2.5-27b-pq2+abl] 262144_C1: cached 140±2 (runs=[141.7, 138.2, 140.0])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 262144_C2: cached 111±3 (runs=[111.7, 107.5, 114.0])
+[09:11:01] [bonsai2.5-27b-pq2+abl] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C1: cached 121±3 (runs=[117.1, 124.0, 124.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C2: cached 110±18 (runs=[91.7, 128.4, 128.1])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C4: cached 83±31 (runs=[51.4, 114.2, 103.7])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C8: cached 62±11 (runs=[50.6, 65.7, 73.1])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C16: cached 19±2 (runs=[20.6, 21.2, 16.3])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 16384_C32: cached FAIL -> stopping higher C for ctx=16384
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C1: cached 112±8 (runs=[104.6, 120.3, 120.3])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C2: cached 85±3 (runs=[81.5, 86.3, 88.2])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C4: cached 44±5 (runs=[49.1, 42.0, 39.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C8: cached 47±6 (runs=[45.7, 41.7, 52.8])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C16: cached 15±1 (runs=[16.1, 16.1, 14.4])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:11:01] [bonsai2.5-27b-pq2+loop] 65536_C1: cached 102±4 (runs=[98.1, 105.7, 105.7])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 65536_C2: cached 76±1 (runs=[75.0, 76.8, 76.7])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 65536_C4: cached 39±5 (runs=[44.4, 43.0, 33.9])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 65536_C8: cached FAIL -> stopping higher C for ctx=65536
+[09:11:01] [bonsai2.5-27b-pq2+loop] 131072_C1: cached 86±4 (runs=[81.7, 89.3, 89.4])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 131072_C2: cached 63±3 (runs=[60.3, 66.6, 66.2])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 131072_C4: cached 37±3 (runs=[39.8, 33.7, 33.9])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:11:01] [bonsai2.5-27b-pq2+loop] 262144_C1: cached 66±3 (runs=[62.9, 68.6, 68.5])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 262144_C2: cached 56±13 (runs=[51.4, 68.4, 43.3])
+[09:11:01] [bonsai2.5-27b-pq2+loop] 262144_C4: cached FAIL -> stopping higher C for ctx=262144
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C1: cached 168±1 (runs=[168.6, 166.7, 166.6])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C2: cached 126±19 (runs=[107.3, 144.4, 114.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C4: cached 97±31 (runs=[65.8, 119.6, 127.5])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C8: cached 58±17 (runs=[62.9, 75.0, 41.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C16: cached 22±4 (runs=[25.5, 26.0, 19.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 16384_C32: cached 12±1 (runs=[13.2, 11.3, 13.3])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C1: cached 133±6 (runs=[127.1, 139.4, 139.4])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C2: cached 98±4 (runs=[94.4, 100.9, 102.5])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C4: cached 54±6 (runs=[59.5, 48.1, 47.8])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C8: cached 59±6 (runs=[57.3, 52.8, 65.2])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C16: cached 20±1 (runs=[19.9, 20.7, 19.1])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 32768_C32: cached FAIL -> stopping higher C for ctx=32768
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 65536_C1: cached 135±5 (runs=[129.6, 140.3, 140.2])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 65536_C2: cached 116±21 (runs=[95.2, 136.7, 97.7])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 65536_C4: cached 53±3 (runs=[55.5, 52.1, 49.9])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 65536_C8: cached 41±8 (runs=[48.2, 40.8, 33.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 65536_C16: cached FAIL -> stopping higher C for ctx=65536
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 131072_C1: cached 113±6 (runs=[107.8, 118.9, 119.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 131072_C2: cached 86±1 (runs=[84.9, 87.4, 86.8])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 131072_C4: cached 45±3 (runs=[48.1, 42.6, 42.0])
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 131072_C8: cached FAIL -> stopping higher C for ctx=131072
+[09:11:01] [bonsai2.5-27b-pq2+loop2] 262144_C1: cached 82±1 (runs=[81.0, 82.3, 82.7])
+[09:35:10] [bonsai2.5-27b-pq2+loop2] 262144_C2: OK 65±1 (runs=[65.3, 66.0, 63.9]) peak=20575MiB
+[09:35:17] [bonsai2.5-27b-pq2+loop2] 262144_C4: FAILED/OOM (2026-12-22 09:35:16.342  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 09:35:16.342  ERR) -> stopping higher C for ctx=262144
+[09:35:35] [qwen3.8-27b] 16384_C1: OK 115±0 (runs=[115.0, 115.0, 114.9]) peak=17003MiB
+[09:36:00] [qwen3.8-27b] 16384_C2: OK 104±2 (runs=[102.9, 105.9, 105.9]) peak=17465MiB
+[09:36:38] [qwen3.8-27b] 16384_C4: OK 77±2 (runs=[78.6, 78.8, 75.8]) peak=18397MiB
+[09:37:29] [qwen3.8-27b] 16384_C6: OK 58±0 (runs=[57.7, 57.8, 57.3]) peak=19323MiB
+[09:38:29] [qwen3.8-27b] 16384_C8: OK 40±2 (runs=[42.0, 38.9, 38.2]) peak=20255MiB
+[09:38:54] [qwen3.8-27b] 32768_C1: OK 113±0 (runs=[112.7, 112.8, 112.8]) peak=17299MiB
+[09:39:33] [qwen3.8-27b] 32768_C2: OK 91±12 (runs=[79.3, 102.5, 102.5]) peak=18061MiB
+[09:40:37] [qwen3.8-27b] 32768_C4: OK 71±1 (runs=[69.5, 69.3, 72.1]) peak=19587MiB
+[09:42:09] [qwen3.8-27b] 32768_C6: OK 50±1 (runs=[49.8, 49.1, 50.9]) peak=21109MiB
+[09:44:03] [qwen3.8-27b] 32768_C8: OK 42±1 (runs=[42.1, 40.9, 41.3]) peak=22635MiB
+[09:44:44] [qwen3.8-27b] 65536_C1: OK 117±0 (runs=[117.4, 117.5, 117.5]) peak=17895MiB
+[09:45:56] [qwen3.8-27b] 65536_C2: OK 87±1 (runs=[86.5, 87.8, 86.6]) peak=19251MiB
+[09:48:07] [qwen3.8-27b] 65536_C4: OK 59±1 (runs=[57.9, 59.1, 59.6]) peak=21967MiB
+[09:48:16] [qwen3.8-27b] 65536_C6: FAILED/OOM (2026-12-22 09:48:15.260  INFO  weights ready | 15.3 GiB | 5.8s | 2.66 GiB/s | 2026-12-22 09:48:15.300  ERROR startup failed | finalizing target | 37.9 ms | 2026-12-22 09:48:15.338  FATAL server failed during startup | re) -> stopping higher C for ctx=65536
+[09:49:43] [qwen3.8-27b] 131072_C1: OK 92±0 (runs=[91.8, 91.9, 91.9]) peak=19085MiB
+[09:52:25] [qwen3.8-27b] 131072_C2: OK 69±2 (runs=[67.2, 70.7, 67.4]) peak=21633MiB
+[09:52:34] [qwen3.8-27b] 131072_C4: FAILED/OOM (2026-12-22 09:52:33.481  INFO  weights ready | 15.3 GiB | 5.8s | 2.66 GiB/s | 2026-12-22 09:52:33.522  ERROR startup failed | finalizing target | 39.0 ms | 2026-12-22 09:52:33.559  FATAL server failed during startup | re) -> stopping higher C for ctx=131072
+[09:56:20] [qwen3.8-27b] 262144_C1: OK 76±0 (runs=[76.4, 76.5, 76.5]) peak=21465MiB
+[09:56:30] [qwen3.8-27b] 262144_C2: FAILED/OOM (2026-12-22 09:56:28.890  INFO  weights ready | 15.3 GiB | 5.8s | 2.65 GiB/s | 2026-12-22 09:56:28.930  ERROR startup failed | finalizing target | 37.5 ms | 2026-12-22 09:56:28.969  FATAL server failed during startup | re) -> stopping higher C for ctx=262144
+[09:56:51] [qwen3.8-27b+abl] 16384_C1: OK 145±0 (runs=[144.6, 144.7, 144.7]) peak=18629MiB
+[09:57:26] [qwen3.8-27b+abl] 16384_C2: OK 143±40 (runs=[148.1, 182.3, 103.1]) peak=19587MiB
+[09:58:25] [qwen3.8-27b+abl] 16384_C4: OK 109±9 (runs=[118.1, 111.8, 100.2]) peak=21755MiB
+[09:58:28] [qwen3.8-27b+abl] 16384_C6: FAILED/OOM (2026-12-22 09:58:27.607  INFO  loading weights | 17.0 GiB | 2026-12-22 09:58:27.611  ERROR startup failed | loading weights | 4.16 ms | 2026-12-22 09:58:27.612  ERROR the weights need 17135 MiB on device 0, which has 384) -> stopping higher C for ctx=16384
+[09:59:01] [qwen3.8-27b+abl] 32768_C1: FAILED/OOM (2026-12-22 09:59:00.207  INFO  loading weights | 17.0 GiB | 2026-12-22 09:59:00.208  ERROR startup failed | loading weights | 508 us | 2026-12-22 09:59:00.208  ERROR the weights need 17135 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[09:59:34] [qwen3.8-27b+abl] 65536_C1: FAILED/OOM (2026-12-22 09:59:32.997  INFO  loading weights | 17.0 GiB | 2026-12-22 09:59:32.997  ERROR startup failed | loading weights | 521 us | 2026-12-22 09:59:32.998  ERROR the weights need 17135 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:00:07] [qwen3.8-27b+abl] 131072_C1: FAILED/OOM (2026-12-22 10:00:05.831  INFO  loading weights | 17.0 GiB | 2026-12-22 10:00:05.831  ERROR startup failed | loading weights | 489 us | 2026-12-22 10:00:05.832  ERROR the weights need 17135 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:00:40] [qwen3.8-27b+abl] 262144_C1: FAILED/OOM (2026-12-22 10:00:38.672  INFO  loading weights | 17.0 GiB | 2026-12-22 10:00:38.673  ERROR startup failed | loading weights | 575 us | 2026-12-22 10:00:38.673  ERROR the weights need 17135 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:01:12] [qwen3.8-27b+pi] 16384_C1: FAILED/OOM (2026-12-22 10:01:11.911  INFO  loading weights | 17.0 GiB | 2026-12-22 10:01:11.912  ERROR startup failed | loading weights | 693 us | 2026-12-22 10:01:11.948  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=16384
+[10:01:45] [qwen3.8-27b+pi] 32768_C1: FAILED/OOM (2026-12-22 10:01:44.575  INFO  loading weights | 17.0 GiB | 2026-12-22 10:01:44.576  ERROR startup failed | loading weights | 466 us | 2026-12-22 10:01:44.605  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=32768
+[10:02:18] [qwen3.8-27b+pi] 65536_C1: FAILED/OOM (2026-12-22 10:02:17.428  INFO  loading weights | 17.0 GiB | 2026-12-22 10:02:17.429  ERROR startup failed | loading weights | 481 us | 2026-12-22 10:02:17.466  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=65536
+[10:02:51] [qwen3.8-27b+pi] 131072_C1: FAILED/OOM (2026-12-22 10:02:50.235  INFO  loading weights | 17.0 GiB | 2026-12-22 10:02:50.236  ERROR startup failed | loading weights | 490 us | 2026-12-22 10:02:50.274  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=131072
+[10:03:24] [qwen3.8-27b+pi] 262144_C1: FAILED/OOM (2026-12-22 10:03:23.078  INFO  loading weights | 17.0 GiB | 2026-12-22 10:03:23.078  ERROR startup failed | loading weights | 452 us | 2026-12-22 10:03:23.108  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=262144
+[10:03:56] [qwen3.8-27b+think-pi] 16384_C1: FAILED/OOM (2026-12-22 10:03:55.898  INFO  loading weights | 17.0 GiB | 2026-12-22 10:03:55.898  ERROR startup failed | loading weights | 478 us | 2026-12-22 10:03:55.937  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=16384
+[10:04:29] [qwen3.8-27b+think-pi] 32768_C1: FAILED/OOM (2026-12-22 10:04:28.726  INFO  loading weights | 17.0 GiB | 2026-12-22 10:04:28.726  ERROR startup failed | loading weights | 479 us | 2026-12-22 10:04:28.759  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=32768
+[10:05:02] [qwen3.8-27b+think-pi] 65536_C1: FAILED/OOM (2026-12-22 10:05:01.442  INFO  loading weights | 17.0 GiB | 2026-12-22 10:05:01.443  ERROR startup failed | loading weights | 469 us | 2026-12-22 10:05:01.472  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=65536
+[10:05:35] [qwen3.8-27b+think-pi] 131072_C1: FAILED/OOM (2026-12-22 10:05:34.356  INFO  loading weights | 17.0 GiB | 2026-12-22 10:05:34.357  ERROR startup failed | loading weights | 616 us | 2026-12-22 10:05:34.388  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=131072
+[10:06:08] [qwen3.8-27b+think-pi] 262144_C1: FAILED/OOM (2026-12-22 10:06:07.085  INFO  loading weights | 17.0 GiB | 2026-12-22 10:06:07.085  ERROR startup failed | loading weights | 511 us | 2026-12-22 10:06:07.113  FATAL server failed during startup | cudaMalloc failed: cuda) -> stopping higher C for ctx=262144
+[10:06:41] [qwen3.8-27b+loop] 16384_C1: FAILED/OOM (2026-12-22 10:06:39.649  INFO  loading weights | 17.2 GiB | 2026-12-22 10:06:39.650  ERROR startup failed | loading weights | 538 us | 2026-12-22 10:06:39.650  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:07:13] [qwen3.8-27b+loop] 32768_C1: FAILED/OOM (2026-12-22 10:07:12.455  INFO  loading weights | 17.2 GiB | 2026-12-22 10:07:12.456  ERROR startup failed | loading weights | 646 us | 2026-12-22 10:07:12.457  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:07:46] [qwen3.8-27b+loop] 65536_C1: FAILED/OOM (2026-12-22 10:07:45.262  INFO  loading weights | 17.2 GiB | 2026-12-22 10:07:45.262  ERROR startup failed | loading weights | 580 us | 2026-12-22 10:07:45.263  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:08:19] [qwen3.8-27b+loop] 131072_C1: FAILED/OOM (2026-12-22 10:08:18.093  INFO  loading weights | 17.2 GiB | 2026-12-22 10:08:18.093  ERROR startup failed | loading weights | 525 us | 2026-12-22 10:08:18.094  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:08:52] [qwen3.8-27b+loop] 262144_C1: FAILED/OOM (2026-12-22 10:08:50.890  INFO  loading weights | 17.2 GiB | 2026-12-22 10:08:50.891  ERROR startup failed | loading weights | 528 us | 2026-12-22 10:08:50.891  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:09:25] [qwen3.8-27b+loop2] 16384_C1: FAILED/OOM (2026-12-22 10:09:23.718  INFO  loading weights | 17.2 GiB | 2026-12-22 10:09:23.718  ERROR startup failed | loading weights | 570 us | 2026-12-22 10:09:23.719  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:09:57] [qwen3.8-27b+loop2] 32768_C1: FAILED/OOM (2026-12-22 10:09:56.521  INFO  loading weights | 17.2 GiB | 2026-12-22 10:09:56.521  ERROR startup failed | loading weights | 526 us | 2026-12-22 10:09:56.522  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:10:30] [qwen3.8-27b+loop2] 65536_C1: FAILED/OOM (2026-12-22 10:10:29.344  INFO  loading weights | 17.2 GiB | 2026-12-22 10:10:29.345  ERROR startup failed | loading weights | 575 us | 2026-12-22 10:10:29.345  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:11:03] [qwen3.8-27b+loop2] 131072_C1: FAILED/OOM (2026-12-22 10:11:02.180  INFO  loading weights | 17.2 GiB | 2026-12-22 10:11:02.180  ERROR startup failed | loading weights | 589 us | 2026-12-22 10:11:02.181  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:11:36] [qwen3.8-27b+loop2] 262144_C1: FAILED/OOM (2026-12-22 10:11:35.024  INFO  loading weights | 17.2 GiB | 2026-12-22 10:11:35.025  ERROR startup failed | loading weights | 556 us | 2026-12-22 10:11:35.026  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:12:09] [qwen3.8-27b+loop4] 16384_C1: FAILED/OOM (2026-12-22 10:12:07.873  INFO  loading weights | 17.2 GiB | 2026-12-22 10:12:07.873  ERROR startup failed | loading weights | 553 us | 2026-12-22 10:12:07.874  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:12:42] [qwen3.8-27b+loop4] 32768_C1: FAILED/OOM (2026-12-22 10:12:40.656  INFO  loading weights | 17.2 GiB | 2026-12-22 10:12:40.656  ERROR startup failed | loading weights | 591 us | 2026-12-22 10:12:40.657  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:13:14] [qwen3.8-27b+loop4] 65536_C1: FAILED/OOM (2026-12-22 10:13:13.456  INFO  loading weights | 17.2 GiB | 2026-12-22 10:13:13.456  ERROR startup failed | loading weights | 640 us | 2026-12-22 10:13:13.457  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:13:47] [qwen3.8-27b+loop4] 131072_C1: FAILED/OOM (2026-12-22 10:13:46.319  INFO  loading weights | 17.2 GiB | 2026-12-22 10:13:46.319  ERROR startup failed | loading weights | 588 us | 2026-12-22 10:13:46.320  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:14:20] [qwen3.8-27b+loop4] 262144_C1: FAILED/OOM (2026-12-22 10:14:19.171  INFO  loading weights | 17.2 GiB | 2026-12-22 10:14:19.171  ERROR startup failed | loading weights | 565 us | 2026-12-22 10:14:19.172  ERROR the weights need 17375 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:14:57] [qwen4-35b-a3b] 16384_C1: FAILED/OOM (2026-12-22 10:14:55.679  INFO  loading weights | 19.3 GiB | 2026-12-22 10:14:55.681  ERROR startup failed | loading weights | 2.20 ms | 2026-12-22 10:14:55.699  ERROR the weights need 19764 MiB on device 0, which has 814) -> stopping higher C for ctx=16384
+[10:15:34] [qwen4-35b-a3b] 32768_C1: FAILED/OOM (2026-12-22 10:15:32.477  INFO  loading weights | 19.3 GiB | 2026-12-22 10:15:32.478  ERROR startup failed | loading weights | 596 us | 2026-12-22 10:15:32.495  ERROR the weights need 19764 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:16:11] [qwen4-35b-a3b] 65536_C1: FAILED/OOM (2026-12-22 10:16:09.408  INFO  loading weights | 19.3 GiB | 2026-12-22 10:16:09.409  ERROR startup failed | loading weights | 605 us | 2026-12-22 10:16:09.426  ERROR the weights need 19764 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:16:47] [qwen4-35b-a3b] 131072_C1: FAILED/OOM (2026-12-22 10:16:46.290  INFO  loading weights | 19.3 GiB | 2026-12-22 10:16:46.291  ERROR startup failed | loading weights | 589 us | 2026-12-22 10:16:46.308  ERROR the weights need 19764 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:17:24] [qwen4-35b-a3b] 262144_C1: FAILED/OOM (2026-12-22 10:17:23.041  INFO  loading weights | 19.3 GiB | 2026-12-22 10:17:23.041  ERROR startup failed | loading weights | 562 us | 2026-12-22 10:17:23.058  ERROR the weights need 19764 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:17:57] [qwen4-35b-a3b+abl] 16384_C1: FAILED/OOM (2026-12-22 10:17:56.704  INFO  loading weights | 19.1 GiB | 2026-12-22 10:17:56.705  ERROR startup failed | loading weights | 544 us | 2026-12-22 10:17:56.711  ERROR the weights need 19554 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:18:30] [qwen4-35b-a3b+abl] 32768_C1: FAILED/OOM (2026-12-22 10:18:29.387  INFO  loading weights | 19.1 GiB | 2026-12-22 10:18:29.387  ERROR startup failed | loading weights | 553 us | 2026-12-22 10:18:29.393  ERROR the weights need 19554 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:19:03] [qwen4-35b-a3b+abl] 65536_C1: FAILED/OOM (2026-12-22 10:19:02.221  INFO  loading weights | 19.1 GiB | 2026-12-22 10:19:02.221  ERROR startup failed | loading weights | 539 us | 2026-12-22 10:19:02.227  ERROR the weights need 19554 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:19:36] [qwen4-35b-a3b+abl] 131072_C1: FAILED/OOM (2026-12-22 10:19:35.045  INFO  loading weights | 19.1 GiB | 2026-12-22 10:19:35.045  ERROR startup failed | loading weights | 528 us | 2026-12-22 10:19:35.051  ERROR the weights need 19554 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:20:08] [qwen4-35b-a3b+abl] 262144_C1: FAILED/OOM (2026-12-22 10:20:07.937  INFO  loading weights | 19.1 GiB | 2026-12-22 10:20:07.938  ERROR startup failed | loading weights | 533 us | 2026-12-22 10:20:07.944  ERROR the weights need 19554 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:20:45] [qwen4-35b-a3b+loop] 16384_C1: FAILED/OOM (2026-12-22 10:20:45.094  INFO  loading weights | 19.3 GiB | 2026-12-22 10:20:45.095  ERROR startup failed | loading weights | 631 us | 2026-12-22 10:20:45.112  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:21:22] [qwen4-35b-a3b+loop] 32768_C1: FAILED/OOM (2026-12-22 10:21:21.887  INFO  loading weights | 19.3 GiB | 2026-12-22 10:21:21.888  ERROR startup failed | loading weights | 579 us | 2026-12-22 10:21:21.905  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:21:59] [qwen4-35b-a3b+loop] 65536_C1: FAILED/OOM (2026-12-22 10:21:58.736  INFO  loading weights | 19.3 GiB | 2026-12-22 10:21:58.737  ERROR startup failed | loading weights | 600 us | 2026-12-22 10:21:58.753  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:22:36] [qwen4-35b-a3b+loop] 131072_C1: FAILED/OOM (2026-12-22 10:22:35.546  INFO  loading weights | 19.3 GiB | 2026-12-22 10:22:35.547  ERROR startup failed | loading weights | 607 us | 2026-12-22 10:22:35.564  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:23:13] [qwen4-35b-a3b+loop] 262144_C1: FAILED/OOM (2026-12-22 10:23:12.397  INFO  loading weights | 19.3 GiB | 2026-12-22 10:23:12.397  ERROR startup failed | loading weights | 585 us | 2026-12-22 10:23:12.414  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:23:49] [qwen4-35b-a3b+loop2] 16384_C1: FAILED/OOM (2026-12-22 10:23:49.246  INFO  loading weights | 19.3 GiB | 2026-12-22 10:23:49.246  ERROR startup failed | loading weights | 564 us | 2026-12-22 10:23:49.263  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:24:26] [qwen4-35b-a3b+loop2] 32768_C1: FAILED/OOM (2026-12-22 10:24:26.072  INFO  loading weights | 19.3 GiB | 2026-12-22 10:24:26.073  ERROR startup failed | loading weights | 596 us | 2026-12-22 10:24:26.089  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:25:03] [qwen4-35b-a3b+loop2] 65536_C1: FAILED/OOM (2026-12-22 10:25:02.983  INFO  loading weights | 19.3 GiB | 2026-12-22 10:25:02.983  ERROR startup failed | loading weights | 573 us | 2026-12-22 10:25:03.001  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:25:40] [qwen4-35b-a3b+loop2] 131072_C1: FAILED/OOM (2026-12-22 10:25:39.774  INFO  loading weights | 19.3 GiB | 2026-12-22 10:25:39.774  ERROR startup failed | loading weights | 559 us | 2026-12-22 10:25:39.791  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:26:17] [qwen4-35b-a3b+loop2] 262144_C1: FAILED/OOM (2026-12-22 10:26:16.667  INFO  loading weights | 19.3 GiB | 2026-12-22 10:26:16.667  ERROR startup failed | loading weights | 577 us | 2026-12-22 10:26:16.684  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:26:54] [qwen4-35b-a3b+loop4] 16384_C1: FAILED/OOM (2026-12-22 10:26:53.488  INFO  loading weights | 19.3 GiB | 2026-12-22 10:26:53.488  ERROR startup failed | loading weights | 636 us | 2026-12-22 10:26:53.506  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:27:30] [qwen4-35b-a3b+loop4] 32768_C1: FAILED/OOM (2026-12-22 10:27:30.322  INFO  loading weights | 19.3 GiB | 2026-12-22 10:27:30.322  ERROR startup failed | loading weights | 572 us | 2026-12-22 10:27:30.340  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:28:07] [qwen4-35b-a3b+loop4] 65536_C1: FAILED/OOM (2026-12-22 10:28:07.186  INFO  loading weights | 19.3 GiB | 2026-12-22 10:28:07.186  ERROR startup failed | loading weights | 607 us | 2026-12-22 10:28:07.204  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:28:44] [qwen4-35b-a3b+loop4] 131072_C1: FAILED/OOM (2026-12-22 10:28:44.022  INFO  loading weights | 19.3 GiB | 2026-12-22 10:28:44.023  ERROR startup failed | loading weights | 601 us | 2026-12-22 10:28:44.039  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:29:21] [qwen4-35b-a3b+loop4] 262144_C1: FAILED/OOM (2026-12-22 10:29:20.849  INFO  loading weights | 19.3 GiB | 2026-12-22 10:29:20.850  ERROR startup failed | loading weights | 600 us | 2026-12-22 10:29:20.867  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:29:54] [muse-glimmer-1.5] 16384_C1: FAILED/OOM (2026-12-22 10:29:53.103  INFO  loading weights | 14.6 GiB | 2026-12-22 10:29:53.104  ERROR startup failed | loading weights | 566 us | 2026-12-22 10:29:53.104  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:30:27] [muse-glimmer-1.5] 32768_C1: FAILED/OOM (2026-12-22 10:30:25.857  INFO  loading weights | 14.6 GiB | 2026-12-22 10:30:25.857  ERROR startup failed | loading weights | 565 us | 2026-12-22 10:30:25.858  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:30:59] [muse-glimmer-1.5] 65536_C1: FAILED/OOM (2026-12-22 10:30:58.718  INFO  loading weights | 14.6 GiB | 2026-12-22 10:30:58.718  ERROR startup failed | loading weights | 579 us | 2026-12-22 10:30:58.719  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:31:32] [muse-glimmer-1.5] 131072_C1: FAILED/OOM (2026-12-22 10:31:31.548  INFO  loading weights | 14.6 GiB | 2026-12-22 10:31:31.548  ERROR startup failed | loading weights | 553 us | 2026-12-22 10:31:31.548  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:32:05] [muse-glimmer-1.5] 262144_C1: FAILED/OOM (2026-12-22 10:32:04.387  INFO  loading weights | 14.6 GiB | 2026-12-22 10:32:04.388  ERROR startup failed | loading weights | 558 us | 2026-12-22 10:32:04.388  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:32:38] [muse-glimmer-1.5+abl] 16384_C1: FAILED/OOM (2026-12-22 10:32:37.236  INFO  loading weights | 14.6 GiB | 2026-12-22 10:32:37.237  ERROR startup failed | loading weights | 587 us | 2026-12-22 10:32:37.237  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:33:11] [muse-glimmer-1.5+abl] 32768_C1: FAILED/OOM (2026-12-22 10:33:10.041  INFO  loading weights | 14.6 GiB | 2026-12-22 10:33:10.041  ERROR startup failed | loading weights | 571 us | 2026-12-22 10:33:10.042  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:33:44] [muse-glimmer-1.5+abl] 65536_C1: FAILED/OOM (2026-12-22 10:33:42.883  INFO  loading weights | 14.6 GiB | 2026-12-22 10:33:42.884  ERROR startup failed | loading weights | 586 us | 2026-12-22 10:33:42.884  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:34:16] [muse-glimmer-1.5+abl] 131072_C1: FAILED/OOM (2026-12-22 10:34:15.664  INFO  loading weights | 14.6 GiB | 2026-12-22 10:34:15.664  ERROR startup failed | loading weights | 552 us | 2026-12-22 10:34:15.664  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:34:49] [muse-glimmer-1.5+abl] 262144_C1: FAILED/OOM (2026-12-22 10:34:48.513  INFO  loading weights | 14.6 GiB | 2026-12-22 10:34:48.514  ERROR startup failed | loading weights | 581 us | 2026-12-22 10:34:48.514  ERROR the weights need 14947 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[10:35:20] [nemochonk-nano] SKIP: model artifact missing: /nix/store/7xwasa3pmb5lyl81sjksyyaqqin4yida-NemoChonk-Nano-95B-A7B-Preview-MXFP4-ninferall-v4.ninfer
+[10:35:20] [nemochonk-nano+abl] SKIP: model artifact missing: /nix/store/7xwasa3pmb5lyl81sjksyyaqqin4yida-NemoChonk-Nano-95B-A7B-Preview-MXFP4-ninferall-v4.ninfer
+[10:36:18] [qwen3.8-27b+abl] 16384_C1: cached 145±0 (runs=[144.6, 144.7, 144.7])
+[10:36:18] [qwen3.8-27b+abl] 16384_C2: cached 143±40 (runs=[148.1, 182.3, 103.1])
+[10:36:18] [qwen3.8-27b+abl] 16384_C4: cached 109±9 (runs=[118.1, 111.8, 100.2])
+[10:37:44] [qwen3.8-27b+abl] 16384_C6: OK 98±16 (runs=[90.0, 113.7, 81.6]) peak=22277MiB
+[10:37:54] [qwen3.8-27b+abl] 16384_C8: FAILED/OOM (2026-12-22 10:37:53.017  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 10:37:53.019  ERR) -> stopping higher C for ctx=16384
+[10:38:56] [qwen3.8-27b+abl] 32768_C1: OK 176±0 (runs=[176.5, 176.1, 176.1]) peak=18909MiB
+[10:40:32] [qwen3.8-27b+abl] 32768_C2: OK 155±27 (runs=[137.0, 182.1, 128.2]) peak=20147MiB
+[10:43:34] [qwen3.8-27b+abl] 32768_C4: OK 86±17 (runs=[103.3, 93.3, 68.5]) peak=22613MiB
+[10:43:43] [qwen3.8-27b+abl] 32768_C6: FAILED/OOM (2026-12-22 10:43:42.373  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 10:43:42.383  ERR) -> stopping higher C for ctx=32768
+[10:45:56] [qwen3.8-27b+abl] 65536_C1: OK 160±0 (runs=[160.4, 160.2, 160.1]) peak=19483MiB
+[10:48:49] [qwen3.8-27b+abl] 65536_C2: OK 142±24 (runs=[122.5, 166.3, 117.4]) peak=21291MiB
+[10:48:58] [qwen3.8-27b+abl] 65536_C4: FAILED/OOM (2026-12-22 10:48:57.240  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 10:48:57.240  ERR) -> stopping higher C for ctx=65536
+[10:54:09] [qwen3.8-27b+abl] 131072_C1: OK 159±0 (runs=[158.8, 158.9, 158.8]) peak=20603MiB
+[11:00:06] [qwen3.8-27b+abl] 131072_C2: OK 134±26 (runs=[117.0, 160.5, 108.2]) peak=23531MiB
+[11:00:15] [qwen3.8-27b+abl] 131072_C4: FAILED/OOM (2026-12-22 11:00:14.866  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:00:14.866  ERR) -> stopping higher C for ctx=131072
+[11:13:46] [qwen3.8-27b+abl] 262144_C1: OK 137±0 (runs=[137.2, 137.2, 137.3]) peak=22843MiB
+[11:13:55] [qwen3.8-27b+abl] 262144_C2: FAILED/OOM (2026-12-22 11:13:54.180  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:13:54.181  ERR) -> stopping higher C for ctx=262144
+[11:14:25] [qwen3.8-27b+pi] 16384_C1: OK 139±0 (runs=[138.9, 139.1, 139.1]) peak=18915MiB
+[11:15:12] [qwen3.8-27b+pi] 16384_C2: OK 100±1 (runs=[101.6, 98.8, 98.9]) peak=19669MiB
+[11:15:27] [qwen3.8-27b+pi] 16384_C4: FAILED/OOM (2026-12-22 11:15:20.520  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:15:25.713  ERROR startup failed | finalizing target | 16.3 ms | 2026-12-22 11:15:25.758  FATAL server failed during startup | re) -> stopping higher C for ctx=16384
+[11:16:11] [qwen3.8-27b+pi] 32768_C1: OK 155±0 (runs=[155.1, 155.4, 155.7]) peak=19195MiB
+[11:17:25] [qwen3.8-27b+pi] 32768_C2: OK 99±0 (runs=[99.1, 99.3, 99.2]) peak=20229MiB
+[11:17:40] [qwen3.8-27b+pi] 32768_C4: FAILED/OOM (2026-12-22 11:17:33.449  INFO  weights ready | 17.0 GiB | 6.4s | 2.65 GiB/s | 2026-12-22 11:17:38.582  ERROR startup failed | finalizing target | 15.2 ms | 2026-12-22 11:17:38.624  FATAL server failed during startup | re) -> stopping higher C for ctx=32768
+[11:18:55] [qwen3.8-27b+pi] 65536_C1: OK 135±0 (runs=[135.2, 135.5, 135.4]) peak=19771MiB
+[11:19:10] [qwen3.8-27b+pi] 65536_C2: FAILED/OOM (2026-12-22 11:19:03.751  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:19:08.886  ERROR startup failed | finalizing target | 14.6 ms | 2026-12-22 11:19:08.922  FATAL server failed during startup | re) -> stopping higher C for ctx=65536
+[11:21:40] [qwen3.8-27b+pi] 131072_C1: OK 131±0 (runs=[130.6, 130.9, 130.9]) peak=20891MiB
+[11:21:55] [qwen3.8-27b+pi] 131072_C2: FAILED/OOM (2026-12-22 11:21:48.561  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:21:53.708  ERROR startup failed | finalizing target | 14.8 ms | 2026-12-22 11:21:53.743  FATAL server failed during startup | re) -> stopping higher C for ctx=131072
+[11:22:09] [qwen3.8-27b+pi] 262144_C1: FAILED/OOM (2026-12-22 11:22:02.673  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:22:07.791  ERROR startup failed | finalizing target | 8.66 ms | 2026-12-22 11:22:07.829  FATAL server failed during startup | re) -> stopping higher C for ctx=262144
+[11:22:39] [qwen3.8-27b+think-pi] 16384_C1: OK 154±0 (runs=[154.1, 154.5, 154.6]) peak=18915MiB
+[11:23:26] [qwen3.8-27b+think-pi] 16384_C2: OK 100±0 (runs=[99.8, 99.7, 99.8]) peak=19669MiB
+[11:23:41] [qwen3.8-27b+think-pi] 16384_C4: FAILED/OOM (2026-12-22 11:23:34.512  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:23:39.780  ERROR startup failed | finalizing target | 15.1 ms | 2026-12-22 11:23:39.817  FATAL server failed during startup | re) -> stopping higher C for ctx=16384
+[11:24:25] [qwen3.8-27b+think-pi] 32768_C1: OK 149±0 (runs=[149.3, 149.5, 149.4]) peak=19195MiB
+[11:25:39] [qwen3.8-27b+think-pi] 32768_C2: OK 98±1 (runs=[96.5, 96.7, 99.0]) peak=20229MiB
+[11:25:54] [qwen3.8-27b+think-pi] 32768_C4: FAILED/OOM (2026-12-22 11:25:47.700  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:25:53.099  ERROR startup failed | finalizing target | 15.2 ms | 2026-12-22 11:25:53.137  FATAL server failed during startup | re) -> stopping higher C for ctx=32768
+[11:27:09] [qwen3.8-27b+think-pi] 65536_C1: OK 173±0 (runs=[172.4, 173.1, 172.6]) peak=19771MiB
+[11:27:24] [qwen3.8-27b+think-pi] 65536_C2: FAILED/OOM (2026-12-22 11:27:17.428  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:27:22.844  ERROR startup failed | finalizing target | 14.9 ms | 2026-12-22 11:27:22.880  FATAL server failed during startup | re) -> stopping higher C for ctx=65536
+[11:29:53] [qwen3.8-27b+think-pi] 131072_C1: OK 142±0 (runs=[141.7, 142.0, 142.0]) peak=20891MiB
+[11:30:08] [qwen3.8-27b+think-pi] 131072_C2: FAILED/OOM (2026-12-22 11:30:02.072  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:30:07.404  ERROR startup failed | finalizing target | 14.7 ms | 2026-12-22 11:30:07.440  FATAL server failed during startup | re) -> stopping higher C for ctx=131072
+[11:30:22] [qwen3.8-27b+think-pi] 262144_C1: FAILED/OOM (2026-12-22 11:30:16.097  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:30:21.404  ERROR startup failed | finalizing target | 8.79 ms | 2026-12-22 11:30:21.440  FATAL server failed during startup | re) -> stopping higher C for ctx=262144
+[11:30:55] [qwen3.8-27b+loop] 16384_C1: OK 92±0 (runs=[92.1, 92.3, 92.3]) peak=19401MiB
+[11:31:50] [qwen3.8-27b+loop] 16384_C2: OK 81±11 (runs=[69.6, 91.8, 91.8]) peak=20783MiB
+[11:33:46] [qwen3.8-27b+loop] 16384_C4: OK 48±12 (runs=[47.5, 60.1, 35.5]) peak=22545MiB
+[11:35:32] [qwen3.8-27b+loop] 32768_C1: OK 86±0 (runs=[86.2, 86.2, 86.2]) peak=19821MiB
+[11:37:39] [qwen3.8-27b+loop] 32768_C2: OK 70±15 (runs=[64.8, 85.1, 55.5]) peak=21625MiB
+[11:37:48] [qwen3.8-27b+loop] 32768_C4: FAILED/OOM (2026-12-22 11:37:47.785  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:37:47.785  ERR) -> stopping higher C for ctx=32768
+[11:41:36] [qwen3.8-27b+loop] 65536_C1: OK 79±0 (runs=[78.8, 78.8, 78.9]) peak=20685MiB
+[11:46:28] [qwen3.8-27b+loop] 65536_C2: OK 74±13 (runs=[63.1, 86.5, 60.6]) peak=23353MiB
+[11:46:37] [qwen3.8-27b+loop] 65536_C4: FAILED/OOM (2026-12-22 11:46:36.223  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:46:36.223  ERR) -> stopping higher C for ctx=65536
+[11:55:26] [qwen3.8-27b+loop] 131072_C1: OK 69±0 (runs=[68.7, 68.7, 68.7]) peak=22365MiB
+[11:55:35] [qwen3.8-27b+loop] 131072_C2: FAILED/OOM (2026-12-22 11:55:34.702  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:34.702  ERR) -> stopping higher C for ctx=131072
+[11:55:43] [qwen3.8-27b+loop] 262144_C1: FAILED/OOM (2026-12-22 11:55:42.764  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:42.764  ERR) -> stopping higher C for ctx=262144
+[11:56:10] [qwen3.8-27b+loop2] 16384_C1: OK 111±0 (runs=[111.1, 111.1, 111.2]) peak=19187MiB
+[11:56:56] [qwen3.8-27b+loop2] 16384_C2: OK 91±17 (runs=[75.2, 108.3, 73.7]) peak=20363MiB
+[11:58:18] [qwen3.8-27b+loop2] 16384_C4: OK 73±15 (runs=[58.0, 88.4, 72.2]) peak=22753MiB
+[11:59:43] [qwen3.8-27b+loop2] 32768_C1: OK 107±0 (runs=[107.5, 107.4, 107.3]) peak=19537MiB
+[12:01:56] [qwen3.8-27b+loop2] 32768_C2: OK 82±1 (runs=[81.0, 82.6, 81.2]) peak=21063MiB
+[12:06:40] [qwen3.8-27b+loop2] 32768_C4: OK 48±8 (runs=[56.3, 39.3, 51.8]) peak=23259MiB
+[12:09:45] [qwen3.8-27b+loop2] 65536_C1: OK 98±0 (runs=[98.0, 98.0, 98.0]) peak=20257MiB
+[12:14:27] [qwen3.8-27b+loop2] 65536_C2: OK 81±14 (runs=[67.2, 95.5, 67.9]) peak=22503MiB
+[12:14:36] [qwen3.8-27b+loop2] 65536_C4: FAILED/OOM (2026-12-22 12:14:35.786  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:14:35.786  ERR) -> stopping higher C for ctx=65536
+[12:21:43] [qwen3.8-27b+loop2] 131072_C1: OK 88±0 (runs=[87.6, 87.7, 87.6]) peak=21657MiB
+[12:21:52] [qwen3.8-27b+loop2] 131072_C2: FAILED/OOM (2026-12-22 12:21:51.675  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:21:51.675  ERR) -> stopping higher C for ctx=131072
+[12:22:00] [qwen3.8-27b+loop2] 262144_C1: FAILED/OOM (2026-12-22 12:21:59.652  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:21:59.652  ERR) -> stopping higher C for ctx=262144
+[12:22:37] [qwen3.8-27b+loop4] 16384_C1: OK 81±0 (runs=[80.8, 80.9, 80.9]) peak=19607MiB
+[12:23:40] [qwen3.8-27b+loop4] 16384_C2: OK 65±11 (runs=[56.2, 76.2, 53.5]) peak=21199MiB
+[12:23:49] [qwen3.8-27b+loop4] 16384_C4: FAILED/OOM (2026-12-22 12:23:48.430  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:23:48.430  ERR) -> stopping higher C for ctx=16384
+[12:25:52] [qwen3.8-27b+loop4] 32768_C1: OK 76±0 (runs=[75.9, 75.9, 75.9]) peak=20097MiB
+[12:29:05] [qwen3.8-27b+loop4] 32768_C2: OK 57±0 (runs=[57.2, 56.7, 57.3]) peak=22181MiB
+[12:29:14] [qwen3.8-27b+loop4] 32768_C4: FAILED/OOM (2026-12-22 12:29:13.681  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:29:13.681  ERR) -> stopping higher C for ctx=32768
+[12:33:45] [qwen3.8-27b+loop4] 65536_C1: OK 67±0 (runs=[67.2, 67.2, 67.2]) peak=21107MiB
+[12:33:54] [qwen3.8-27b+loop4] 65536_C2: FAILED/OOM (2026-12-22 12:33:53.186  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:33:53.186  ERR) -> stopping higher C for ctx=65536
+[12:44:24] [qwen3.8-27b+loop4] 131072_C1: OK 59±0 (runs=[58.7, 58.7, 58.7]) peak=23067MiB
+[12:44:33] [qwen3.8-27b+loop4] 131072_C2: FAILED/OOM (2026-12-22 12:44:32.090  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:44:32.090  ERR) -> stopping higher C for ctx=131072
+[12:44:41] [qwen3.8-27b+loop4] 262144_C1: FAILED/OOM (2026-12-22 12:44:40.135  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 12:44:40.136  ERR) -> stopping higher C for ctx=262144
+[12:44:59] [qwen4-35b-a3b] 16384_C1: OK 228±51 (runs=[177.8, 275.7, 279.2]) peak=23157MiB
+[12:45:21] [qwen4-35b-a3b] 16384_C2: OK 150±6 (runs=[156.0, 147.3, 144.9]) peak=22995MiB
+[12:45:50] [qwen4-35b-a3b] 16384_C4: OK 90±2 (runs=[87.4, 89.3, 91.9]) peak=22929MiB
+[12:46:35] [qwen4-35b-a3b] 16384_C8: OK 63±14 (runs=[77.0, 48.6, 48.5]) peak=23243MiB
+[12:46:57] [qwen4-35b-a3b] 32768_C1: OK 272±5 (runs=[267.2, 277.5, 277.8]) peak=22217MiB
+[12:47:23] [qwen4-35b-a3b] 32768_C2: OK 163±22 (runs=[184.6, 141.2, 143.6]) peak=22829MiB
+[12:48:05] [qwen4-35b-a3b] 32768_C4: OK 85±5 (runs=[80.1, 87.3, 89.7]) peak=23457MiB
+[12:48:20] [qwen4-35b-a3b] 32768_C8: FAILED/OOM (2026-12-22 12:48:18.998  INFO  engine | Qwen4-35B-A3B drafts with its MTP block only; n-gram copy proposals (--ngram-draft-tokens) are not available for it | 2026-12-22 12:48:19.119  ERROR startup failed | finalizing eng) -> stopping higher C for ctx=32768
+[12:48:46] [qwen4-35b-a3b] 65536_C1: OK 276±11 (runs=[265.4, 286.3, 287.1]) peak=22623MiB
+[12:49:26] [qwen4-35b-a3b] 65536_C2: OK 156±12 (runs=[167.9, 144.4, 143.9]) peak=23071MiB
+[12:49:39] [qwen4-35b-a3b] 65536_C4: FAILED/OOM (2026-12-22 12:49:38.855  INFO  weights ready | 19.3 GiB | 7.3s | 2.64 GiB/s | 2026-12-22 12:49:39.569  INFO  engine | Qwen4-35B-A3B: 4 sequences' snapshots take 493 MiB of device 0, which has 288 MiB free beside their st) -> stopping higher C for ctx=65536
+[12:50:16] [qwen4-35b-a3b] 131072_C1: OK 261±11 (runs=[250.5, 272.3, 272.3]) peak=23437MiB
+[12:50:29] [qwen4-35b-a3b] 131072_C2: FAILED/OOM (2026-12-22 12:50:29.217  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b | auth disabled | 2026-12-22 12:50:29.217  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:50:29.217  INFO  api base http://127.0) -> stopping higher C for ctx=131072
+[12:50:42] [qwen4-35b-a3b] 262144_C1: FAILED/OOM (2026-12-22 12:50:41.562  ERROR startup failed | initializing runtime | 87.8 ms | 2026-12-22 12:50:41.584  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 12:50:41.584  ERROR the requests' s) -> stopping higher C for ctx=262144
+[12:50:56] [qwen4-35b-a3b+abl] 16384_C1: OK 276±10 (runs=[266.8, 286.2, 285.8]) peak=22953MiB
+[12:51:16] [qwen4-35b-a3b+abl] 16384_C2: OK 157±18 (runs=[174.9, 139.3, 141.7]) peak=22789MiB
+[12:51:42] [qwen4-35b-a3b+abl] 16384_C4: OK 90±2 (runs=[88.0, 90.5, 91.5]) peak=23011MiB
+[12:52:23] [qwen4-35b-a3b+abl] 16384_C8: OK 63±16 (runs=[78.6, 47.0, 47.1]) peak=24025MiB
+[12:52:40] [qwen4-35b-a3b+abl] 32768_C1: OK 281±4 (runs=[277.4, 284.8, 285.3]) peak=23155MiB
+[12:53:05] [qwen4-35b-a3b+abl] 32768_C2: OK 144±12 (runs=[156.9, 132.0, 134.7]) peak=23197MiB
+[12:53:45] [qwen4-35b-a3b+abl] 32768_C4: OK 83±4 (runs=[78.6, 87.0, 87.6]) peak=23253MiB
+[12:53:56] [qwen4-35b-a3b+abl] 32768_C8: FAILED/OOM (2026-12-22 12:53:55.759  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+abl | auth disabled | 2026-12-22 12:53:55.759  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:53:55.759  INFO  api base http://1) -> stopping higher C for ctx=32768
+[12:54:19] [qwen4-35b-a3b+abl] 65536_C1: OK 260±2 (runs=[258.1, 261.5, 261.7]) peak=22417MiB
+[12:54:55] [qwen4-35b-a3b+abl] 65536_C2: OK 166±22 (runs=[188.4, 144.2, 149.2]) peak=23153MiB
+[12:55:06] [qwen4-35b-a3b+abl] 65536_C4: FAILED/OOM (2026-12-22 12:55:04.850  ERROR startup failed | preparing CUDA graphs | 616 ms | 2026-12-22 12:55:04.946  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 12:55:04.946  ERROR the requests' s) -> stopping higher C for ctx=65536
+[12:55:37] [qwen4-35b-a3b+abl] 131072_C1: OK 272±1 (runs=[271.4, 273.0, 273.2]) peak=23231MiB
+[12:55:48] [qwen4-35b-a3b+abl] 131072_C2: FAILED/OOM (2026-12-22 12:55:47.524  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+abl | auth disabled | 2026-12-22 12:55:47.524  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:55:47.524  INFO  api base http://1) -> stopping higher C for ctx=131072
+[12:55:59] [qwen4-35b-a3b+abl] 262144_C1: FAILED/OOM (2026-12-22 12:55:57.869  INFO  weights ready | 19.1 GiB | 7.1s | 2.68 GiB/s | ninfer: bf16 linear: cublasCreate failed (device 0, 3: the resource allocation failed); wide prefill GEMMs fall back to the SIMT tile path - a) -> stopping higher C for ctx=262144
+[12:56:23] [qwen4-35b-a3b+loop] 16384_C1: OK 159±3 (runs=[156.7, 161.9, 162.2]) peak=22669MiB
+[12:56:53] [qwen4-35b-a3b+loop] 16384_C2: OK 94±11 (runs=[104.8, 82.9, 82.3]) peak=23005MiB
+[12:57:39] [qwen4-35b-a3b+loop] 16384_C4: OK 49±5 (runs=[44.6, 53.4, 53.9]) peak=23977MiB
+[12:58:05] [qwen4-35b-a3b+loop] 32768_C1: OK 167±4 (runs=[162.7, 171.0, 171.1]) peak=23021MiB
+[12:58:48] [qwen4-35b-a3b+loop] 32768_C2: OK 90±8 (runs=[97.9, 83.2, 82.8]) peak=23291MiB
+[12:59:03] [qwen4-35b-a3b+loop] 32768_C4: FAILED/OOM (2026-12-22 12:59:03.171  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop | auth disabled | 2026-12-22 12:59:03.171  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:59:03.171  INFO  api base http://) -> stopping higher C for ctx=32768
+[12:59:38] [qwen4-35b-a3b+loop] 65536_C1: OK 177±3 (runs=[174.1, 180.6, 180.1]) peak=23723MiB
+[12:59:53] [qwen4-35b-a3b+loop] 65536_C2: FAILED/OOM (2026-12-22 12:59:44.686  INFO  loading weights | 19.3 GiB | 2026-12-22 12:59:52.036  INFO  weights ready | 19.3 GiB | 7.4s | 2.63 GiB/s | ./src/core/device_launch.cpp:30: CUDA_CHECK(cudaFuncSetAttribute(kernel, cudaFuncA) -> stopping higher C for ctx=65536
+[13:00:10] [qwen4-35b-a3b+loop] 131072_C1: FAILED/OOM (2026-12-22 13:00:08.912  ERROR startup failed | preparing CUDA graphs | 706 ms | 2026-12-22 13:00:09.012  ERROR cudaGraphInstantiate failed: out of memory | 2026-12-22 13:00:09.012  ERROR the requests' state, KV and work) -> stopping higher C for ctx=131072
+[13:00:24] [qwen4-35b-a3b+loop] 262144_C1: FAILED/OOM (2026-12-22 13:00:22.565  ERROR startup failed | initializing runtime | 90.8 ms | 2026-12-22 13:00:22.587  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:00:22.587  ERROR the requests' s) -> stopping higher C for ctx=262144
+[13:00:44] [qwen4-35b-a3b+loop2] 16384_C1: OK 204±7 (runs=[196.3, 210.7, 210.7]) peak=22495MiB
+[13:01:10] [qwen4-35b-a3b+loop2] 16384_C2: OK 134±16 (runs=[149.6, 117.4, 119.4]) peak=23111MiB
+[13:01:49] [qwen4-35b-a3b+loop2] 16384_C4: OK 63±6 (runs=[56.6, 69.6, 69.6]) peak=23365MiB
+[13:02:13] [qwen4-35b-a3b+loop2] 32768_C1: OK 204±4 (runs=[200.7, 207.8, 207.7]) peak=22773MiB
+[13:02:49] [qwen4-35b-a3b+loop2] 32768_C2: OK 118±11 (runs=[128.7, 106.9, 108.2]) peak=22831MiB
+[13:03:45] [qwen4-35b-a3b+loop2] 32768_C4: OK 63±4 (runs=[58.2, 67.2, 67.1]) peak=23785MiB
+[13:04:16] [qwen4-35b-a3b+loop2] 65536_C1: OK 199±5 (runs=[193.9, 203.4, 203.9]) peak=23329MiB
+[13:05:10] [qwen4-35b-a3b+loop2] 65536_C2: OK 119±15 (runs=[133.7, 103.9, 106.7]) peak=23941MiB
+[13:05:25] [qwen4-35b-a3b+loop2] 65536_C4: FAILED/OOM (2026-12-22 13:05:24.708  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:05:24.708  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:05:24.708  INFO  api base http:/) -> stopping higher C for ctx=65536
+[13:06:17] [qwen4-35b-a3b+loop2] 131072_C1: OK 204±7 (runs=[197.3, 210.7, 210.3]) peak=23699MiB
+[13:06:32] [qwen4-35b-a3b+loop2] 131072_C2: FAILED/OOM (2026-12-22 13:06:31.559  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:06:31.559  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:06:31.559  INFO  api base http:/) -> stopping higher C for ctx=131072
+[13:06:47] [qwen4-35b-a3b+loop2] 262144_C1: FAILED/OOM (2026-12-22 13:06:46.228  ERROR startup failed | initializing runtime | 89.8 ms | 2026-12-22 13:06:46.250  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:06:46.251  ERROR the requests' s) -> stopping higher C for ctx=262144
+[13:07:10] [qwen4-35b-a3b+loop4] 16384_C1: OK 129±1 (runs=[127.9, 130.3, 130.1]) peak=22837MiB
+[13:07:45] [qwen4-35b-a3b+loop4] 16384_C2: OK 81±8 (runs=[88.6, 72.7, 74.2]) peak=22897MiB
+[13:08:39] [qwen4-35b-a3b+loop4] 16384_C4: OK 41±4 (runs=[37.2, 44.4, 43.9]) peak=23499MiB
+[13:09:10] [qwen4-35b-a3b+loop4] 32768_C1: OK 137±0 (runs=[137.1, 137.5, 137.6]) peak=23261MiB
+[13:09:58] [qwen4-35b-a3b+loop4] 32768_C2: OK 79±7 (runs=[86.4, 72.4, 73.3]) peak=23747MiB
+[13:10:13] [qwen4-35b-a3b+loop4] 32768_C4: FAILED/OOM (2026-12-22 13:10:13.060  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop4 | auth disabled | 2026-12-22 13:10:13.061  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:10:13.061  INFO  api base http:/) -> stopping higher C for ctx=32768
+[13:10:54] [qwen4-35b-a3b+loop4] 65536_C1: OK 141±3 (runs=[138.2, 144.0, 143.8]) peak=23619MiB
+[13:11:09] [qwen4-35b-a3b+loop4] 65536_C2: FAILED/OOM (2026-12-22 13:11:09.192  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop4 | auth disabled | 2026-12-22 13:11:09.192  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:11:09.192  INFO  api base http:/) -> stopping higher C for ctx=65536
+[13:11:24] [qwen4-35b-a3b+loop4] 131072_C1: FAILED/OOM (2026-12-22 13:11:23.360  ERROR startup failed | initializing runtime | 95.6 ms | 2026-12-22 13:11:23.382  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:11:23.382  ERROR the requests' s) -> stopping higher C for ctx=131072
+[13:11:38] [qwen4-35b-a3b+loop4] 262144_C1: FAILED/OOM (2026-12-22 13:11:37.214  ERROR startup failed | initializing runtime | 92.7 ms | 2026-12-22 13:11:37.236  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:11:37.236  ERROR the requests' s) -> stopping higher C for ctx=262144
+[13:12:05] [muse-glimmer-1.5] 16384_C1: OK 52±0 (runs=[52.4, 52.4, 52.4]) peak=16417MiB
+[13:12:49] [muse-glimmer-1.5] 32768_C1: OK 69±0 (runs=[69.4, 69.5, 69.5]) peak=16689MiB
+[13:14:06] [muse-glimmer-1.5] 65536_C1: OK 61±0 (runs=[61.3, 61.3, 61.3]) peak=17233MiB
+[13:16:34] [muse-glimmer-1.5] 131072_C1: OK 56±0 (runs=[56.5, 56.5, 56.4]) peak=18321MiB
+[13:21:55] [muse-glimmer-1.5] 262144_C1: OK 48±0 (runs=[48.1, 48.1, 48.0]) peak=20497MiB
+[13:22:22] [muse-glimmer-1.5+abl] 16384_C1: OK 52±0 (runs=[51.9, 52.0, 52.0]) peak=16421MiB
+[13:23:08] [muse-glimmer-1.5+abl] 32768_C1: OK 62±0 (runs=[62.0, 62.1, 62.0]) peak=16693MiB
+[13:24:25] [muse-glimmer-1.5+abl] 65536_C1: OK 59±0 (runs=[59.0, 59.0, 59.0]) peak=17237MiB
+[13:26:53] [muse-glimmer-1.5+abl] 131072_C1: OK 52±0 (runs=[52.2, 52.2, 52.2]) peak=18325MiB
+[13:32:15] [muse-glimmer-1.5+abl] 262144_C1: OK 43±0 (runs=[43.1, 43.1, 43.2]) peak=20501MiB

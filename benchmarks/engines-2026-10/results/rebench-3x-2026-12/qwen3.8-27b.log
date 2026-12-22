@@ -1,0 +1,19 @@
+[09:35:35] [qwen3.8-27b] 16384_C1: OK 115±0 (runs=[115.0, 115.0, 114.9]) peak=17003MiB
+[09:36:00] [qwen3.8-27b] 16384_C2: OK 104±2 (runs=[102.9, 105.9, 105.9]) peak=17465MiB
+[09:36:38] [qwen3.8-27b] 16384_C4: OK 77±2 (runs=[78.6, 78.8, 75.8]) peak=18397MiB
+[09:37:29] [qwen3.8-27b] 16384_C6: OK 58±0 (runs=[57.7, 57.8, 57.3]) peak=19323MiB
+[09:38:29] [qwen3.8-27b] 16384_C8: OK 40±2 (runs=[42.0, 38.9, 38.2]) peak=20255MiB
+[09:38:54] [qwen3.8-27b] 32768_C1: OK 113±0 (runs=[112.7, 112.8, 112.8]) peak=17299MiB
+[09:39:33] [qwen3.8-27b] 32768_C2: OK 91±12 (runs=[79.3, 102.5, 102.5]) peak=18061MiB
+[09:40:37] [qwen3.8-27b] 32768_C4: OK 71±1 (runs=[69.5, 69.3, 72.1]) peak=19587MiB
+[09:42:09] [qwen3.8-27b] 32768_C6: OK 50±1 (runs=[49.8, 49.1, 50.9]) peak=21109MiB
+[09:44:03] [qwen3.8-27b] 32768_C8: OK 42±1 (runs=[42.1, 40.9, 41.3]) peak=22635MiB
+[09:44:44] [qwen3.8-27b] 65536_C1: OK 117±0 (runs=[117.4, 117.5, 117.5]) peak=17895MiB
+[09:45:56] [qwen3.8-27b] 65536_C2: OK 87±1 (runs=[86.5, 87.8, 86.6]) peak=19251MiB
+[09:48:07] [qwen3.8-27b] 65536_C4: OK 59±1 (runs=[57.9, 59.1, 59.6]) peak=21967MiB
+[09:48:16] [qwen3.8-27b] 65536_C6: FAILED/OOM (2026-12-22 09:48:15.260  INFO  weights ready | 15.3 GiB | 5.8s | 2.66 GiB/s | 2026-12-22 09:48:15.300  ERROR startup failed | finalizing target | 37.9 ms | 2026-12-22 09:48:15.338  FATAL server failed during startup | re) -> stopping higher C for ctx=65536
+[09:49:43] [qwen3.8-27b] 131072_C1: OK 92±0 (runs=[91.8, 91.9, 91.9]) peak=19085MiB
+[09:52:25] [qwen3.8-27b] 131072_C2: OK 69±2 (runs=[67.2, 70.7, 67.4]) peak=21633MiB
+[09:52:34] [qwen3.8-27b] 131072_C4: FAILED/OOM (2026-12-22 09:52:33.481  INFO  weights ready | 15.3 GiB | 5.8s | 2.66 GiB/s | 2026-12-22 09:52:33.522  ERROR startup failed | finalizing target | 39.0 ms | 2026-12-22 09:52:33.559  FATAL server failed during startup | re) -> stopping higher C for ctx=131072
+[09:56:20] [qwen3.8-27b] 262144_C1: OK 76±0 (runs=[76.4, 76.5, 76.5]) peak=21465MiB
+[09:56:30] [qwen3.8-27b] 262144_C2: FAILED/OOM (2026-12-22 09:56:28.890  INFO  weights ready | 15.3 GiB | 5.8s | 2.65 GiB/s | 2026-12-22 09:56:28.930  ERROR startup failed | finalizing target | 37.5 ms | 2026-12-22 09:56:28.969  FATAL server failed during startup | re) -> stopping higher C for ctx=262144

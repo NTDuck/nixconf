@@ -1,0 +1,17 @@
+[10:23:49] [qwen4-35b-a3b+loop2] 16384_C1: FAILED/OOM (2026-12-22 10:23:49.246  INFO  loading weights | 19.3 GiB | 2026-12-22 10:23:49.246  ERROR startup failed | loading weights | 564 us | 2026-12-22 10:23:49.263  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=16384
+[10:24:26] [qwen4-35b-a3b+loop2] 32768_C1: FAILED/OOM (2026-12-22 10:24:26.072  INFO  loading weights | 19.3 GiB | 2026-12-22 10:24:26.073  ERROR startup failed | loading weights | 596 us | 2026-12-22 10:24:26.089  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=32768
+[10:25:03] [qwen4-35b-a3b+loop2] 65536_C1: FAILED/OOM (2026-12-22 10:25:02.983  INFO  loading weights | 19.3 GiB | 2026-12-22 10:25:02.983  ERROR startup failed | loading weights | 573 us | 2026-12-22 10:25:03.001  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=65536
+[10:25:40] [qwen4-35b-a3b+loop2] 131072_C1: FAILED/OOM (2026-12-22 10:25:39.774  INFO  loading weights | 19.3 GiB | 2026-12-22 10:25:39.774  ERROR startup failed | loading weights | 559 us | 2026-12-22 10:25:39.791  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=131072
+[10:26:17] [qwen4-35b-a3b+loop2] 262144_C1: FAILED/OOM (2026-12-22 10:26:16.667  INFO  loading weights | 19.3 GiB | 2026-12-22 10:26:16.667  ERROR startup failed | loading weights | 577 us | 2026-12-22 10:26:16.684  ERROR the weights need 19813 MiB on device 0, which has 814 ) -> stopping higher C for ctx=262144
+[13:00:44] [qwen4-35b-a3b+loop2] 16384_C1: OK 204±7 (runs=[196.3, 210.7, 210.7]) peak=22495MiB
+[13:01:10] [qwen4-35b-a3b+loop2] 16384_C2: OK 134±16 (runs=[149.6, 117.4, 119.4]) peak=23111MiB
+[13:01:49] [qwen4-35b-a3b+loop2] 16384_C4: OK 63±6 (runs=[56.6, 69.6, 69.6]) peak=23365MiB
+[13:02:13] [qwen4-35b-a3b+loop2] 32768_C1: OK 204±4 (runs=[200.7, 207.8, 207.7]) peak=22773MiB
+[13:02:49] [qwen4-35b-a3b+loop2] 32768_C2: OK 118±11 (runs=[128.7, 106.9, 108.2]) peak=22831MiB
+[13:03:45] [qwen4-35b-a3b+loop2] 32768_C4: OK 63±4 (runs=[58.2, 67.2, 67.1]) peak=23785MiB
+[13:04:16] [qwen4-35b-a3b+loop2] 65536_C1: OK 199±5 (runs=[193.9, 203.4, 203.9]) peak=23329MiB
+[13:05:10] [qwen4-35b-a3b+loop2] 65536_C2: OK 119±15 (runs=[133.7, 103.9, 106.7]) peak=23941MiB
+[13:05:25] [qwen4-35b-a3b+loop2] 65536_C4: FAILED/OOM (2026-12-22 13:05:24.708  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:05:24.708  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:05:24.708  INFO  api base http:/) -> stopping higher C for ctx=65536
+[13:06:17] [qwen4-35b-a3b+loop2] 131072_C1: OK 204±7 (runs=[197.3, 210.7, 210.3]) peak=23699MiB
+[13:06:32] [qwen4-35b-a3b+loop2] 131072_C2: FAILED/OOM (2026-12-22 13:06:31.559  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:06:31.559  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:06:31.559  INFO  api base http:/) -> stopping higher C for ctx=131072
+[13:06:47] [qwen4-35b-a3b+loop2] 262144_C1: FAILED/OOM (2026-12-22 13:06:46.228  ERROR startup failed | initializing runtime | 89.8 ms | 2026-12-22 13:06:46.250  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:06:46.251  ERROR the requests' s) -> stopping higher C for ctx=262144

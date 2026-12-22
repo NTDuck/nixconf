@@ -816,7 +816,7 @@ pin_omp-antigravity-acp-provider() {
   local file=$MF/dev/agentics/harnesses/omp/antigravity-acp-plugin.nix
   local pkg=omp-antigravity-acp-provider
   begin omp-antigravity-acp-provider "$file" || return 0
-  local latest int oldh cur
+  local latest newh oldh cur url
   latest=$(cached "npmlat:$pkg" npm_latest "$pkg") \
     || { warn "omp-antigravity-acp-provider: npm registry unreachable"; return 0; }
   cur=$(var_binding pluginVersion) \
@@ -825,12 +825,17 @@ pin_omp-antigravity-acp-provider() {
   case "$(vercmp "$cur" "$latest")" in
     1) warn "omp-antigravity-acp-provider: latest v$latest sorts below pinned v$cur; not bumping"; return 0 ;;
   esac
-  int=$(cached "npmint:$pkg:$latest" npm_integrity "$pkg" "$latest")
-  is_sri "$int" || { fail omp-antigravity-acp-provider "registry integrity malformed: '$int'"; return 0; }
-  oldh=$(first_hash_attr)
-  [ -n "$oldh" ] || { fail omp-antigravity-acp-provider "no hash attr found in $FILE"; return 0; }
+  # antigravity-acp-plugin.nix uses pkgs.fetchzip, which hashes the unpacked
+  # tree (stripRoot = true), not the raw npm tarball integrity.
+  if [ "$MODE" = apply ]; then
+    url="https://registry.npmjs.org/$pkg/-/$pkg-$latest.tgz"
+    newh=$(prefetch_unpack_hash "$url") \
+      || { warn "omp-antigravity-acp-provider: failed to prefetch unpacked hash for v$latest; leaving at v$cur"; return 0; }
+    oldh=$(first_hash_attr)
+    [ -n "$oldh" ] || { fail omp-antigravity-acp-provider "no hash attr found in $FILE"; return 0; }
+    rep "hash = \"$oldh\"" "hash = \"$newh\"" || return 0
+  fi
   bump_var pluginVersion "$cur" "$latest" || return 0
-  rep "hash = \"$oldh\"" "hash = \"$int\"" || return 0
   apply_file "$file" "$CONTENT" || return 0
   ok "omp-antigravity-acp-provider: bumped v$cur -> v$latest (plugins package.json/lock derive from pluginVersion)"
   return 0
