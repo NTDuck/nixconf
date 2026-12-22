@@ -1,0 +1,203 @@
+{
+  "model_id": "qwen4-35b-a3b+loop2",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 22495,
+      "runs": [
+        196.3,
+        210.7,
+        210.7
+      ],
+      "agg_runs": [
+        196.3,
+        210.7,
+        210.7
+      ],
+      "mid": 203.5,
+      "dist": 7.2,
+      "mid_i": 204,
+      "dist_i": 7,
+      "tps_str": "204\u00b17"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 23111,
+      "runs": [
+        149.6,
+        117.4,
+        119.4
+      ],
+      "agg_runs": [
+        299.3,
+        234.8,
+        238.9
+      ],
+      "mid": 133.5,
+      "dist": 16.1,
+      "mid_i": 134,
+      "dist_i": 16,
+      "tps_str": "134\u00b116"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 23365,
+      "runs": [
+        56.6,
+        69.6,
+        69.6
+      ],
+      "agg_runs": [
+        346.6,
+        279.4,
+        279.3
+      ],
+      "mid": 63.1,
+      "dist": 6.5,
+      "mid_i": 63,
+      "dist_i": 6,
+      "tps_str": "63\u00b16"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 22773,
+      "runs": [
+        200.7,
+        207.8,
+        207.7
+      ],
+      "agg_runs": [
+        200.7,
+        207.8,
+        207.7
+      ],
+      "mid": 204.25,
+      "dist": 3.55,
+      "mid_i": 204,
+      "dist_i": 4,
+      "tps_str": "204\u00b14"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 22831,
+      "runs": [
+        128.7,
+        106.9,
+        108.2
+      ],
+      "agg_runs": [
+        257.4,
+        213.7,
+        216.5
+      ],
+      "mid": 117.8,
+      "dist": 10.9,
+      "mid_i": 118,
+      "dist_i": 11,
+      "tps_str": "118\u00b111"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "peak_mib": 23785,
+      "runs": [
+        58.2,
+        67.2,
+        67.1
+      ],
+      "agg_runs": [
+        386.0,
+        269.6,
+        270.9
+      ],
+      "mid": 62.7,
+      "dist": 4.5,
+      "mid_i": 63,
+      "dist_i": 4,
+      "tps_str": "63\u00b14"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 23329,
+      "runs": [
+        193.9,
+        203.4,
+        203.9
+      ],
+      "agg_runs": [
+        193.9,
+        203.4,
+        203.9
+      ],
+      "mid": 198.9,
+      "dist": 5.0,
+      "mid_i": 199,
+      "dist_i": 5,
+      "tps_str": "199\u00b15"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "peak_mib": 23941,
+      "runs": [
+        133.7,
+        103.9,
+        106.7
+      ],
+      "agg_runs": [
+        267.4,
+        207.8,
+        213.5
+      ],
+      "mid": 118.8,
+      "dist": 14.9,
+      "mid_i": 119,
+      "dist_i": 15,
+      "tps_str": "119\u00b115"
+    },
+    "65536_C4": {
+      "ctx": 65536,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 13:05:24.708  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:05:24.708  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:05:24.708  INFO  api base http:/"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 23699,
+      "runs": [
+        197.3,
+        210.7,
+        210.3
+      ],
+      "agg_runs": [
+        197.3,
+        210.7,
+        210.3
+      ],
+      "mid": 204.0,
+      "dist": 6.7,
+      "mid_i": 204,
+      "dist_i": 7,
+      "tps_str": "204\u00b17"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 13:06:31.559  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop2 | auth disabled | 2026-12-22 13:06:31.559  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:06:31.559  INFO  api base http:/"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 13:06:46.228  ERROR startup failed | initializing runtime | 89.8 ms | 2026-12-22 13:06:46.250  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:06:46.251  ERROR the requests' s"
+    }
+  }
+}

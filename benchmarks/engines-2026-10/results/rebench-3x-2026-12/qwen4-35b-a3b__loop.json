@@ -1,0 +1,149 @@
+{
+  "model_id": "qwen4-35b-a3b+loop",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 22669,
+      "runs": [
+        156.7,
+        161.9,
+        162.2
+      ],
+      "agg_runs": [
+        156.7,
+        161.9,
+        162.2
+      ],
+      "mid": 159.45,
+      "dist": 2.75,
+      "mid_i": 159,
+      "dist_i": 3,
+      "tps_str": "159\u00b13"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 23005,
+      "runs": [
+        104.8,
+        82.9,
+        82.3
+      ],
+      "agg_runs": [
+        209.7,
+        165.9,
+        164.6
+      ],
+      "mid": 93.55,
+      "dist": 11.25,
+      "mid_i": 94,
+      "dist_i": 11,
+      "tps_str": "94\u00b111"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 23977,
+      "runs": [
+        44.6,
+        53.4,
+        53.9
+      ],
+      "agg_runs": [
+        311.9,
+        217.1,
+        218.4
+      ],
+      "mid": 49.25,
+      "dist": 4.65,
+      "mid_i": 49,
+      "dist_i": 5,
+      "tps_str": "49\u00b15"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 23021,
+      "runs": [
+        162.7,
+        171.0,
+        171.1
+      ],
+      "agg_runs": [
+        162.7,
+        171.0,
+        171.1
+      ],
+      "mid": 166.9,
+      "dist": 4.2,
+      "mid_i": 167,
+      "dist_i": 4,
+      "tps_str": "167\u00b14"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 23291,
+      "runs": [
+        97.9,
+        83.2,
+        82.8
+      ],
+      "agg_runs": [
+        195.8,
+        166.5,
+        165.5
+      ],
+      "mid": 90.35,
+      "dist": 7.55,
+      "mid_i": 90,
+      "dist_i": 8,
+      "tps_str": "90\u00b18"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 12:59:03.171  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop | auth disabled | 2026-12-22 12:59:03.171  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:59:03.171  INFO  api base http://"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 23723,
+      "runs": [
+        174.1,
+        180.6,
+        180.1
+      ],
+      "agg_runs": [
+        174.1,
+        180.6,
+        180.1
+      ],
+      "mid": 177.35,
+      "dist": 3.25,
+      "mid_i": 177,
+      "dist_i": 3,
+      "tps_str": "177\u00b13"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 12:59:44.686  INFO  loading weights | 19.3 GiB | 2026-12-22 12:59:52.036  INFO  weights ready | 19.3 GiB | 7.4s | 2.63 GiB/s | ./src/core/device_launch.cpp:30: CUDA_CHECK(cudaFuncSetAttribute(kernel, cudaFuncA"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 13:00:08.912  ERROR startup failed | preparing CUDA graphs | 706 ms | 2026-12-22 13:00:09.012  ERROR cudaGraphInstantiate failed: out of memory | 2026-12-22 13:00:09.012  ERROR the requests' state, KV and work"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 13:00:22.565  ERROR startup failed | initializing runtime | 90.8 ms | 2026-12-22 13:00:22.587  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:00:22.587  ERROR the requests' s"
+    }
+  }
+}

@@ -179,7 +179,7 @@
               maxTokens = 65536;
             }
             {
-              id = "bonsai2.5-27b-pq2-abl";
+              id = "bonsai2.5-27b-pq2+abl";
               name = "Ternary-Bonsai-2.5-27B-PQ2_0 (AtomicChat Abliteration LoRA)";
               reasoning = true;
               input = ["text" "image"];
@@ -187,12 +187,20 @@
               maxTokens = 65536;
             }
             {
-              id = "bonsai2.5-27b-pq2-loop";
-              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop)";
+              id = "bonsai2.5-27b-pq2+loop";
+              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop 3)";
               reasoning = true;
               input = ["text" "image"];
               contextWindow = 262144;
               maxTokens = 65536;
+            }
+            {
+              id = "bonsai2.5-27b-pq2+loop2";
+              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop 2)";
+              reasoning = true;
+              input = ["text" "image"];
+              contextWindow = 65536;
+              maxTokens = 32768;
             }
             {
               id = "qwen3.8-27b";
@@ -203,7 +211,7 @@
               maxTokens = 65536;
             }
             {
-              id = "qwen3.8-27b-abl";
+              id = "qwen3.8-27b+abl";
               name = "Qwen3.8-27B (mrfakename Rank-1 Abliteration LoRA)";
               reasoning = true;
               input = ["text" "image"];
@@ -211,7 +219,7 @@
               maxTokens = 65536;
             }
             {
-              id = "qwen3.8-27b-pi";
+              id = "qwen3.8-27b+pi";
               name = "Qwen3.8-27B (Harness Hub Pi LoRA)";
               reasoning = true;
               input = ["text" "image"];
@@ -219,12 +227,36 @@
               maxTokens = 65536;
             }
             {
-              id = "qwen3.8-27b-loop";
-              name = "Qwen3.8-27B (Loop)";
+              id = "qwen3.8-27b+think-pi";
+              name = "Qwen3.8-27B (Harness Hub Think-Pi LoRA)";
+              reasoning = true;
+              input = ["text" "image"];
+              contextWindow = 65536;
+              maxTokens = 32768;
+            }
+            {
+              id = "qwen3.8-27b+loop";
+              name = "Qwen3.8-27B (Loop 3)";
               reasoning = true;
               input = ["text" "image"];
               contextWindow = 131072;
               maxTokens = 65536;
+            }
+            {
+              id = "qwen3.8-27b+loop2";
+              name = "Qwen3.8-27B (Loop 2)";
+              reasoning = true;
+              input = ["text" "image"];
+              contextWindow = 65536;
+              maxTokens = 32768;
+            }
+            {
+              id = "qwen3.8-27b+loop4";
+              name = "Qwen3.8-27B (Loop 4)";
+              reasoning = true;
+              input = ["text" "image"];
+              contextWindow = 65536;
+              maxTokens = 32768;
             }
             {
               id = "qwen4-35b-a3b";
@@ -235,8 +267,32 @@
               maxTokens = 65536;
             }
             {
-              id = "qwen4-35b-a3b-loop";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop)";
+              id = "qwen4-35b-a3b+abl";
+              name = "Qwen4-35B-A3B-UD-IQ4_XS (OpenUncensored)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 65536;
+              maxTokens = 32768;
+            }
+            {
+              id = "qwen4-35b-a3b+loop";
+              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 3)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 65536;
+              maxTokens = 32768;
+            }
+            {
+              id = "qwen4-35b-a3b+loop2";
+              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 2)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 65536;
+              maxTokens = 32768;
+            }
+            {
+              id = "qwen4-35b-a3b+loop4";
+              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 4)";
               reasoning = true;
               input = ["text"];
               contextWindow = 65536;
@@ -251,8 +307,24 @@
               maxTokens = 32768;
             }
             {
+              id = "muse-glimmer-1.5+abl";
+              name = "Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 131072;
+              maxTokens = 32768;
+            }
+            {
               id = "nemochonk-nano";
               name = "NemoChonk Nano 95B MXFP4 (Direct SSD)";
+              reasoning = true;
+              input = ["text"];
+              contextWindow = 65536;
+              maxTokens = 16384;
+            }
+            {
+              id = "nemochonk-nano+abl";
+              name = "NemoChonk Nano 95B MXFP4 (OpenUncensored, Direct SSD)";
               reasoning = true;
               input = ["text"];
               contextWindow = 65536;
@@ -345,28 +417,37 @@
       omplOverlay = {
         modelRoles = {
           default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b-pi:high";
-          slow = "ninfer/qwen3.8-27b-pi:high";
-          vision = "ninfer/qwen3.8-27b-pi:high";
-          plan = "ninfer/qwen3.8-27b-pi:high";
-          commit = "ninfer/qwen3.8-27b-pi:high";
-          task = "ninfer/qwen3.8-27b-pi:high";
-          advisor = "ninfer/qwen3.8-27b-pi:high";
-          judge = "ninfer/qwen3.8-27b-pi:high";
+          smol = "ninfer/qwen3.8-27b+pi:high";
+          slow = "ninfer/qwen3.8-27b+pi:high";
+          vision = "ninfer/qwen3.8-27b+pi:high";
+          plan = "ninfer/qwen3.8-27b+pi:high";
+          commit = "ninfer/qwen3.8-27b+pi:high";
+          task = "ninfer/qwen3.8-27b+pi:high";
+          advisor = "ninfer/qwen3.8-27b+pi:high";
+          judge = "ninfer/qwen3.8-27b+pi:high";
         };
 
         enabledModels = [
           "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2-abl"
-          "ninfer/bonsai2.5-27b-pq2-loop"
+          "ninfer/bonsai2.5-27b-pq2+abl"
+          "ninfer/bonsai2.5-27b-pq2+loop"
+          "ninfer/bonsai2.5-27b-pq2+loop2"
           "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b-abl"
-          "ninfer/qwen3.8-27b-pi"
-          "ninfer/qwen3.8-27b-loop"
+          "ninfer/qwen3.8-27b+abl"
+          "ninfer/qwen3.8-27b+pi"
+          "ninfer/qwen3.8-27b+think-pi"
+          "ninfer/qwen3.8-27b+loop"
+          "ninfer/qwen3.8-27b+loop2"
+          "ninfer/qwen3.8-27b+loop4"
           "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b-loop"
+          "ninfer/qwen4-35b-a3b+abl"
+          "ninfer/qwen4-35b-a3b+loop"
+          "ninfer/qwen4-35b-a3b+loop2"
+          "ninfer/qwen4-35b-a3b+loop4"
           "ninfer/muse-glimmer-1.5"
+          "ninfer/muse-glimmer-1.5+abl"
           "ninfer/nemochonk-nano"
+          "ninfer/nemochonk-nano+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -426,28 +507,37 @@
       omprpOverlay = {
         modelRoles = {
           default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b-abl:high";
-          slow = "ninfer/qwen3.8-27b-abl:high";
-          vision = "ninfer/qwen3.8-27b-abl:high";
-          plan = "ninfer/qwen3.8-27b-abl:high";
-          commit = "ninfer/qwen3.8-27b-abl:high";
-          task = "ninfer/qwen3.8-27b-abl:high";
-          advisor = "ninfer/qwen3.8-27b-abl:high";
-          judge = "ninfer/qwen3.8-27b-abl:high";
+          smol = "ninfer/qwen3.8-27b+abl:high";
+          slow = "ninfer/qwen3.8-27b+abl:high";
+          vision = "ninfer/qwen3.8-27b+abl:high";
+          plan = "ninfer/qwen3.8-27b+abl:high";
+          commit = "ninfer/qwen3.8-27b+abl:high";
+          task = "ninfer/qwen3.8-27b+abl:high";
+          advisor = "ninfer/qwen3.8-27b+abl:high";
+          judge = "ninfer/qwen3.8-27b+abl:high";
         };
 
         enabledModels = [
           "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2-abl"
-          "ninfer/bonsai2.5-27b-pq2-loop"
+          "ninfer/bonsai2.5-27b-pq2+abl"
+          "ninfer/bonsai2.5-27b-pq2+loop"
+          "ninfer/bonsai2.5-27b-pq2+loop2"
           "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b-abl"
-          "ninfer/qwen3.8-27b-pi"
-          "ninfer/qwen3.8-27b-loop"
+          "ninfer/qwen3.8-27b+abl"
+          "ninfer/qwen3.8-27b+pi"
+          "ninfer/qwen3.8-27b+think-pi"
+          "ninfer/qwen3.8-27b+loop"
+          "ninfer/qwen3.8-27b+loop2"
+          "ninfer/qwen3.8-27b+loop4"
           "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b-loop"
+          "ninfer/qwen4-35b-a3b+abl"
+          "ninfer/qwen4-35b-a3b+loop"
+          "ninfer/qwen4-35b-a3b+loop2"
+          "ninfer/qwen4-35b-a3b+loop4"
           "ninfer/muse-glimmer-1.5"
+          "ninfer/muse-glimmer-1.5+abl"
           "ninfer/nemochonk-nano"
+          "ninfer/nemochonk-nano+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes

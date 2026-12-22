@@ -1,0 +1,149 @@
+{
+  "model_id": "qwen4-35b-a3b+loop4",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 22837,
+      "runs": [
+        127.9,
+        130.3,
+        130.1
+      ],
+      "agg_runs": [
+        127.9,
+        130.3,
+        130.1
+      ],
+      "mid": 129.1,
+      "dist": 1.2,
+      "mid_i": 129,
+      "dist_i": 1,
+      "tps_str": "129\u00b11"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 22897,
+      "runs": [
+        88.6,
+        72.7,
+        74.2
+      ],
+      "agg_runs": [
+        177.2,
+        145.4,
+        148.4
+      ],
+      "mid": 80.65,
+      "dist": 7.95,
+      "mid_i": 81,
+      "dist_i": 8,
+      "tps_str": "81\u00b18"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 23499,
+      "runs": [
+        37.2,
+        44.4,
+        43.9
+      ],
+      "agg_runs": [
+        230.0,
+        178.4,
+        177.8
+      ],
+      "mid": 40.8,
+      "dist": 3.6,
+      "mid_i": 41,
+      "dist_i": 4,
+      "tps_str": "41\u00b14"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 23261,
+      "runs": [
+        137.1,
+        137.5,
+        137.6
+      ],
+      "agg_runs": [
+        137.1,
+        137.5,
+        137.6
+      ],
+      "mid": 137.35,
+      "dist": 0.25,
+      "mid_i": 137,
+      "dist_i": 0,
+      "tps_str": "137\u00b10"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 23747,
+      "runs": [
+        86.4,
+        72.4,
+        73.3
+      ],
+      "agg_runs": [
+        172.8,
+        144.7,
+        146.6
+      ],
+      "mid": 79.4,
+      "dist": 7.0,
+      "mid_i": 79,
+      "dist_i": 7,
+      "tps_str": "79\u00b17"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 13:10:13.060  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop4 | auth disabled | 2026-12-22 13:10:13.061  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:10:13.061  INFO  api base http:/"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 23619,
+      "runs": [
+        138.2,
+        144.0,
+        143.8
+      ],
+      "agg_runs": [
+        138.2,
+        144.0,
+        143.8
+      ],
+      "mid": 141.1,
+      "dist": 2.9,
+      "mid_i": 141,
+      "dist_i": 3,
+      "tps_str": "141\u00b13"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 13:11:09.192  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+loop4 | auth disabled | 2026-12-22 13:11:09.192  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 13:11:09.192  INFO  api base http:/"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 13:11:23.360  ERROR startup failed | initializing runtime | 95.6 ms | 2026-12-22 13:11:23.382  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:11:23.382  ERROR the requests' s"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 13:11:37.214  ERROR startup failed | initializing runtime | 92.7 ms | 2026-12-22 13:11:37.236  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 13:11:37.236  ERROR the requests' s"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "model_id": "qwen3.8-27b+loop",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 19401,
+      "runs": [
+        92.1,
+        92.3,
+        92.3
+      ],
+      "agg_runs": [
+        92.1,
+        92.3,
+        92.3
+      ],
+      "mid": 92.2,
+      "dist": 0.1,
+      "mid_i": 92,
+      "dist_i": 0,
+      "tps_str": "92\u00b10"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 20783,
+      "runs": [
+        69.6,
+        91.8,
+        91.8
+      ],
+      "agg_runs": [
+        139.3,
+        183.5,
+        183.6
+      ],
+      "mid": 80.7,
+      "dist": 11.1,
+      "mid_i": 81,
+      "dist_i": 11,
+      "tps_str": "81\u00b111"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 22545,
+      "runs": [
+        47.5,
+        60.1,
+        35.5
+      ],
+      "agg_runs": [
+        236.1,
+        238.4,
+        188.9
+      ],
+      "mid": 47.8,
+      "dist": 12.3,
+      "mid_i": 48,
+      "dist_i": 12,
+      "tps_str": "48\u00b112"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 19821,
+      "runs": [
+        86.2,
+        86.2,
+        86.2
+      ],
+      "agg_runs": [
+        86.2,
+        86.2,
+        86.2
+      ],
+      "mid": 86.2,
+      "dist": 0.0,
+      "mid_i": 86,
+      "dist_i": 0,
+      "tps_str": "86\u00b10"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 21625,
+      "runs": [
+        64.8,
+        85.1,
+        55.5
+      ],
+      "agg_runs": [
+        129.7,
+        170.2,
+        111.1
+      ],
+      "mid": 70.3,
+      "dist": 14.8,
+      "mid_i": 70,
+      "dist_i": 15,
+      "tps_str": "70\u00b115"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 11:37:47.785  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:37:47.785  ERR"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 20685,
+      "runs": [
+        78.8,
+        78.8,
+        78.9
+      ],
+      "agg_runs": [
+        78.8,
+        78.8,
+        78.9
+      ],
+      "mid": 78.85,
+      "dist": 0.05,
+      "mid_i": 79,
+      "dist_i": 0,
+      "tps_str": "79\u00b10"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "peak_mib": 23353,
+      "runs": [
+        63.1,
+        86.5,
+        60.6
+      ],
+      "agg_runs": [
+        126.2,
+        173.0,
+        121.2
+      ],
+      "mid": 73.55,
+      "dist": 12.95,
+      "mid_i": 74,
+      "dist_i": 13,
+      "tps_str": "74\u00b113"
+    },
+    "65536_C4": {
+      "ctx": 65536,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 11:46:36.223  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:46:36.223  ERR"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 22365,
+      "runs": [
+        68.7,
+        68.7,
+        68.7
+      ],
+      "agg_runs": [
+        68.7,
+        68.7,
+        68.7
+      ],
+      "mid": 68.7,
+      "dist": 0.0,
+      "mid_i": 69,
+      "dist_i": 0,
+      "tps_str": "69\u00b10"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 11:55:34.702  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:34.702  ERR"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 11:55:42.764  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 11:55:42.764  ERR"
+    }
+  }
+}

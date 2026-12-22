@@ -1,0 +1,155 @@
+{
+  "model_id": "qwen3.8-27b+think-pi",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 18915,
+      "runs": [
+        154.1,
+        154.5,
+        154.6
+      ],
+      "agg_runs": [
+        154.1,
+        154.5,
+        154.6
+      ],
+      "mid": 154.35,
+      "dist": 0.25,
+      "mid_i": 154,
+      "dist_i": 0,
+      "tps_str": "154\u00b10"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 19669,
+      "runs": [
+        99.8,
+        99.7,
+        99.8
+      ],
+      "agg_runs": [
+        199.6,
+        199.5,
+        199.7
+      ],
+      "mid": 99.75,
+      "dist": 0.05,
+      "mid_i": 100,
+      "dist_i": 0,
+      "tps_str": "100\u00b10"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 11:23:34.512  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:23:39.780  ERROR startup failed | finalizing target | 15.1 ms | 2026-12-22 11:23:39.817  FATAL server failed during startup | re"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 19195,
+      "runs": [
+        149.3,
+        149.5,
+        149.4
+      ],
+      "agg_runs": [
+        149.3,
+        149.5,
+        149.4
+      ],
+      "mid": 149.4,
+      "dist": 0.1,
+      "mid_i": 149,
+      "dist_i": 0,
+      "tps_str": "149\u00b10"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 20229,
+      "runs": [
+        96.5,
+        96.7,
+        99.0
+      ],
+      "agg_runs": [
+        193.0,
+        193.3,
+        197.9
+      ],
+      "mid": 97.75,
+      "dist": 1.25,
+      "mid_i": 98,
+      "dist_i": 1,
+      "tps_str": "98\u00b11"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 11:25:47.700  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:25:53.099  ERROR startup failed | finalizing target | 15.2 ms | 2026-12-22 11:25:53.137  FATAL server failed during startup | re"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 19771,
+      "runs": [
+        172.4,
+        173.1,
+        172.6
+      ],
+      "agg_runs": [
+        172.4,
+        173.1,
+        172.6
+      ],
+      "mid": 172.75,
+      "dist": 0.35,
+      "mid_i": 173,
+      "dist_i": 0,
+      "tps_str": "173\u00b10"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 11:27:17.428  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:27:22.844  ERROR startup failed | finalizing target | 14.9 ms | 2026-12-22 11:27:22.880  FATAL server failed during startup | re"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 20891,
+      "runs": [
+        141.7,
+        142.0,
+        142.0
+      ],
+      "agg_runs": [
+        141.7,
+        142.0,
+        142.0
+      ],
+      "mid": 141.85,
+      "dist": 0.15,
+      "mid_i": 142,
+      "dist_i": 0,
+      "tps_str": "142\u00b10"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 11:30:02.072  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:30:07.404  ERROR startup failed | finalizing target | 14.7 ms | 2026-12-22 11:30:07.440  FATAL server failed during startup | re"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 11:30:16.097  INFO  weights ready | 17.0 GiB | 6.4s | 2.66 GiB/s | 2026-12-22 11:30:21.404  ERROR startup failed | finalizing target | 8.79 ms | 2026-12-22 11:30:21.440  FATAL server failed during startup | re"
+    }
+  }
+}

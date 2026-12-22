@@ -1,0 +1,395 @@
+{
+  "model_id": "bonsai2.5-27b-pq2+loop",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 8946,
+      "runs": [
+        117.1,
+        124.0,
+        124.0
+      ],
+      "agg_runs": [
+        117.1,
+        124.0,
+        124.0
+      ],
+      "mid": 120.55,
+      "dist": 3.45,
+      "mid_i": 121,
+      "dist_i": 3,
+      "tps_str": "121\u00b13"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 9830,
+      "runs": [
+        91.7,
+        128.4,
+        128.1
+      ],
+      "agg_runs": [
+        183.4,
+        256.9,
+        256.3
+      ],
+      "mid": 110.05,
+      "dist": 18.35,
+      "mid_i": 110,
+      "dist_i": 18,
+      "tps_str": "110\u00b118"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 11636,
+      "runs": [
+        51.4,
+        114.2,
+        103.7
+      ],
+      "agg_runs": [
+        282.9,
+        454.2,
+        406.8
+      ],
+      "mid": 82.8,
+      "dist": 31.4,
+      "mid_i": 83,
+      "dist_i": 31,
+      "tps_str": "83\u00b131"
+    },
+    "16384_C8": {
+      "ctx": 16384,
+      "conc": 8,
+      "peak_mib": 15188,
+      "runs": [
+        50.6,
+        65.7,
+        73.1
+      ],
+      "agg_runs": [
+        485.9,
+        591.0,
+        627.6
+      ],
+      "mid": 61.85,
+      "dist": 11.25,
+      "mid_i": 62,
+      "dist_i": 11,
+      "tps_str": "62\u00b111"
+    },
+    "16384_C16": {
+      "ctx": 16384,
+      "conc": 16,
+      "peak_mib": 18124,
+      "runs": [
+        20.6,
+        21.2,
+        16.3
+      ],
+      "agg_runs": [
+        333.8,
+        359.4,
+        332.7
+      ],
+      "mid": 18.75,
+      "dist": 2.45,
+      "mid_i": 19,
+      "dist_i": 2,
+      "tps_str": "19\u00b12"
+    },
+    "16384_C32": {
+      "ctx": 16384,
+      "conc": 32,
+      "failed": true,
+      "err": "2026-12-22 05:37:43.446  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 05:37:43.446  ERR"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 9384,
+      "runs": [
+        104.6,
+        120.3,
+        120.3
+      ],
+      "agg_runs": [
+        104.6,
+        120.3,
+        120.3
+      ],
+      "mid": 112.45,
+      "dist": 7.85,
+      "mid_i": 112,
+      "dist_i": 8,
+      "tps_str": "112\u00b18"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 10706,
+      "runs": [
+        81.5,
+        86.3,
+        88.2
+      ],
+      "agg_runs": [
+        163.0,
+        172.6,
+        176.5
+      ],
+      "mid": 84.85,
+      "dist": 3.35,
+      "mid_i": 85,
+      "dist_i": 3,
+      "tps_str": "85\u00b13"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "peak_mib": 13386,
+      "runs": [
+        49.1,
+        42.0,
+        39.0
+      ],
+      "agg_runs": [
+        247.9,
+        247.8,
+        227.9
+      ],
+      "mid": 44.05,
+      "dist": 5.05,
+      "mid_i": 44,
+      "dist_i": 5,
+      "tps_str": "44\u00b15"
+    },
+    "32768_C8": {
+      "ctx": 32768,
+      "conc": 8,
+      "peak_mib": 18688,
+      "runs": [
+        45.7,
+        41.7,
+        52.8
+      ],
+      "agg_runs": [
+        456.4,
+        401.3,
+        461.3
+      ],
+      "mid": 47.25,
+      "dist": 5.55,
+      "mid_i": 47,
+      "dist_i": 6,
+      "tps_str": "47\u00b16"
+    },
+    "32768_C16": {
+      "ctx": 32768,
+      "conc": 16,
+      "peak_mib": 23946,
+      "runs": [
+        16.1,
+        16.1,
+        14.4
+      ],
+      "agg_runs": [
+        260.9,
+        263.1,
+        235.7
+      ],
+      "mid": 15.25,
+      "dist": 0.85,
+      "mid_i": 15,
+      "dist_i": 1,
+      "tps_str": "15\u00b11"
+    },
+    "32768_C32": {
+      "ctx": 32768,
+      "conc": 32,
+      "failed": true,
+      "err": "2026-12-22 06:02:35.910  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:02:35.910  ERR"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 10258,
+      "runs": [
+        98.1,
+        105.7,
+        105.7
+      ],
+      "agg_runs": [
+        98.1,
+        105.7,
+        105.7
+      ],
+      "mid": 101.9,
+      "dist": 3.8,
+      "mid_i": 102,
+      "dist_i": 4,
+      "tps_str": "102\u00b14"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "peak_mib": 12456,
+      "runs": [
+        75.0,
+        76.8,
+        76.7
+      ],
+      "agg_runs": [
+        150.0,
+        153.5,
+        153.5
+      ],
+      "mid": 75.9,
+      "dist": 0.9,
+      "mid_i": 76,
+      "dist_i": 1,
+      "tps_str": "76\u00b11"
+    },
+    "65536_C4": {
+      "ctx": 65536,
+      "conc": 4,
+      "peak_mib": 16886,
+      "runs": [
+        44.4,
+        43.0,
+        33.9
+      ],
+      "agg_runs": [
+        235.5,
+        221.5,
+        201.0
+      ],
+      "mid": 39.15,
+      "dist": 5.25,
+      "mid_i": 39,
+      "dist_i": 5,
+      "tps_str": "39\u00b15"
+    },
+    "65536_C8": {
+      "ctx": 65536,
+      "conc": 8,
+      "failed": true,
+      "err": "2026-12-22 06:15:52.455  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:15:52.455  ERR"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 12008,
+      "runs": [
+        81.7,
+        89.3,
+        89.4
+      ],
+      "agg_runs": [
+        81.7,
+        89.3,
+        89.4
+      ],
+      "mid": 85.55,
+      "dist": 3.85,
+      "mid_i": 86,
+      "dist_i": 4,
+      "tps_str": "86\u00b14"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "peak_mib": 15956,
+      "runs": [
+        60.3,
+        66.6,
+        66.2
+      ],
+      "agg_runs": [
+        120.6,
+        133.2,
+        132.4
+      ],
+      "mid": 63.45,
+      "dist": 3.15,
+      "mid_i": 63,
+      "dist_i": 3,
+      "tps_str": "63\u00b13"
+    },
+    "131072_C4": {
+      "ctx": 131072,
+      "conc": 4,
+      "peak_mib": 23886,
+      "runs": [
+        39.8,
+        33.7,
+        33.9
+      ],
+      "agg_runs": [
+        205.1,
+        193.7,
+        179.0
+      ],
+      "mid": 36.75,
+      "dist": 3.05,
+      "mid_i": 37,
+      "dist_i": 3,
+      "tps_str": "37\u00b13"
+    },
+    "131072_C8": {
+      "ctx": 131072,
+      "conc": 8,
+      "failed": true,
+      "err": "2026-12-22 06:47:42.173  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 06:47:42.184  ERR"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "peak_mib": 15508,
+      "runs": [
+        62.9,
+        68.6,
+        68.5
+      ],
+      "agg_runs": [
+        62.9,
+        68.6,
+        68.5
+      ],
+      "mid": 65.75,
+      "dist": 2.85,
+      "mid_i": 66,
+      "dist_i": 3,
+      "tps_str": "66\u00b13"
+    },
+    "262144_C2": {
+      "ctx": 262144,
+      "conc": 2,
+      "peak_mib": 22956,
+      "runs": [
+        51.4,
+        68.4,
+        43.3
+      ],
+      "agg_runs": [
+        102.8,
+        136.8,
+        86.6
+      ],
+      "mid": 55.85,
+      "dist": 12.55,
+      "mid_i": 56,
+      "dist_i": 13,
+      "tps_str": "56\u00b113"
+    },
+    "262144_C4": {
+      "ctx": 262144,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 07:23:21.711  INFO  engine | stop-string hold images dropped to fit the requested KV capacity: a turn that a stop string ends rounds after its match began resumes from the prompt | 2026-12-22 07:23:21.711  ERR"
+    }
+  }
+}

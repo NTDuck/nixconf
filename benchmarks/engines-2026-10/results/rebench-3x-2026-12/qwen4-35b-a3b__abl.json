@@ -1,0 +1,229 @@
+{
+  "model_id": "qwen4-35b-a3b+abl",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 22953,
+      "runs": [
+        266.8,
+        286.2,
+        285.8
+      ],
+      "agg_runs": [
+        266.8,
+        286.2,
+        285.8
+      ],
+      "mid": 276.5,
+      "dist": 9.7,
+      "mid_i": 276,
+      "dist_i": 10,
+      "tps_str": "276\u00b110"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 22789,
+      "runs": [
+        174.9,
+        139.3,
+        141.7
+      ],
+      "agg_runs": [
+        349.8,
+        278.6,
+        283.4
+      ],
+      "mid": 157.1,
+      "dist": 17.8,
+      "mid_i": 157,
+      "dist_i": 18,
+      "tps_str": "157\u00b118"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 23011,
+      "runs": [
+        88.0,
+        90.5,
+        91.5
+      ],
+      "agg_runs": [
+        549.2,
+        362.2,
+        367.0
+      ],
+      "mid": 89.75,
+      "dist": 1.75,
+      "mid_i": 90,
+      "dist_i": 2,
+      "tps_str": "90\u00b12"
+    },
+    "16384_C8": {
+      "ctx": 16384,
+      "conc": 8,
+      "peak_mib": 24025,
+      "runs": [
+        78.6,
+        47.0,
+        47.1
+      ],
+      "agg_runs": [
+        718.4,
+        376.4,
+        382.1
+      ],
+      "mid": 62.8,
+      "dist": 15.8,
+      "mid_i": 63,
+      "dist_i": 16,
+      "tps_str": "63\u00b116"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 23155,
+      "runs": [
+        277.4,
+        284.8,
+        285.3
+      ],
+      "agg_runs": [
+        277.4,
+        284.8,
+        285.3
+      ],
+      "mid": 281.35,
+      "dist": 3.95,
+      "mid_i": 281,
+      "dist_i": 4,
+      "tps_str": "281\u00b14"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 23197,
+      "runs": [
+        156.9,
+        132.0,
+        134.7
+      ],
+      "agg_runs": [
+        313.9,
+        264.0,
+        269.3
+      ],
+      "mid": 144.45,
+      "dist": 12.45,
+      "mid_i": 144,
+      "dist_i": 12,
+      "tps_str": "144\u00b112"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "peak_mib": 23253,
+      "runs": [
+        78.6,
+        87.0,
+        87.6
+      ],
+      "agg_runs": [
+        517.2,
+        345.7,
+        347.9
+      ],
+      "mid": 83.1,
+      "dist": 4.5,
+      "mid_i": 83,
+      "dist_i": 4,
+      "tps_str": "83\u00b14"
+    },
+    "32768_C8": {
+      "ctx": 32768,
+      "conc": 8,
+      "failed": true,
+      "err": "2026-12-22 12:53:55.759  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+abl | auth disabled | 2026-12-22 12:53:55.759  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:53:55.759  INFO  api base http://1"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 22417,
+      "runs": [
+        258.1,
+        261.5,
+        261.7
+      ],
+      "agg_runs": [
+        258.1,
+        261.5,
+        261.7
+      ],
+      "mid": 259.9,
+      "dist": 1.8,
+      "mid_i": 260,
+      "dist_i": 2,
+      "tps_str": "260\u00b12"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "peak_mib": 23153,
+      "runs": [
+        188.4,
+        144.2,
+        149.2
+      ],
+      "agg_runs": [
+        376.7,
+        288.5,
+        298.4
+      ],
+      "mid": 166.3,
+      "dist": 22.1,
+      "mid_i": 166,
+      "dist_i": 22,
+      "tps_str": "166\u00b122"
+    },
+    "65536_C4": {
+      "ctx": 65536,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 12:55:04.850  ERROR startup failed | preparing CUDA graphs | 616 ms | 2026-12-22 12:55:04.946  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 12:55:04.946  ERROR the requests' s"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 23231,
+      "runs": [
+        271.4,
+        273.0,
+        273.2
+      ],
+      "agg_runs": [
+        271.4,
+        273.0,
+        273.2
+      ],
+      "mid": 272.3,
+      "dist": 0.9,
+      "mid_i": 272,
+      "dist_i": 1,
+      "tps_str": "272\u00b11"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 12:55:47.524  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b+abl | auth disabled | 2026-12-22 12:55:47.524  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:55:47.524  INFO  api base http://1"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 12:55:57.869  INFO  weights ready | 19.1 GiB | 7.1s | 2.68 GiB/s | ninfer: bf16 linear: cublasCreate failed (device 0, 3: the resource allocation failed); wide prefill GEMMs fall back to the SIMT tile path - a"
+    }
+  }
+}

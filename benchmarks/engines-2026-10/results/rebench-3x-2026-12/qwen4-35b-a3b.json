@@ -1,0 +1,229 @@
+{
+  "model_id": "qwen4-35b-a3b",
+  "cells": {
+    "16384_C1": {
+      "ctx": 16384,
+      "conc": 1,
+      "peak_mib": 23157,
+      "runs": [
+        177.8,
+        275.7,
+        279.2
+      ],
+      "agg_runs": [
+        177.8,
+        275.7,
+        279.2
+      ],
+      "mid": 228.5,
+      "dist": 50.7,
+      "mid_i": 228,
+      "dist_i": 51,
+      "tps_str": "228\u00b151"
+    },
+    "16384_C2": {
+      "ctx": 16384,
+      "conc": 2,
+      "peak_mib": 22995,
+      "runs": [
+        156.0,
+        147.3,
+        144.9
+      ],
+      "agg_runs": [
+        312.1,
+        294.6,
+        289.7
+      ],
+      "mid": 150.45,
+      "dist": 5.55,
+      "mid_i": 150,
+      "dist_i": 6,
+      "tps_str": "150\u00b16"
+    },
+    "16384_C4": {
+      "ctx": 16384,
+      "conc": 4,
+      "peak_mib": 22929,
+      "runs": [
+        87.4,
+        89.3,
+        91.9
+      ],
+      "agg_runs": [
+        553.0,
+        358.8,
+        367.5
+      ],
+      "mid": 89.65,
+      "dist": 2.25,
+      "mid_i": 90,
+      "dist_i": 2,
+      "tps_str": "90\u00b12"
+    },
+    "16384_C8": {
+      "ctx": 16384,
+      "conc": 8,
+      "peak_mib": 23243,
+      "runs": [
+        77.0,
+        48.6,
+        48.5
+      ],
+      "agg_runs": [
+        732.0,
+        390.8,
+        395.1
+      ],
+      "mid": 62.75,
+      "dist": 14.25,
+      "mid_i": 63,
+      "dist_i": 14,
+      "tps_str": "63\u00b114"
+    },
+    "32768_C1": {
+      "ctx": 32768,
+      "conc": 1,
+      "peak_mib": 22217,
+      "runs": [
+        267.2,
+        277.5,
+        277.8
+      ],
+      "agg_runs": [
+        267.2,
+        277.5,
+        277.8
+      ],
+      "mid": 272.5,
+      "dist": 5.3,
+      "mid_i": 272,
+      "dist_i": 5,
+      "tps_str": "272\u00b15"
+    },
+    "32768_C2": {
+      "ctx": 32768,
+      "conc": 2,
+      "peak_mib": 22829,
+      "runs": [
+        184.6,
+        141.2,
+        143.6
+      ],
+      "agg_runs": [
+        369.2,
+        282.5,
+        287.3
+      ],
+      "mid": 162.9,
+      "dist": 21.7,
+      "mid_i": 163,
+      "dist_i": 22,
+      "tps_str": "163\u00b122"
+    },
+    "32768_C4": {
+      "ctx": 32768,
+      "conc": 4,
+      "peak_mib": 23457,
+      "runs": [
+        80.1,
+        87.3,
+        89.7
+      ],
+      "agg_runs": [
+        516.8,
+        349.5,
+        360.2
+      ],
+      "mid": 84.9,
+      "dist": 4.8,
+      "mid_i": 85,
+      "dist_i": 5,
+      "tps_str": "85\u00b15"
+    },
+    "32768_C8": {
+      "ctx": 32768,
+      "conc": 8,
+      "failed": true,
+      "err": "2026-12-22 12:48:18.998  INFO  engine | Qwen4-35B-A3B drafts with its MTP block only; n-gram copy proposals (--ngram-draft-tokens) are not available for it | 2026-12-22 12:48:19.119  ERROR startup failed | finalizing eng"
+    },
+    "65536_C1": {
+      "ctx": 65536,
+      "conc": 1,
+      "peak_mib": 22623,
+      "runs": [
+        265.4,
+        286.3,
+        287.1
+      ],
+      "agg_runs": [
+        265.4,
+        286.3,
+        287.1
+      ],
+      "mid": 276.25,
+      "dist": 10.85,
+      "mid_i": 276,
+      "dist_i": 11,
+      "tps_str": "276\u00b111"
+    },
+    "65536_C2": {
+      "ctx": 65536,
+      "conc": 2,
+      "peak_mib": 23071,
+      "runs": [
+        167.9,
+        144.4,
+        143.9
+      ],
+      "agg_runs": [
+        335.8,
+        288.7,
+        287.9
+      ],
+      "mid": 155.9,
+      "dist": 12.0,
+      "mid_i": 156,
+      "dist_i": 12,
+      "tps_str": "156\u00b112"
+    },
+    "65536_C4": {
+      "ctx": 65536,
+      "conc": 4,
+      "failed": true,
+      "err": "2026-12-22 12:49:38.855  INFO  weights ready | 19.3 GiB | 7.3s | 2.64 GiB/s | 2026-12-22 12:49:39.569  INFO  engine | Qwen4-35B-A3B: 4 sequences' snapshots take 493 MiB of device 0, which has 288 MiB free beside their st"
+    },
+    "131072_C1": {
+      "ctx": 131072,
+      "conc": 1,
+      "peak_mib": 23437,
+      "runs": [
+        250.5,
+        272.3,
+        272.3
+      ],
+      "agg_runs": [
+        250.5,
+        272.3,
+        272.3
+      ],
+      "mid": 261.4,
+      "dist": 10.9,
+      "mid_i": 261,
+      "dist_i": 11,
+      "tps_str": "261\u00b111"
+    },
+    "131072_C2": {
+      "ctx": 131072,
+      "conc": 2,
+      "failed": true,
+      "err": "2026-12-22 12:50:29.217  INFO  listening on http://127.0.0.1:8099 | model qwen4-35b-a3b | auth disabled | 2026-12-22 12:50:29.217  INFO  webui http://127.0.0.1:8099/ | 2026-12-22 12:50:29.217  INFO  api base http://127.0"
+    },
+    "262144_C1": {
+      "ctx": 262144,
+      "conc": 1,
+      "failed": true,
+      "err": "2026-12-22 12:50:41.562  ERROR startup failed | initializing runtime | 87.8 ms | 2026-12-22 12:50:41.584  ERROR cudaMalloc failed: cudaErrorMemoryAllocation: out of memory | 2026-12-22 12:50:41.584  ERROR the requests' s"
+    }
+  }
+}
