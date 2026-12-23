@@ -1652,6 +1652,10 @@
         "ninfer-muse-glimmer-1.5-abl.service"
         "ninfer-nemochonk-nano.service"
         "ninfer-nemochonk-nano-abl.service"
+        "bonsai2.5-family.service"
+        "qwen3.8-family.service"
+        "qwen4-a3b-family.service"
+        "muse-glimmer-1.5-family.service"
       ];
       conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
 
@@ -1706,7 +1710,15 @@
             ctx="''${NINFER_CONTEXT:-${toString ctx}}"
             kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
             slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
-            if [ "$conc" -le 8 ]; then
+            kv_dtype="''${NINFER_KV_DTYPE:-rk4v4}"
+            spec="''${NINFER_SPEC:-}"
+            if [ -n "$spec" ]; then
+              if [ "$spec" = "mtp" ]; then
+                spec_args=(--spec mtp --draft-tokens "''${NINFER_DRAFT_TOKENS:-3}")
+              else
+                spec_args=(--spec "$spec")
+              fi
+            elif [ "$conc" -le 8 ]; then
               spec_args=(--spec mtp --draft-tokens 3)
             else
               spec_args=(--spec none)
@@ -1715,7 +1727,7 @@
               --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
               --model-id "${modelId}" \
               --kv-resident all \
-              --kv-dtype rk4v4 \
+              --kv-dtype "$kv_dtype" \
               --gdn-state-fp16 \
               --host-kv-mib 0 \
               --host-state-slots 0 \
@@ -1860,11 +1872,14 @@
             conc="''${NINFER_CONCURRENCY:-${toString conc}}"
             ctx="''${NINFER_CONTEXT:-${toString ctx}}"
             kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
-            slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
-            if [ "$conc" -le 8 ]; then
-              spec_args=(--spec mtp --draft-tokens 2)
+            slots="''${NINFER_DEVICE_STATE_SLOTS:-0}"
+            kv_dtype="''${NINFER_KV_DTYPE:-rk4v4}"
+            qsa_dtype="''${NINFER_QSA_INDEXER_DTYPE:-int8}"
+            spec="''${NINFER_SPEC:-none}"
+            if [ "$spec" = "mtp" ]; then
+              spec_args=(--spec mtp --draft-tokens "''${NINFER_DRAFT_TOKENS:-2}")
             else
-              spec_args=(--spec none)
+              spec_args=(--spec "$spec")
             fi
             exec ${engineRoot}/ninfer-serve "$model" \
               --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
@@ -1877,7 +1892,8 @@
               --kv-resident all \
               --host-kv-mib 0 \
               --host-state-slots 0 \
-              --kv-dtype int8 \
+              --kv-dtype "$kv_dtype" \
+              --qsa-indexer-dtype "$qsa_dtype" \
               --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
               --device-state-slots "$slots" \
               "''${spec_args[@]}" ${extraArgs}
@@ -1901,7 +1917,9 @@
         modelId,
         description,
         model,
+        conc ? 1,
         ctx ? 131072,
+        kvDtype ? "",
         extraArgs ? "",
       }: {
         inherit description;
@@ -1922,17 +1940,25 @@
           Environment = [
             "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
             "LD_LIBRARY_PATH=${lib.concatStringsSep ":" ninferLibs}"
+            "NINFER_CONCURRENCY=${toString conc}"
             "NINFER_CONTEXT=${toString ctx}"
-          ];
+          ] ++ lib.optional (kvDtype != "") "NINFER_KV_DTYPE=${kvDtype}";
           EnvironmentFile = "-/var/lib/ninfer/shape-${unitName}.env";
           # Keep these text-only profiles on device: Muse's DFlash2 maps host
           # codebooks and Nano's default vision overlay uses pinned RAM.
           ExecStart = pkgs.writeShellScript "${unitName}-start" ''
+            conc="''${NINFER_CONCURRENCY:-${toString conc}}"
+            ctx="''${NINFER_CONTEXT:-${toString ctx}}"
+            kv_args=()
+            if [ -n "''${NINFER_KV_DTYPE:-${kvDtype}}" ]; then
+              kv_args=(--kv-dtype "''${NINFER_KV_DTYPE:-${kvDtype}}")
+            fi
             exec ${ninferRootMuse}/ninfer-serve ${model} \
               --host 0.0.0.0 --port ${toString ninferPort} --model-id ${modelId} \
-              --max-concurrency 1 --max-context "$NINFER_CONTEXT" \
+              --max-concurrency "$conc" --max-context "$ctx" \
               --embedding-residency device --host-cache-mib 0 \
-              --spec none --lookup-ngram 0 --structured-output ${extraArgs}
+              --spec none --lookup-ngram 0 --structured-output \
+              "''${kv_args[@]}" ${extraArgs}
           '';
           MemoryHigh = "10G";
           MemoryMax = "12G";
@@ -2252,7 +2278,12 @@
               conc="''${NINFER_CONCURRENCY:-1}"
               ctx="''${NINFER_CONTEXT:-65536}"
               kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
-              slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+              slots="''${NINFER_DEVICE_STATE_SLOTS:-0}"
+              kv_dtype="''${NINFER_KV_DTYPE:-rk4v4}"
+              spec_args=()
+              if [ -n "''${NINFER_SPEC:-}" ] && [ "''${NINFER_SPEC}" != "none" ]; then
+                spec_args=(--spec "''${NINFER_SPEC}" --draft-tokens "''${NINFER_DRAFT_TOKENS:-3}")
+              fi
               exec ${ninferRootFork}/ninfer-serve.real \
                 ${ninferRootFork}/models/qwen3_8_27b.ninfer \
                 --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
@@ -2260,8 +2291,10 @@
                 --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
                 --host-context-mib 0 \
                 --device-state-slots "$slots" \
-                --kv-dtype rk4v4 --prefill-chunk 1024 \
-                --spec dflash2 --draft-tokens 7 \
+                --hot-embedding-rows 0 \
+                --gdn-state-fp16 \
+                --kv-dtype "$kv_dtype" --prefill-chunk 1024 \
+                "''${spec_args[@]}" \
                 --lora pi=${piQwen38LoraDir} --default-lora pi
             '';
             ReadWritePaths = "/var/lib/ninfer";
@@ -2314,7 +2347,12 @@
               conc="''${NINFER_CONCURRENCY:-1}"
               ctx="''${NINFER_CONTEXT:-65536}"
               kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
-              slots="''${NINFER_DEVICE_STATE_SLOTS:-$((conc < 8 ? conc : 8))}"
+              slots="''${NINFER_DEVICE_STATE_SLOTS:-0}"
+              kv_dtype="''${NINFER_KV_DTYPE:-rk4v4}"
+              spec_args=()
+              if [ -n "''${NINFER_SPEC:-}" ] && [ "''${NINFER_SPEC}" != "none" ]; then
+                spec_args=(--spec "''${NINFER_SPEC}" --draft-tokens "''${NINFER_DRAFT_TOKENS:-3}")
+              fi
               exec ${ninferRootFork}/ninfer-serve.real \
                 ${ninferRootFork}/models/qwen3_8_27b.ninfer \
                 --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
@@ -2322,8 +2360,10 @@
                 --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
                 --host-context-mib 0 \
                 --device-state-slots "$slots" \
-                --kv-dtype rk4v4 --prefill-chunk 1024 \
-                --spec dflash2 --draft-tokens 7 \
+                --hot-embedding-rows 0 \
+                --gdn-state-fp16 \
+                --kv-dtype "$kv_dtype" --prefill-chunk 1024 \
+                "''${spec_args[@]}" \
                 --lora think-pi=${thinkPiQwen38LoraDir} --default-lora think-pi
             '';
             ReadWritePaths = "/var/lib/ninfer";
@@ -2367,10 +2407,11 @@
         systemd.services.ninfer-qwen4-a3b = mkQwen4AllService {
           unitName = "ninfer-qwen4-a3b";
           modelId = "qwen4-35b-a3b";
-          description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS (BF16 n-gram)";
+          description = "ninfer-all Qwen4-35B-A3B Unsloth UD-IQ4_XS (rk4v4, BF16 n-gram)";
+          engineRoot = ninferRootMuse;
           modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
           sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
-          conc = 2;
+          conc = 5;
           ctx = 65536;
         };
         systemd.services.ninfer-qwen4-a3b-abl = mkQwen4AllService {
@@ -2417,14 +2458,20 @@
 
         systemd.services."ninfer-muse-glimmer-1.5" = mkTextService {
           modelId = "muse-glimmer-1.5";
-          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4";
+          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4 (rk4v4, multi-slot)";
           model = ninferMuseModel;
+          conc = 12;
+          ctx = 131072;
+          kvDtype = "rk4v4";
         };
         systemd.services."ninfer-muse-glimmer-1.5-abl" = mkTextService {
           unitName = "ninfer-muse-glimmer-1.5-abl";
           modelId = "muse-glimmer-1.5+abl";
-          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)";
+          description = "ninfer-all Muse Glimmer 1.5 30B NVFP4 (OpenUncensored, rk4v4, multi-slot)";
           model = ninferMuseModel;
+          conc = 12;
+          ctx = 131072;
+          kvDtype = "rk4v4";
           extraArgs = "--lora ${openUncensoredMuseLora}";
         };
         systemd.services.ninfer-nemochonk-nano = let
@@ -2501,6 +2548,106 @@
           ctx = 65536;
           extraArgs = "--loop-adapter ${ninferRootAll}/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer --loop-passes 2";
         };
+        # Single-process multi-adapter family servers (shared immutable GPU weights).
+        # Select base vs adapter per request via "lora": [] vs [{"id":0,"scale":...}] (ninfer-all)
+        # or "lora": "" vs "pi" / "think-pi" (ashalliants).
+        systemd.services."bonsai2.5-family" = mkBonsaiAllService {
+          unitName = "bonsai2.5-family";
+          modelId = "bonsai2.5-27b-pq2-family";
+          description = "ninfer-all Bonsai 2.5 PQ2_0 Family Server (base + AtomicChat LoRA)";
+          engineRoot = ninferRootMuse;
+          modelFile = "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          modelPath = "${ninferRootAll}/models/Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer";
+          sha256 = "476ed21eb4c0a99fee491eff111257d00514188c3e304a7b1fef7fd5941dc6b7";
+          conc = 13;
+          ctx = 65536;
+          extraArgs = "--lora-scaled ${atomicBonsai25Lora}:1.25 --lora-init-without-apply";
+        };
+        systemd.services."muse-glimmer-1.5-family" = mkTextService {
+          unitName = "muse-glimmer-1.5-family";
+          modelId = "muse-glimmer-1.5-family";
+          description = "ninfer-all Muse Glimmer 1.5 Family Server (base + OpenUncensored LoRA)";
+          model = ninferMuseModel;
+          conc = 12;
+          ctx = 131072;
+          kvDtype = "rk4v4";
+          extraArgs = "--lora ${openUncensoredMuseLora} --lora-init-without-apply";
+        };
+        systemd.services."qwen4-a3b-family" = mkQwen4AllService {
+          unitName = "qwen4-a3b-family";
+          modelId = "qwen4-35b-a3b-family";
+          description = "ninfer-all Qwen4-35B-A3B Family Server (base + OpenUncensored LoRA)";
+          engineRoot = ninferRootMuse;
+          modelFile = "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer";
+          sha256 = "27d44f12ff04f6609391fed9882408aea60644f7623cf0198d451cba17420e48";
+          conc = 5;
+          ctx = 65536;
+          extraArgs = "--lora ${openUncensoredQwen4Lora} --lora-init-without-apply";
+        };
+        systemd.services."qwen3.8-family" = {
+          description = "ashalliants v0.27.0 Qwen3.8-27B Family Server (base + pi + think-pi)";
+          after = ["network-online.target"];
+          wants = ["network-online.target"];
+          conflicts = conflictsFor "qwen3.8-family.service";
+          serviceConfig = {
+            Type = "simple";
+            User = "ayin";
+            WorkingDirectory = ninferRootFork;
+            ExecCondition = pkgs.writeShellScript "qwen3.8-family-boot-gate" ''
+              i=0
+              until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
+                i=$((i+1)); [ $i -gt 60 ] && exit 1
+                sleep 1
+              done
+              echo "7f2a0086a071ee932c66106e1552d118a85cfec8ddef13c67a54cd64abb39706  ${ninferRootFork}/models/qwen3_8_27b.ninfer" \
+                | ${pkgs.coreutils}/bin/sha256sum -c -
+            '';
+            Environment = let
+              ld = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+            in [
+              "PATH=${lib.makeBinPath [pkgs.bash pkgs.coreutils]}"
+              "CUDA_VISIBLE_DEVICES=GPU-a4e36250-873d-62c5-912e-fde18d238a6c"
+              "LD_LIBRARY_PATH=${ld}"
+              "NINFER_HOST=0.0.0.0"
+              "NINFER_PORT=${toString ninferPort}"
+              "NINFER_MODEL_ID=qwen3.8-27b-family"
+              "NINFER_CONCURRENCY=6"
+              "NINFER_CONTEXT=65536"
+              "NINFER_KV_CAPACITY=393216"
+              "NINFER_DEVICE_STATE_SLOTS=0"
+            ];
+            EnvironmentFile = "-/var/lib/ninfer/shape-qwen3.8-family.env";
+            ExecStart = pkgs.writeShellScript "qwen3.8-family-start" ''
+              conc="''${NINFER_CONCURRENCY:-6}"
+              ctx="''${NINFER_CONTEXT:-65536}"
+              kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
+              slots="''${NINFER_DEVICE_STATE_SLOTS:-0}"
+              kv_dtype="''${NINFER_KV_DTYPE:-rk4v4}"
+              exec ${ninferRootFork}/ninfer-serve.real \
+                ${ninferRootFork}/models/qwen3_8_27b.ninfer \
+                --host "''${NINFER_HOST}" --port "''${NINFER_PORT}" \
+                --model-id qwen3.8-27b-family \
+                --max-concurrency "$conc" --max-context "$ctx" --kv-capacity "$kv" \
+                --host-context-mib 0 \
+                --device-state-slots "$slots" \
+                --hot-embedding-rows 0 \
+                --gdn-state-fp16 \
+                --kv-dtype "$kv_dtype" --prefill-chunk 1024 \
+                --lora pi=${piQwen38LoraDir} --lora think-pi=${thinkPiQwen38LoraDir}
+            '';
+            ReadWritePaths = "/var/lib/ninfer";
+            MemoryHigh = "10G";
+            MemoryMax = "12G";
+            Restart = "on-failure";
+            RestartSec = "10s";
+            TimeoutStopSec = "5min";
+            ProtectHome = true;
+            ProtectSystem = "strict";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+          };
+        };
+
         # Tailscale firewall: open single ninfer port (:8092).
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
           ninferPort
