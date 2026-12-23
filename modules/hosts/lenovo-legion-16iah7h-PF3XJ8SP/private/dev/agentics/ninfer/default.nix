@@ -406,15 +406,19 @@
         "qwen3.8-27b+loop|4x16k,2x32k,2x65k,1x131k"
         "qwen3.8-27b+loop2|4x16k,4x32k,2x65k,1x131k"
         "qwen3.8-27b+loop4|2x16k,2x32k,1x65k,1x131k"
-        "qwen4-35b-a3b|8x16k,4x32k,2x65k,1x131k"
-        "qwen4-35b-a3b+abl|8x16k,4x32k,2x65k,1x131k"
-        "qwen4-35b-a3b+loop|4x16k,2x32k,1x65k"
-        "qwen4-35b-a3b+loop2|4x16k,4x32k,2x65k,1x131k"
-        "qwen4-35b-a3b+loop4|4x16k,2x32k,1x65k"
-        "muse-glimmer-1.5|1x16k,1x32k,1x65k,1x131k,1x262k"
-        "muse-glimmer-1.5+abl|1x16k,1x32k,1x65k,1x131k,1x262k"
+        "qwen4-35b-a3b|12x16k,9x32k,5x65k,3x131k,1x262k"
+        "qwen4-35b-a3b+abl|12x16k,9x32k,5x65k,3x131k,1x262k"
+        "qwen4-35b-a3b+loop|6x16k,4x32k,3x65k,1x131k,1x262k"
+        "qwen4-35b-a3b+loop2|8x16k,6x32k,4x65k,2x131k,1x262k"
+        "qwen4-35b-a3b+loop4|5x16k,4x32k,2x65k,1x131k"
+        "muse-glimmer-1.5|36x16k,29x32k,20x65k,12x131k,7x262k"
+        "muse-glimmer-1.5+abl|36x16k,29x32k,20x65k,12x131k,7x262k"
         "nemochonk-nano|1x65k"
         "nemochonk-nano+abl|1x65k"
+        "bonsai2.5-27b-pq2-family|46x16k,24x32k,13x65k,7x131k,3x262k"
+        "qwen3.8-27b-family|8x16k,8x32k,6x65k,3x131k,1x262k"
+        "qwen4-35b-a3b-family|12x16k,9x32k,5x65k,3x131k,1x262k"
+        "muse-glimmer-1.5-family|36x16k,29x32k,20x65k,12x131k,7x262k"
       ];
       # `ninfer --version` strings. CLI release line + the engine
       # distributions packaged below — bump all together.
@@ -550,6 +554,10 @@
             "muse-glimmer-1.5+abl|Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)|ninfer-muse-glimmer-1.5-abl.service|${toString ninferPort}"
             "nemochonk-nano|NemoChonk Nano 95B MXFP4|ninfer-nemochonk-nano.service|${toString ninferPort}"
             "nemochonk-nano+abl|NemoChonk Nano 95B MXFP4 (OpenUncensored)|ninfer-nemochonk-nano-abl.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-family|Bonsai 2.5 PQ2_0 Family (base + abl)|bonsai2.5-family.service|${toString ninferPort}"
+            "qwen3.8-27b-family|Qwen3.8-27B Family (base + pi + think-pi)|qwen3.8-family.service|${toString ninferPort}"
+            "qwen4-35b-a3b-family|Qwen4-35B-A3B Family (base + abl)|qwen4-a3b-family.service|${toString ninferPort}"
+            "muse-glimmer-1.5-family|Muse Glimmer 1.5 Family (base + abl)|muse-glimmer-1.5-family.service|${toString ninferPort}"
           )
 
           SHAPES=(
@@ -564,16 +572,20 @@
             "qwen3.8-27b+loop|16384:1:19401:92±0,16384:2:20783:81±11,16384:4:22545:48±12,32768:1:19821:86±0,32768:2:21625:70±15,65536:1:20685:79±0,65536:2:23353:74±13,131072:1:22365:69±0"
             "qwen3.8-27b+loop2|16384:1:19187:111±0,16384:2:20363:91±17,16384:4:22753:73±15,32768:1:19537:107±0,32768:2:21063:82±1,32768:4:23259:48±8,65536:1:20257:98±0,65536:2:22503:81±14,131072:1:21657:88±0"
             "qwen3.8-27b+loop4|16384:1:19607:81±0,16384:2:21199:65±11,32768:1:20097:76±0,32768:2:22181:57±0,65536:1:21107:67±0,131072:1:23067:59±0"
-            "qwen4-35b-a3b|16384:1:23157:228±51,16384:2:22995:150±6,16384:4:22929:90±2,16384:8:23243:63±14,32768:1:22217:272±5,32768:2:22829:163±22,32768:4:23457:85±5,65536:1:22623:276±11,65536:2:23071:156±12,131072:1:23437:261±11"
-            "qwen4-35b-a3b+abl|16384:1:22953:276±10,16384:2:22789:157±18,16384:4:23011:90±2,16384:8:24025:63±16,32768:1:23155:281±4,32768:2:23197:144±12,32768:4:23253:83±4,65536:1:22417:260±2,65536:2:23153:166±22,131072:1:23231:272±1"
-            "qwen4-35b-a3b+loop|16384:1:22669:159±3,16384:2:23005:94±11,16384:4:23977:49±5,32768:1:23021:167±4,32768:2:23291:90±8,65536:1:23723:177±3"
-            "qwen4-35b-a3b+loop2|16384:1:22495:204±7,16384:2:23111:134±16,16384:4:23365:63±6,32768:1:22773:204±4,32768:2:22831:118±11,32768:4:23785:63±4,65536:1:23329:199±5,65536:2:23941:119±15,131072:1:23699:204±7"
-            "qwen4-35b-a3b+loop4|16384:1:22837:129±1,16384:2:22897:81±8,16384:4:23499:41±4,32768:1:23261:137±0,32768:2:23747:79±7,65536:1:23619:141±3"
-            "muse-glimmer-1.5|16384:1:16417:52±0,32768:1:16689:69±0,65536:1:17233:61±0,131072:1:18321:56±0,262144:1:20497:48±0"
-            "muse-glimmer-1.5+abl|16384:1:16421:52±0,32768:1:16693:62±0,65536:1:17237:59±0,131072:1:18325:52±0,262144:1:20501:43±0"
+            "qwen4-35b-a3b|16384:1:23157:228±51,16384:2:22995:150±6,16384:4:22929:90±2,16384:8:23243:63±14,16384:12:23783:288±0,32768:1:22217:272±5,32768:2:22829:163±22,32768:4:23457:85±5,32768:9:23800:0,65536:1:22623:276±11,65536:2:23071:156±12,65536:5:23335:166±0,131072:1:23437:261±11,131072:3:23800:0,262144:1:23589:141±0"
+            "qwen4-35b-a3b+abl|16384:1:22953:276±10,16384:2:22789:157±18,16384:4:23011:90±2,16384:8:24025:63±16,16384:12:23783:0,32768:1:23155:281±4,32768:2:23197:144±12,32768:4:23253:83±4,32768:9:23800:0,65536:1:22417:260±2,65536:2:23153:166±22,65536:5:23335:0,131072:1:23231:272±1,131072:3:23800:0,262144:1:23589:0"
+            "qwen4-35b-a3b+loop|16384:1:22669:159±3,16384:2:23005:94±11,16384:4:23977:49±5,16384:6:23600:0,32768:1:23021:167±4,32768:2:23291:90±8,32768:4:23600:0,65536:1:23723:177±3,65536:3:23600:0,131072:1:23649:100±0,262144:1:23835:97±0"
+            "qwen4-35b-a3b+loop2|16384:1:22495:204±7,16384:2:23111:134±16,16384:4:23365:63±6,16384:8:23600:0,32768:1:22773:204±4,32768:2:22831:118±11,32768:4:23785:63±4,32768:6:23600:0,65536:1:23329:199±5,65536:2:23941:119±15,65536:4:23600:0,131072:1:23699:204±7,131072:2:23600:0,262144:1:23800:0"
+            "qwen4-35b-a3b+loop4|16384:1:22837:129±1,16384:2:22897:81±8,16384:4:23499:41±4,16384:5:23600:0,32768:1:23261:137±0,32768:2:23747:79±7,32768:4:23600:0,65536:1:23619:141±3,65536:2:23600:0,131072:1:23600:0"
+            "muse-glimmer-1.5|16384:1:16417:52±0,16384:36:23761:0,32768:1:16689:69±0,32768:29:23700:0,65536:1:17233:61±0,65536:20:23700:0,131072:1:18321:56±0,131072:12:23700:0,262144:1:20497:48±0,262144:7:23700:0"
+            "muse-glimmer-1.5+abl|16384:1:16421:52±0,16384:36:23761:0,32768:1:16693:62±0,32768:29:23700:0,65536:1:17237:59±0,65536:20:23700:0,131072:1:18325:52±0,131072:12:23700:0,262144:1:20501:43±0,262144:7:23700:0"
             # Missing 57 GiB artifact: not locally benchmarked.
             "nemochonk-nano|65536:1:0:0"
             "nemochonk-nano+abl|65536:1:0:0"
+            "bonsai2.5-27b-pq2-family|16384:46:23800:0,32768:24:23800:0,65536:13:23557:0,131072:7:23611:0,262144:3:21259:0"
+            "qwen3.8-27b-family|16384:8:18615:0,32768:8:20855:0,65536:6:22913:0,131072:3:22639:0,262144:1:20219:0"
+            "qwen4-35b-a3b-family|16384:12:23783:0,32768:9:23800:0,65536:5:23335:0,131072:3:23800:0,262144:1:23589:0"
+            "muse-glimmer-1.5-family|16384:36:23761:0,32768:29:23700:0,65536:20:23700:0,131072:12:23700:0,262144:7:23700:0"
           )
           DEFAULT_CTX=65536
           DEFAULT_CONC=4
@@ -581,11 +593,14 @@
             case "$1" in
               bonsai2.5-27b-pq2|bonsai2.5-27b-pq2+abl) echo "8x65536" ;;
               bonsai2.5-27b-pq2+loop|bonsai2.5-27b-pq2+loop2) echo "4x65536" ;;
+              qwen4-35b-a3b|qwen4-35b-a3b-family) echo "5x65536" ;;
               qwen3.8-27b|qwen3.8-27b+abl|qwen3.8-27b+pi) echo "4x65536" ;;
+              qwen3.8-27b-family) echo "6x65536" ;;
+              bonsai2.5-27b-pq2-family) echo "13x65536" ;;
               qwen3.8-27b+think-pi) echo "1x65536" ;;
-              qwen3.8-27b+loop|qwen3.8-27b+loop2|qwen3.8-27b+loop4|qwen4-35b-a3b|qwen4-35b-a3b+abl) echo "2x65536" ;;
+              qwen3.8-27b+loop|qwen3.8-27b+loop2|qwen3.8-27b+loop4|qwen4-35b-a3b+abl) echo "2x65536" ;;
               qwen4-35b-a3b+loop|qwen4-35b-a3b+loop2|qwen4-35b-a3b+loop4|nemochonk-nano|nemochonk-nano+abl) echo "1x65536" ;;
-              muse-glimmer-1.5|muse-glimmer-1.5+abl) echo "1x131072" ;;
+              muse-glimmer-1.5|muse-glimmer-1.5+abl|muse-glimmer-1.5-family) echo "12x131072" ;;
               *) echo "''${DEFAULT_CONC}x''${DEFAULT_CTX}" ;;
             esac
           }
@@ -1505,6 +1520,10 @@
                         'muse-glimmer-1.5+abl'
                         'nemochonk-nano'
                         'nemochonk-nano+abl'
+                        'bonsai2.5-27b-pq2-family'
+                        'qwen3.8-27b-family'
+                        'qwen4-35b-a3b-family'
+                        'muse-glimmer-1.5-family'
                         '\<nil\>'
                         'nil'
                       )
@@ -2048,6 +2067,10 @@
                 muse-glimmer-1.5+abl) svc=ninfer-muse-glimmer-1.5-abl.service ;;
                 nemochonk-nano) svc=ninfer-nemochonk-nano.service ;;
                 nemochonk-nano+abl) svc=ninfer-nemochonk-nano-abl.service ;;
+                bonsai2.5-27b-pq2-family) svc=bonsai2.5-family.service ;;
+                qwen3.8-27b-family) svc=qwen3.8-family.service ;;
+                qwen4-35b-a3b-family) svc=qwen4-a3b-family.service ;;
+                muse-glimmer-1.5-family) svc=muse-glimmer-1.5-family.service ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
