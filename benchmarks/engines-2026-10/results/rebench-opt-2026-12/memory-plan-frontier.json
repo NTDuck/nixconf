@@ -1,0 +1,650 @@
+{
+  "bonsai2.5-27b-pq2|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 46,
+      "free_mib": 336.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 26,
+      "free_mib": 190.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 13,
+      "free_mib": 590.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 7,
+      "free_mib": 536.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 3,
+      "free_mib": 2887.7,
+      "err": null
+    }
+  },
+  "bonsai2.5-27b-pq2+abl|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 46,
+      "free_mib": 332.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 26,
+      "free_mib": 186.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 13,
+      "free_mib": 586.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 7,
+      "free_mib": 534.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 3,
+      "free_mib": 2887.7,
+      "err": null
+    }
+  },
+  "bonsai2.5-27b-pq2+loop|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 30,
+      "free_mib": 346.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 17,
+      "free_mib": 150.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 9,
+      "free_mib": 222.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 4,
+      "free_mib": 2089.0,
+      "err": null
+    },
+    "262144": {
+      "max_c": 2,
+      "free_mib": 2570.2,
+      "err": null
+    }
+  },
+  "bonsai2.5-27b-pq2+loop2|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 36,
+      "free_mib": 352.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 20,
+      "free_mib": 478.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 10,
+      "free_mib": 686.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 5,
+      "free_mib": 1484.8,
+      "err": null
+    },
+    "262144": {
+      "max_c": 2,
+      "free_mib": 4884.5,
+      "err": null
+    }
+  },
+  "qwen3.8-27b|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 24,
+      "free_mib": 142.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 13,
+      "free_mib": 426.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 7,
+      "free_mib": 332.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 3,
+      "free_mib": 1556.5,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 4116.5,
+      "err": null
+    }
+  },
+  "qwen3.8-27b|kv=rk4v4|spec=mtp": {
+    "16384": {
+      "max_c": 18,
+      "free_mib": 736.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 10,
+      "free_mib": 756.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 5,
+      "free_mib": 956.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 3,
+      "free_mib": 422.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 3000.3,
+      "err": null
+    }
+  },
+  "qwen3.8-27b+abl|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 24,
+      "free_mib": 142.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 13,
+      "free_mib": 426.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 7,
+      "free_mib": 332.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 3,
+      "free_mib": 1556.5,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 4116.5,
+      "err": null
+    }
+  },
+  "qwen3.8-27b+pi|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "32768": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "65536": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "131072": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    }
+  },
+  "qwen3.8-27b+think-pi|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "32768": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "65536": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "131072": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "rc=1"
+    }
+  },
+  "qwen3.8-27b+loop|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 15,
+      "free_mib": 336.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 8,
+      "free_mib": 714.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 4,
+      "free_mib": 766.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 2,
+      "free_mib": 1239.0,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 1474.6,
+      "err": null
+    }
+  },
+  "qwen3.8-27b+loop2|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 488.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 10,
+      "free_mib": 410.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 5,
+      "free_mib": 446.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 2,
+      "free_mib": 2437.1,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 2631.7,
+      "err": null
+    }
+  },
+  "qwen3.8-27b+loop4|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 13,
+      "free_mib": 218.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 7,
+      "free_mib": 540.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 3,
+      "free_mib": 1720.3,
+      "err": null
+    },
+    "131072": {
+      "max_c": 2,
+      "free_mib": 298.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 1,
+      "free_mib": 314.2,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b|kv=int8|spec=none": {
+    "16384": {
+      "max_c": 15,
+      "free_mib": 192.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 15,
+      "free_mib": 310.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 15,
+      "free_mib": 670.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 15,
+      "free_mib": 1392.6,
+      "err": null
+    },
+    "262144": {
+      "max_c": 13,
+      "free_mib": 34.2,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 1187.8,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 28.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 16,
+      "free_mib": 228.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 16,
+      "free_mib": 228.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 16,
+      "free_mib": 1085.4,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b+abl|kv=int8|spec=none": {
+    "16384": {
+      "max_c": 15,
+      "free_mib": 192.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 15,
+      "free_mib": 310.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 15,
+      "free_mib": 670.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 15,
+      "free_mib": 1392.6,
+      "err": null
+    },
+    "262144": {
+      "max_c": 13,
+      "free_mib": 34.2,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b+abl|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 1187.8,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 28.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 16,
+      "free_mib": 228.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 16,
+      "free_mib": 228.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 16,
+      "free_mib": 1085.4,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b+loop|kv=int8|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 196.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 520.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 16,
+      "free_mib": 520.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 8,
+      "free_mib": 44.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "the requests' state, KV and workspace do not fit the device beside the weights: lower --max-concurrency or --max-context"
+    }
+  },
+  "qwen4-35b-a3b+loop|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 88.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 268.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 16,
+      "free_mib": 268.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 16,
+      "free_mib": 268.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 4,
+      "free_mib": 56.2,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b+loop2|kv=int8|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 186.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 186.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 16,
+      "free_mib": 186.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 16,
+      "free_mib": 186.2,
+      "err": null
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "the requests' state, KV and workspace do not fit the device beside the weights: lower --max-concurrency or --max-context"
+    }
+  },
+  "qwen4-35b-a3b+loop2|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 15,
+      "free_mib": 216.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 15,
+      "free_mib": 272.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 15,
+      "free_mib": 552.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 15,
+      "free_mib": 1136.6,
+      "err": null
+    },
+    "262144": {
+      "max_c": 14,
+      "free_mib": 22.2,
+      "err": null
+    }
+  },
+  "qwen4-35b-a3b+loop4|kv=int8|spec=none": {
+    "16384": {
+      "max_c": 16,
+      "free_mib": 236.2,
+      "err": null
+    },
+    "32768": {
+      "max_c": 16,
+      "free_mib": 646.2,
+      "err": null
+    },
+    "65536": {
+      "max_c": 14,
+      "free_mib": 70.2,
+      "err": null
+    },
+    "131072": {
+      "max_c": 2,
+      "free_mib": 30.4,
+      "err": null
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "the requests' state, KV and workspace do not fit the device beside the weights: lower --max-concurrency or --max-context"
+    }
+  },
+  "qwen4-35b-a3b+loop4|kv=rk4v4|spec=none": {
+    "16384": {
+      "max_c": 15,
+      "free_mib": 150.4,
+      "err": null
+    },
+    "32768": {
+      "max_c": 15,
+      "free_mib": 150.4,
+      "err": null
+    },
+    "65536": {
+      "max_c": 15,
+      "free_mib": 590.4,
+      "err": null
+    },
+    "131072": {
+      "max_c": 12,
+      "free_mib": 30.4,
+      "err": null
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "the requests' state, KV and workspace do not fit the device beside the weights: lower --max-concurrency or --max-context"
+    }
+  },
+  "muse-glimmer-1.5|kv=default|spec=none": {
+    "16384": {
+      "max_c": 21,
+      "free_mib": 550.4,
+      "err": null
+    },
+    "32768": {
+      "max_c": 13,
+      "free_mib": 788.4,
+      "err": null
+    },
+    "65536": {
+      "max_c": 7,
+      "free_mib": 950.4,
+      "err": null
+    },
+    "131072": {
+      "max_c": 4,
+      "free_mib": 624.4,
+      "err": null
+    },
+    "262144": {
+      "max_c": 2,
+      "free_mib": 690.4,
+      "err": null
+    }
+  },
+  "muse-glimmer-1.5+abl|kv=default|spec=none": {
+    "16384": {
+      "max_c": 21,
+      "free_mib": 546.4,
+      "err": null
+    },
+    "32768": {
+      "max_c": 13,
+      "free_mib": 784.4,
+      "err": null
+    },
+    "65536": {
+      "max_c": 1,
+      "free_mib": 6912.0,
+      "err": null
+    },
+    "131072": {
+      "max_c": 1,
+      "free_mib": 5550.1,
+      "err": null
+    },
+    "262144": {
+      "max_c": 0,
+      "free_mib": null,
+      "err": "the weights need 14947 MiB on device 0, which has 341 MiB free (cudaMalloc failed: cudaErrorMemoryAllocation: out of memory)"
+    }
+  }
+}
