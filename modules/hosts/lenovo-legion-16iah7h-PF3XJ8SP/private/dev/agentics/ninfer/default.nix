@@ -554,10 +554,10 @@
             "muse-glimmer-1.5+abl|Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)|ninfer-muse-glimmer-1.5-abl.service|${toString ninferPort}"
             "nemochonk-nano|NemoChonk Nano 95B MXFP4|ninfer-nemochonk-nano.service|${toString ninferPort}"
             "nemochonk-nano+abl|NemoChonk Nano 95B MXFP4 (OpenUncensored)|ninfer-nemochonk-nano-abl.service|${toString ninferPort}"
-            "bonsai2.5-27b-pq2-*|Bonsai 2.5 PQ2_0 Family (base + abl)|bonsai2.5-family.service|${toString ninferPort}"
-            "qwen3.8-27b-*|Qwen3.8-27B Family (base + pi + think-pi)|qwen3.8-family.service|${toString ninferPort}"
-            "qwen4-35b-a3b-*|Qwen4-35B-A3B Family (base + abl)|qwen4-a3b-family.service|${toString ninferPort}"
-            "muse-glimmer-1.5-*|Muse Glimmer 1.5 Family (base + abl)|muse-glimmer-1.5-family.service|${toString ninferPort}"
+            "bonsai2.5-27b-pq2-*|Bonsai 2.5 PQ2_0 Family (base + abl)|ninfer-bonsai2.5-aio.service|${toString ninferPort}"
+            "qwen3.8-27b-*|Qwen3.8-27B Family (base + pi + think-pi)|ninfer-qwen3.8-aio.service|${toString ninferPort}"
+            "qwen4-35b-a3b-*|Qwen4-35B-A3B Family (base + abl)|ninfer-qwen4-a3b-aio.service|${toString ninferPort}"
+            "muse-glimmer-1.5-*|Muse Glimmer 1.5 Family (base + abl)|ninfer-muse-glimmer-1.5-aio.service|${toString ninferPort}"
           )
 
           SHAPES=(
@@ -1141,7 +1141,7 @@
                 "''$(shape_env_for bonsai2.5-pq2-abl)" \
                 "''$(shape_env_for bonsai2.5-pq2-loop)" \
                 "''$(shape_env_for bonsai2.5-pq2-loop2)" \
-                "''$(shape_env_for bonsai2.5-family)" \
+                "''$(shape_env_for ninfer-bonsai2.5-aio)" \
                 "''$(shape_env_for ninfer-df2)" \
                 "''$(shape_env_for ninfer-qwen3.8-abl)" \
                 "''$(shape_env_for ninfer-qwen3.8-pi)" \
@@ -1149,16 +1149,16 @@
                 "''$(shape_env_for ninfer-qwen3.8-loop)" \
                 "''$(shape_env_for ninfer-qwen3.8-loop2)" \
                 "''$(shape_env_for ninfer-qwen3.8-loop4)" \
-                "''$(shape_env_for qwen3.8-family)" \
+                "''$(shape_env_for ninfer-qwen3.8-aio)" \
                 "''$(shape_env_for ninfer-qwen4-a3b)" \
                 "''$(shape_env_for ninfer-qwen4-a3b-abl)" \
                 "''$(shape_env_for ninfer-qwen4-a3b-loop)" \
                 "''$(shape_env_for ninfer-qwen4-a3b-loop2)" \
                 "''$(shape_env_for ninfer-qwen4-a3b-loop4)" \
-                "''$(shape_env_for qwen4-a3b-family)" \
+                "''$(shape_env_for ninfer-qwen4-a3b-aio)" \
                 "''$(shape_env_for ninfer-muse-glimmer-1.5)" \
                 "''$(shape_env_for ninfer-muse-glimmer-1.5-abl)" \
-                "''$(shape_env_for muse-glimmer-1.5-family)" \
+                "''$(shape_env_for ninfer-muse-glimmer-1.5-aio)" \
                 "''$(shape_env_for ninfer-nemochonk-nano)" \
                 "''$(shape_env_for ninfer-nemochonk-nano-abl)" \
                 2>/dev/null || true
@@ -1694,10 +1694,10 @@
         "ninfer-muse-glimmer-1.5-abl.service"
         "ninfer-nemochonk-nano.service"
         "ninfer-nemochonk-nano-abl.service"
-        "bonsai2.5-family.service"
-        "qwen3.8-family.service"
-        "qwen4-a3b-family.service"
-        "muse-glimmer-1.5-family.service"
+        "ninfer-bonsai2.5-aio.service"
+        "ninfer-qwen3.8-aio.service"
+        "ninfer-qwen4-a3b-aio.service"
+        "ninfer-muse-glimmer-1.5-aio.service"
       ];
       conflictsFor = selfUnit: builtins.filter (u: u != selfUnit) allServiceUnits;
 
@@ -2094,10 +2094,10 @@
                 muse-glimmer-1.5+abl) svc=ninfer-muse-glimmer-1.5-abl.service ;;
                 nemochonk-nano) svc=ninfer-nemochonk-nano.service ;;
                 nemochonk-nano+abl) svc=ninfer-nemochonk-nano-abl.service ;;
-                'bonsai2.5-27b-pq2-*') svc=bonsai2.5-family.service ;;
-                'qwen3.8-27b-*') svc=qwen3.8-family.service ;;
-                'qwen4-35b-a3b-*') svc=qwen4-a3b-family.service ;;
-                'muse-glimmer-1.5-*') svc=muse-glimmer-1.5-family.service ;;
+                'bonsai2.5-27b-pq2-*') svc=ninfer-bonsai2.5-aio.service ;;
+                'qwen3.8-27b-*') svc=ninfer-qwen3.8-aio.service ;;
+                'qwen4-35b-a3b-*') svc=ninfer-qwen4-a3b-aio.service ;;
+                'muse-glimmer-1.5-*') svc=ninfer-muse-glimmer-1.5-aio.service ;;
                 *) echo "ninfer-restore: unknown persisted model '$mid'"; exit 0 ;;
               esac
               if systemctl is-active --quiet "$svc"; then
@@ -2601,8 +2601,8 @@
         # Single-process multi-adapter family servers (shared immutable GPU weights).
         # Select base vs adapter per request via "lora": [] vs [{"id":0,"scale":...}] (ninfer-all)
         # or "lora": "" vs "pi" / "think-pi" (ashalliants).
-        systemd.services."bonsai2.5-family" = mkBonsaiAllService {
-          unitName = "bonsai2.5-family";
+        systemd.services."ninfer-bonsai2.5-aio" = mkBonsaiAllService {
+          unitName = "ninfer-bonsai2.5-aio";
           modelId = "bonsai2.5-27b-pq2-*";
           description = "ninfer-all Bonsai 2.5 PQ2_0 Family Server (base + AtomicChat LoRA)";
           engineRoot = ninferRootMuse;
@@ -2615,8 +2615,8 @@
           defaultSpec = "none";
           extraArgs = "--lora-scaled ${atomicBonsai25Lora}:1.25 --lora-init-without-apply";
         };
-        systemd.services."muse-glimmer-1.5-family" = mkTextService {
-          unitName = "muse-glimmer-1.5-family";
+        systemd.services."ninfer-muse-glimmer-1.5-aio" = mkTextService {
+          unitName = "ninfer-muse-glimmer-1.5-aio";
           modelId = "muse-glimmer-1.5-*";
           description = "ninfer-all Muse Glimmer 1.5 Family Server (base + OpenUncensored LoRA)";
           model = ninferMuseModel;
@@ -2625,8 +2625,8 @@
           kvDtype = "rk4v4";
           extraArgs = "--lora ${openUncensoredMuseLora} --lora-init-without-apply";
         };
-        systemd.services."qwen4-a3b-family" = mkQwen4AllService {
-          unitName = "qwen4-a3b-family";
+        systemd.services."ninfer-qwen4-a3b-aio" = mkQwen4AllService {
+          unitName = "ninfer-qwen4-a3b-aio";
           modelId = "qwen4-35b-a3b-*";
           description = "ninfer-all Qwen4-35B-A3B Family Server (base + OpenUncensored LoRA)";
           engineRoot = ninferRootMuse;
@@ -2636,16 +2636,16 @@
           ctx = 65536;
           extraArgs = "--lora ${openUncensoredQwen4Lora} --lora-init-without-apply";
         };
-        systemd.services."qwen3.8-family" = {
+        systemd.services."ninfer-qwen3.8-aio" = {
           description = "ashalliants v0.27.0 Qwen3.8-27B Family Server (base + pi + think-pi)";
           after = ["network-online.target"];
           wants = ["network-online.target"];
-          conflicts = conflictsFor "qwen3.8-family.service";
+          conflicts = conflictsFor "ninfer-qwen3.8-aio.service";
           serviceConfig = {
             Type = "simple";
             User = "ayin";
             WorkingDirectory = ninferRootFork;
-            ExecCondition = pkgs.writeShellScript "qwen3.8-family-boot-gate" ''
+            ExecCondition = pkgs.writeShellScript "ninfer-qwen3.8-aio-boot-gate" ''
               i=0
               until [ -e /dev/nvidia-uvm ] && [ -e /dev/nvidia1 ]; do
                 i=$((i+1)); [ $i -gt 60 ] && exit 1
@@ -2668,8 +2668,8 @@
               "NINFER_KV_CAPACITY=393216"
               "NINFER_DEVICE_STATE_SLOTS=0"
             ];
-            EnvironmentFile = "-/var/lib/ninfer/shape-qwen3.8-family.env";
-            ExecStart = pkgs.writeShellScript "qwen3.8-family-start" ''
+            EnvironmentFile = "-/var/lib/ninfer/shape-ninfer-qwen3.8-aio.env";
+            ExecStart = pkgs.writeShellScript "ninfer-qwen3.8-aio-start" ''
               conc="''${NINFER_CONCURRENCY:-6}"
               ctx="''${NINFER_CONTEXT:-65536}"
               kv="''${NINFER_KV_CAPACITY:-$((conc * ctx))}"
