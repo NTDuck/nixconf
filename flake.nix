@@ -95,6 +95,10 @@
     # lacks, failing eval of the input's own checks on every --update.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # agy++ — quota-aware multi-account auto-run wrapper for Google Antigravity CLI.
+    # No `follows`: upstream pins nixpkgs + rust-overlay nightly matching cargoHash.
+    antigravity-cli-plus-plus.url = "gitlab:528491/antigravity-cli-plus-plus";
+
     # darling-lol (github:lucannez64/darling-lol) — experimental macOS League
     # 2026-12-03: upstream swap (user directive "use ashalliant's ninfer-3090
     # instead of NTDuck's") — the NTDuck fork (v0.21.0 + 35B kMaximumConcurrency

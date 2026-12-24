@@ -7,6 +7,7 @@
     nixos = {pkgs, ...}: {
       environment.systemPackages = [
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
+        inputs.antigravity-cli-plus-plus.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
 
       environment.shellAliases = {
