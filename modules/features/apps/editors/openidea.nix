@@ -13,11 +13,11 @@
       # Pinned to the v0.1.34 release; bump version + hash together
       # (hash from `nix store prefetch-file` on the release asset).
       pname = "openidea";
-      version = "0.1.62";
+      version = "0.1.63";
 
       src = pkgs.fetchurl {
         url = "https://github.com/l0ng-ai/openidea/releases/download/v${version}/OpenIDEA_${version}_amd64.AppImage";
-        hash = "sha256-MOZjy72ZszIkYuJDLHV+c4Wm6HgwHiCdT6Ayx3g6fWU=";
+        hash = "sha256-LnNdX9CB3RxfWJb9nKrsvAmtQRX3e+5GLBQdHduikYw=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

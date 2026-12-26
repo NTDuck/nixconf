@@ -14,11 +14,11 @@
       # Pinned to the 0.24.0 release; bump version + hash together
       # (hash from `nix store prefetch-file` on the release asset).
       pname = "tabularis";
-      version = "0.37.0";
+      version = "0.38.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/TabularisDB/tabularis/releases/download/v${version}/tabularis_${version}_amd64.AppImage";
-        hash = "sha256-3xPUykzn82CeHwlD8RDKLVsQ3qVpOB6T/qEYsMgkViA=";
+        hash = "sha256-BB87YSHQqScrkEqkoF97vUjRNp70dc5FC/IQvc3Hcn8=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

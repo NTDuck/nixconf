@@ -11,11 +11,11 @@
       # Pinned to the 2026.8.250 release so the store hash stays reproducible;
       # bump both strings together when updating.
       pname = "risuai";
-      version = "2026.10.295";
+      version = "2026.12.242";
 
       src = pkgs.fetchurl {
         url = "https://github.com/kwaroran/RisuAI/releases/download/v${version}/RisuAI_${version}_amd64.AppImage";
-        hash = "sha256-B6oPNdkcHUdgHFTGZwl6dW1j+bZT6un9B4dZFjDHeO8=";
+        hash = "sha256-H+BKNvk60kZ7OAO4axKp8sNu6LBfpRDId9aiJsfTpCI=";
       };
 
       appimageContents = pkgs.appimageTools.extractType2 {

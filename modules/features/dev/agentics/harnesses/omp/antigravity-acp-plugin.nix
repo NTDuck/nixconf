@@ -14,11 +14,11 @@
 # Plugin upgrades: bump the version + hashes here, then re-switch.
 # `omp plugin upgrade` no longer applies (RO store paths).
 {den, ...}: let
-  pluginVersion = "0.4.5";
+  pluginVersion = "0.5.3";
   ompAntigravityAcpProvider = {pkgs}:
     pkgs.fetchzip {
       url = "https://registry.npmjs.org/omp-antigravity-acp-provider/-/omp-antigravity-acp-provider-${pluginVersion}.tgz";
-      hash = "sha512-MbVBb9h3hJiDCj53Rx/eY3AuExXiTycHNR4eLbeblH05s425U+SBXqsRJF9wTlG4p6SCsGsl3Y1j6uQPqhNxPg==";
+      hash = "sha256-lC0/sddgECdcGzgU0/VyfH5cvuWiUimtwORzUfwLDLQ=";
       # npm tarballs have a package/ root; fetchzip strips it only with
       # stripRoot (default true) — keep default, source is the unpacked tree.
     };
