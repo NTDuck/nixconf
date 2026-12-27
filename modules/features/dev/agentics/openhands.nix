@@ -39,6 +39,14 @@
         ];
       };
 
+      # Grant uid 10001 (the OpenHands container user) ACL write access to
+      # /home/ayin/projs so the startup write-probe on /projects succeeds.
+      # Individual repos inside still need u:10001:rwx ACLs (or ownership)
+      # if you want OpenHands to edit them.
+      systemd.tmpfiles.rules = [
+        "a+ /home/ayin/projs - - - - u:10001:rwx"
+      ];
+
       # Terminal invocation (matches sillytavern / gemini-web2api-go pattern):
       # waits for the loopback port, opens the Agent Canvas UI, and streams
       # the container unit journal (Ctrl+C stops the stream, browser stays open).
