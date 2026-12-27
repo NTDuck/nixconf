@@ -135,6 +135,7 @@ in {
           rm -rf packages/cli/daemon packages/cli/ui packages/cli/tui packages/cli/work-rules packages/cli/studio
 
           mkdir -p packages/cli/daemon/dist packages/cli/ui/dist packages/cli/tui/dist packages/cli/work-rules/dist
+          cp packages/daemon/package.json   packages/cli/daemon/package.json
           cp -r packages/daemon/dist/.      packages/cli/daemon/dist/
           cp -r packages/daemon/assets/.    packages/cli/daemon/assets/
           cp -r packages/daemon/specs/.     packages/cli/daemon/specs/
@@ -225,6 +226,7 @@ in {
           # dist/ beside the bin — it does).
           mkdir -p $out/bin
           makeWrapper ${nodejs}/bin/node $out/bin/rig \
+            --prefix PATH : ${lib.makeBinPath [pkgs.lsof]} \
             --add-flags "$packageOut/dist/bin-wrapper.js"
           makeWrapper ${nodejs}/bin/node $out/bin/openrig-tui \
             --add-flags "$packageOut/tui/dist/main.js"
