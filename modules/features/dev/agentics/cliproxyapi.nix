@@ -1,47 +1,22 @@
-{den, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   # CLIProxyAPI (https://github.com/router-for-me/CLIProxyAPI) —
   # reverse proxy server providing OpenAI/Gemini/Claude/Codex-compatible API interfaces
   # wrapping Antigravity, ChatGPT Codex, Claude Code, Grok Build, Kimi, Devin, etc.
-  # Packaged from upstream official release binary assets.
+  # Packaged by llm-agents; symlinkJoin only adds the legacy binary names.
   den.aspects.dev.agentics.cliproxyapi = {
-    nixos = {
-      pkgs,
-      lib,
-      config,
-      ...
-    }: let
-      version = "8.1.37";
-
-      cli-proxy-api = pkgs.stdenv.mkDerivation {
-        pname = "cli-proxy-api";
-        inherit version;
-
-        src = pkgs.fetchurl {
-          url = "https://github.com/router-for-me/CLIProxyAPI/releases/download/v${version}/CLIProxyAPI_${version}_linux_amd64.tar.gz";
-          hash = "sha256-5j6JMEo746QzUazGogS2qEtUdZziIPrlPn6Z/aVUgEQ=";
-        };
-
-        nativeBuildInputs = [pkgs.autoPatchelfHook];
-        buildInputs = [pkgs.stdenv.cc.cc.lib];
-
-        sourceRoot = ".";
-
-        installPhase = ''
-          runHook preInstall
-          install -Dm755 cli-proxy-api $out/bin/cli-proxy-api
+    nixos = {pkgs, ...}: let
+      cli-proxy-api = pkgs.symlinkJoin {
+        name = "cli-proxy-api";
+        paths = [inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cli-proxy-api];
+        postBuild = ''
           ln -s $out/bin/cli-proxy-api $out/bin/cliproxyapi
           ln -s $out/bin/cli-proxy-api $out/bin/cliproxy-api
           ln -s $out/bin/cli-proxy-api $out/bin/CLIProxyAPI
-          runHook postInstall
         '';
-
-        meta = {
-          description = "Wrap Antigravity, ChatGPT Codex, Claude Code, Grok Build as an OpenAI/Gemini/Claude compatible API service";
-          homepage = "https://github.com/router-for-me/CLIProxyAPI";
-          license = lib.licenses.mit;
-          mainProgram = "cli-proxy-api";
-          platforms = ["x86_64-linux"];
-        };
       };
 
       # Loopback-only listener; agents (omp, curl callers) reach it on

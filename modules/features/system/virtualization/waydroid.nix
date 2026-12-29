@@ -6,8 +6,8 @@
 
     nixos = {pkgs, ...}: {
       virtualisation.waydroid = {
+        # Module default resolves to the nftables variant.
         enable = true;
-        package = pkgs.unstable.waydroid-nftables;
       };
     };
   };

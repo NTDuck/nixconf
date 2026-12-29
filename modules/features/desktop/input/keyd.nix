@@ -23,7 +23,7 @@
     in {
       services.keyd = {
         enable = true;
-        package = pkgs.unstable.keyd;
+        package = pkgs.keyd;
 
         keyboards = {
           rpgm = {
