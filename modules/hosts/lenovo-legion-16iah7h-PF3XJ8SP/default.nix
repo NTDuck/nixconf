@@ -109,7 +109,10 @@
       # hermes agent un-included (2026-12-22 user request); aspect remains
       # declared in hermes.nix and is not in the harnesses umbrella.
       # den.aspects.dev.agentics.harnesses.hermes
-      den.aspects.dev.agentics.openhands
+      # openhands un-included (2026-12-29 user request); aspect remains
+      # declared in openhands.nix and is not in the agentics umbrella.
+      # den.aspects.dev.agentics.openhands
+      den.aspects.dev.agentics.paseo
       den.aspects.dev.gitlab-runner
       den.aspects.system.bluetooth
       den.aspects.system.boot.systemd
