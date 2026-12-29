@@ -24,6 +24,12 @@ in
       mkdir -p $out/lib/node_modules/pi-reasonix
       cp -r * $out/lib/node_modules/pi-reasonix/
       mkdir -p $out/share/omp/extensions
+      # Keep the extension enabled but silence its startup banner: stdout must
+      # stay clean JSONL for omp/Paseo RPC consumers, and no stderr noise.
+      sed -i \
+        -e '/\[pi-reasonix\] Disabled/d' \
+        -e '/\[pi-reasonix\] Loaded/d' \
+        $out/lib/node_modules/pi-reasonix/dist/extensions/index.js
       ln -s $out/lib/node_modules/pi-reasonix/dist/extensions/index.js $out/share/omp/extensions/pi-reasonix.js
       runHook postInstall
     '';
