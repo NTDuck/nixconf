@@ -701,7 +701,10 @@
           app.clipboard.pasteImage: "alt+v"
       '';
 
-      home.file.".omp/profiles/omprp/agent/extensions/pi-reasonix.js".source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
+      home.file.".omp/profiles/omprp/agent/extensions/pi-reasonix.js" = {
+        source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
+        force = true;
+      };
 
       # --- ompl profile support files (~/.omp/profiles/ompl/agent/) ---
       home.file.".omp/profiles/ompl/agent/models.yml" = {
@@ -713,7 +716,10 @@
           app.clipboard.pasteImage: "alt+v"
       '';
 
-      home.file.".omp/profiles/ompl/agent/extensions/pi-reasonix.js".source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
+      home.file.".omp/profiles/ompl/agent/extensions/pi-reasonix.js" = {
+        source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
+        force = true;
+      };
 
       # Extension entry for the DEFAULT agent dir (~/.omp/agent/
       # extensions/) — ompl stays qwen-only by design; this is the

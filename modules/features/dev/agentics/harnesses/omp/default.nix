@@ -67,7 +67,14 @@ in {
       lib,
       ...
     }: {
-      home.file.".omp/agent/extensions/pi-reasonix.js".source = "${(import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;})}/share/omp/extensions/pi-reasonix.js";
+      # force = true (2026-12-29): the live default-agent extension was a direct
+      # symlink to the package store; HM aborted activation ("would be
+      # clobbered"). Force self-heals unmanaged symlinks and matches the profile
+      # copies.
+      home.file.".omp/agent/extensions/pi-reasonix.js" = {
+        source = "${(import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;})}/share/omp/extensions/pi-reasonix.js";
+        force = true;
+      };
       # Ctrl+V remap (2026-09-25 user report: "when ctrl v it says keycap
       # picture insert mode instead of pasting"): omp binds
       # app.clipboard.pasteImage to ctrl+v by default (getDefaultPaste-
