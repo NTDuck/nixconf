@@ -20,7 +20,7 @@
         hash = "sha256-LnNdX9CB3RxfWJb9nKrsvAmtQRX3e+5GLBQdHduikYw=";
       };
 
-      appimageContents = pkgs.appimageTools.extractType2 {
+      appimageContents = pkgs.appimageTools.extract {
         inherit pname version src;
       };
 

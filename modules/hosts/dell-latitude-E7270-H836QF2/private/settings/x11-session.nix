@@ -135,7 +135,7 @@
           # xinit package bin (carries both) so the wrapper never
           # depends on the session's PATH — 2026-09-22 "xinit not
           # present" failure from exactly this.
-          PATH="${pkgs.xorg.xinit}/bin:${pkgs.xorg.xauth}/bin:$PATH"
+          PATH="${pkgs.xinit}/bin:${pkgs.xauth}/bin:$PATH"
           export PATH
           # Key repeat (2026-09-24): legion mango parity
           # (repeat_delay=150 ms, repeat_rate=50 cps ⇒ 20 ms interval).
@@ -144,7 +144,7 @@
           # startx auto-appends `vt<N> -keeptty` when serverargs lack a
           # vt token (startx lines ~242-251), so logind/VT semantics
           # from the no-server-args path are preserved.
-          exec ${pkgs.xorg.xinit}/bin/startx "$HOME"/.xsession -- -ardelay 150 -arinterval 20
+          exec ${pkgs.xinit}/bin/startx "$HOME"/.xsession -- -ardelay 150 -arinterval 20
         '';
       in [x11Session];
 

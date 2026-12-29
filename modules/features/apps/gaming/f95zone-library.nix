@@ -23,7 +23,7 @@
         hash = "sha256-ufQipQrqZZZL1D6mz1kjFJ6aUs6IKBhvveYUYi+K1TI=";
       };
 
-      appimageContents = pkgs.appimageTools.extractType2 {
+      appimageContents = pkgs.appimageTools.extract {
         inherit pname version src;
       };
 
@@ -46,16 +46,16 @@
           pkgs.freetype
           pkgs.harfbuzz
           pkgs.fribidi
-          pkgs.xorg.libX11
-          pkgs.xorg.libxcb
-          pkgs.xorg.libXcomposite
-          pkgs.xorg.libXcursor
-          pkgs.xorg.libXdamage
-          pkgs.xorg.libXext
-          pkgs.xorg.libXfixes
-          pkgs.xorg.libXi
-          pkgs.xorg.libXrandr
-          pkgs.xorg.libXrender
+          pkgs.libX11
+          pkgs.libxcb
+          pkgs.libXcomposite
+          pkgs.libXcursor
+          pkgs.libXdamage
+          pkgs.libXext
+          pkgs.libXfixes
+          pkgs.libXi
+          pkgs.libXrandr
+          pkgs.libXrender
           pkgs.zstd
         ];
 

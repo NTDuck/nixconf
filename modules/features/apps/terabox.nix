@@ -65,19 +65,19 @@
         pkgs.pango
         pkgs.systemd
         pkgs.wayland
-        pkgs.xorg.libX11
-        pkgs.xorg.libXcomposite
-        pkgs.xorg.libXcursor
-        pkgs.xorg.libXdamage
-        pkgs.xorg.libXext
-        pkgs.xorg.libXfixes
-        pkgs.xorg.libXi
-        pkgs.xorg.libXrandr
-        pkgs.xorg.libXrender
-        pkgs.xorg.libXScrnSaver
-        pkgs.xorg.libXt
-        pkgs.xorg.libXtst
-        pkgs.xorg.libxcb
+        pkgs.libX11
+        pkgs.libXcomposite
+        pkgs.libXcursor
+        pkgs.libXdamage
+        pkgs.libXext
+        pkgs.libXfixes
+        pkgs.libXi
+        pkgs.libXrandr
+        pkgs.libXrender
+        pkgs.libXScrnSaver
+        pkgs.libXt
+        pkgs.libXtst
+        pkgs.libxcb
       ];
 
       # .node addons packed inside app.asar (ref-napi, uiohook-napi,

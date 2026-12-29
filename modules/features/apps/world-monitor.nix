@@ -32,7 +32,7 @@
           inherit (asset) hash;
         };
 
-      appimageContents = pkgs.appimageTools.extractType2 {
+      appimageContents = pkgs.appimageTools.extract {
         inherit pname version src;
       };
 

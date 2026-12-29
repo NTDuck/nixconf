@@ -27,7 +27,7 @@
         hash = "sha256-TC66OKZkpgCGh/PtLntqze7zq2Gar4ypX6QC8pfvMz0=";
       };
 
-      appimageContents = pkgs.appimageTools.extractType2 {
+      appimageContents = pkgs.appimageTools.extract {
         inherit pname version src;
         postExtract = ''
           ${pkgs.patch}/bin/patch -p1 -d $out < ${inputs.self}/modules/features/apps/gaming/wlib-extension-permissions.patch

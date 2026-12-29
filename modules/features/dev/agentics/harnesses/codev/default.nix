@@ -42,11 +42,11 @@
           inherit (systemSource) hash;
         };
 
-        nativeBuildInputs = lib.optionals pkgs.stdenv.isLinux [
+        nativeBuildInputs = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           pkgs.autoPatchelfHook
         ];
 
-        buildInputs = lib.optionals pkgs.stdenv.isLinux [
+        buildInputs = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           pkgs.stdenv.cc.cc.lib
           pkgs.zlib
         ];
