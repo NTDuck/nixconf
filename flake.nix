@@ -152,9 +152,9 @@
     # Inference control plane + multiplexer replacing the in-tree ninfer
     # per-model units/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
-    # Rev-pinned; f97f197 includes `/health.entry`, module `defaultEntry`,
-    # and the flake package cargo-hook install fix.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=f97f1973509301e07e115b74dac7e5662048cf8a";
+    # Rev-pinned; 1024ee9 includes `/health.entry`, module `defaultEntry`,
+    # cargo-hook install, and the /etc/llmux/profile.json CLI default.
+    llmux.url = "git+https://gitlab.com/528491/llmux?rev=1024ee9a7286e4f10a674d1c0ac9a8385a48235c";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
