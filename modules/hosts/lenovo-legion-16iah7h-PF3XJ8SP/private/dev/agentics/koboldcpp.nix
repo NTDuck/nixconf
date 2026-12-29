@@ -1,7 +1,7 @@
 # KoboldCpp (v1.124.2 prebuilt binary, bundled CUDA/cuBLAS) — Roleplaying backend
 #
 # Target host: Lenovo Legion (RTX 3090 TB4 eGPU, 24GB VRAM).
-# HOMELAB-ONLY: lives inside specialisation.homelab.configuration (mirrors ninfer/default.nix).
+# HOMELAB-ONLY: lives inside specialisation.homelab.configuration (mirrors llmux/default.nix).
 # The 3090 is absent when undocked.
 #
 # WHY PREBUILT RELEASE BINARY (v1.124.2 koboldcpp-linux-x64):
@@ -23,10 +23,17 @@
 # Both frontends consume this single backend on port 5001.
 #
 # 3090 ARBITRATION:
-# Mutual exclusion via Conflicts= against ninfer and bonsai2 daemons.
-# On-demand daemon: resident engine on homelab spec is ninfer-df2; starting koboldcpp
-# natively stops ninfer via systemd Conflicts; `koboldcpp-down` restores ninfer.
-{den, ...}: {
+# Mutual exclusion via Conflicts= against the llmux backend units (the six
+# ash per-entry units llmuxd-ash-{base,pi,think-pi}-{sr,mr}, plus llmuxd-all
+# and llmuxd-muse; the main llmuxd.service router on :8092 keeps running).
+# On-demand daemon: the resident engines on homelab spec are llmux backends;
+# starting koboldcpp natively stops them via symmetric systemd Conflicts;
+# `koboldcpp-down` restores llmux state via `llmuxctl restore`.
+{
+  den,
+  inputs,
+  ...
+}: {
   den.aspects.lenovo-legion-16iah7h-PF3XJ8SP = {
     nixos = {
       pkgs,
@@ -36,6 +43,7 @@
     }: let
       koboldcppPort = 5001;
       modelsDir = "/var/lib/koboldcpp/models";
+      llmuxctl = "${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmuxctl";
 
       # Upstream GitHub release binary (v1.127.1).
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
@@ -185,15 +193,21 @@
           after = ["network-online.target"];
           wants = ["network-online.target"];
 
-          # Mutual exclusion with 3090 daemons: starting koboldcpp cleanly stops
-          # whichever resident engine holds the card.
+          # Mutual exclusion with the llmux backends: starting koboldcpp cleanly
+          # stops whichever resident backend holds the card (Conflicts= is
+          # symmetric, so starting a backend stops koboldcpp too).
           conflicts = [
-            "ninfer-df2.service"
-            "ninfer-df2-turbo.service"
-            "bonsai2.service"
+            "llmuxd-ash-base-sr.service"
+            "llmuxd-ash-base-mr.service"
+            "llmuxd-ash-pi-sr.service"
+            "llmuxd-ash-pi-mr.service"
+            "llmuxd-ash-think-pi-sr.service"
+            "llmuxd-ash-think-pi-mr.service"
+            "llmuxd-all.service"
+            "llmuxd-muse.service"
           ];
 
-          # On-demand unit (ninfer-df2 remains resident on homelab spec).
+          # On-demand unit (llmux backends remain the resident engines on homelab spec).
           wantedBy = lib.mkForce [];
 
           serviceConfig = {
@@ -251,10 +265,10 @@
           koboldcppFhs
           koboldcppFetchModels
 
-          # CLI switcher: start koboldcpp (stops ninfer natively via Conflicts)
+          # CLI switcher: start koboldcpp (stops llmux backends natively via Conflicts)
           (pkgs.writeShellScriptBin "koboldcpp-up" ''
             set -euo pipefail
-            echo "Starting koboldcpp.service on the RTX 3090 (stopping ninfer/bonsai2)..."
+            echo "Starting koboldcpp.service on the RTX 3090 (stopping llmux backends)..."
             ${sysd} start koboldcpp.service
             for _ in $(seq 1 30); do
               if (exec 3<>"/dev/tcp/127.0.0.1/${toString koboldcppPort}") 2>/dev/null; then
@@ -266,13 +280,17 @@
             echo "koboldcpp started; check status with: systemctl status koboldcpp"
           '')
 
-          # CLI switcher: stop koboldcpp and restore resident ninfer
+          # CLI switcher: stop koboldcpp and restore llmux backend state
           (pkgs.writeShellScriptBin "koboldcpp-down" ''
             set -euo pipefail
-            echo "Stopping koboldcpp.service and restoring ninfer-df2.service..."
+            echo "Stopping koboldcpp.service and restoring llmux..."
             ${sysd} stop koboldcpp.service
-            ${sysd} start ninfer-df2.service
-            echo "ninfer-df2 restored on the 3090; koboldcpp stopped."
+            if [ -s /var/lib/llmux/active-entry ]; then
+              ${llmuxctl} --profile /etc/llmux/profile.json restore || true
+            else
+              ${llmuxctl} --profile /etc/llmux/profile.json use qwen4-35b-a3b || true
+            fi
+            echo "llmux restored on the 3090; koboldcpp stopped."
           '')
 
           # Interactive launcher: connects to / opens KoboldCpp web UI, streaming logs

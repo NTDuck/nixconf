@@ -1,8 +1,8 @@
 # DELL omp client: models.yml points ninfer at LEGION over the tailnet.
 #
 # Why: DELL has no GPU worth loading 27B on (Intel HD 520); legion serves
-# ninfer on 0.0.0.0:8092 with the tailscale0-only firewall open
-# (modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/ninfer/default.nix,
+# llmux on 0.0.0.0:8092 with the tailscale0-only firewall open
+# (modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/llmux/default.nix,
 # 2026-10-10 main-engine switch). MagicDNS resolves the host
 # (lenovo-legion-16iah7h-pf3xj8sp.taild3be63.ts.net, verified 2026-09-20),
 # but the bare name is enough and keeps working if the tailnet is renamed.
@@ -45,13 +45,13 @@
       # Gemini-bearing providers (2026-10-18 user request).
       geminiOverrides = import "${inputs.self}/packages/omp/gemini-overrides.nix";
 
-      # Consolidated ninfer engine on legion (port 8092 over tailscale0).
-      # Single provider hosting all 6 canonical model variants. Legion's
-      # daemon on :8092 serves whichever model is active. 2026-11-11:
+      # Consolidated llmux router on legion (port 8092 over tailscale0).
+      # Single provider hosting all canonical model variants. Legion's
+      # llmux router on :8092 serves whichever entry is active. 2026-11-11:
       # ids synced with legion's `ninfer list` contract (bonsai2 ->
       # Ternary-Bonsai-2-27B, alphabetical). 2026-11-11: coder390 re-added —
       # reconverted from official HF BF16 (old pin was gguf_blocks_v1,
-      # see ninfer/default.nix + conversion-assessment.md).
+      # see llmux/default.nix + conversion-assessment.md).
       ninferProvider = {
         baseUrl = "http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1";
         api = "openai-completions";
@@ -238,7 +238,7 @@
 
       # `ompl` = a Qwen3.8-27B-ONLY harness mirroring Legion's ompl profile
       # (~/.omp/profiles/ompl/agent): every chat role pinned to the remote
-      # ninfer engine on Legion (:8092), running under an isolated profile dir.
+      # llmux router on Legion (:8092), running under an isolated profile dir.
       omplOverlay = {
         modelRoles = {
           default = "ninfer/qwen4-35b-a3b:high";
@@ -294,7 +294,7 @@
       };
 
       # Profile-local qwen-only models.yml for Dell: points to Legion's
-      # remote ninfer endpoint over Tailscale.
+      # remote llmux endpoint over Tailscale.
       omplModels = {
         providers = {
           ninfer = ninferProvider;
@@ -302,7 +302,7 @@
       };
 
       # `omprp` = roleplaying harness on Dell (2026-11-01): runs under `--profile omprp`
-      # (~/.omp/profiles/omprp/agent) wired to Legion's remote ninfer engine over Tailscale.
+      # (~/.omp/profiles/omprp/agent) wired to Legion's remote llmux router over Tailscale.
       # Tuned for roleplay and creative prose:
       #   hideThinkingBlock: true      - suppress reasoning/thinking logs in output
       #   memory.backend: mnemopi      - persistent SQLite memory across sessions
@@ -440,17 +440,28 @@
         '');
 
         ompl = lib.removeSuffix "\n" ''
-          active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-          active_model="''${active_model:-qwen4-35b-a3b}"
-          # Live served context from the legion engine's /props (2026-11-14
-          # user fix): models.yml pins contextWindow=262144 per variant,
-          # but ninfer serves whatever shape `ninfer switch` applied
-          # (65k/131k/262k...). omp reads modelOverrides ONLY from
-          # models.yml (a PI_CONFIG_FILES overlay block is ignored), so
-          # the HM-managed symlink is atomically replaced by a patched
-          # copy (yq-go) on every launch. If /props is unreachable the
-          # file is left untouched and the 262k pin stands.
-          live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          # Active model alias comes from the legion llmux /health response
+          # `.entry` (canonical entry id, or null); the engine /props does not
+          # reliably expose model_alias. Live served context still comes from
+          # /props `.default_generation_settings.n_ctx`. Both are fetched once
+          # per launch (2026-11-14 user fix for ctx, 2026-12-29 llmux
+          # migration for the alias): models.yml pins contextWindow=262144 per
+          # model, but llmux serves whatever shape the active entry applies,
+          # and /health reports the canonical strategy-tagged entry (e.g.
+          # qwen4-35b-a3b-sr) which is stripped back to the bare variant id.
+          # omp reads modelOverrides ONLY from models.yml (a PI_CONFIG_FILES
+          # overlay block is ignored), so the HM-managed symlink is atomically
+          # replaced by a patched copy (yq-go) on every launch. If /props is
+          # unreachable the file is left untouched, the 262k pin stands, and
+          # if /health is unreachable or reports null/empty the active model
+          # falls back to qwen4-35b-a3b.
+          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/health 2>/dev/null || true )"
+          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
+          active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
+          case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
+          active_model="''${active_model%-sr}"
+          active_model="''${active_model%-mr}"
+          live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"
           active_overlay="$runtime_dir/ompl-active.yml"
@@ -473,11 +484,16 @@
         '';
 
         omprp = lib.removeSuffix "\n" ''
-          active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-          active_model="''${active_model:-qwen4-35b-a3b}"
-          # Live served context from /props — see the ompl alias comment
-          # above for the full rationale.
-          live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          # Active model alias comes from /health `.entry`; live served context
+          # still comes from /props `.default_generation_settings.n_ctx` — see
+          # the ompl alias comment above for the full rationale and fallbacks.
+          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/health 2>/dev/null || true )"
+          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
+          active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
+          case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
+          active_model="''${active_model%-sr}"
+          active_model="''${active_model%-mr}"
+          live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"
           active_overlay="$runtime_dir/omprp-active.yml"

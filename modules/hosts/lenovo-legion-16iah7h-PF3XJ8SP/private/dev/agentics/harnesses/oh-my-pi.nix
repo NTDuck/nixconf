@@ -35,19 +35,19 @@
       ompBinPath =
         import "${inputs.self}/packages/omp/release.nix" {inherit pkgs lib inputs;};
 
-      # Port the ninfer-serve listens on. Single source of
+      # Port the llmux router listens on. Single source of
       # truth for this host; remote hosts (dell) duplicate the value
       # with a sync comment in their models.yml. The den module system
       # does NOT support top-level `options` (it wraps values in aspect
       # objects, so `den.aspects.X.port` returns an aspect object, not
       # the raw value), so the port is duplicated here as a let-binding
       # and referenced via `toString ninferPort` in the provider block.
-      # MUST match `ninferPort` in ../ninfer/default.nix.
+      # MUST match `llmuxPort` in ../llmux/default.nix.
       ninferPort = 8092;
       # 3090 gating (2026-09-21, 3090 specialisation pattern): the local
       # ninfer provider exists ONLY inside the homelab
-      # specialisation — the daemon it points at is gated there too
-      # (../ninfer/default.nix). osConfig.isSpecialisation is mkOverride-0
+      # specialisation — the llmux router/backends are gated there too
+      # (../llmux/default.nix). osConfig.isSpecialisation is mkOverride-0
       # true inside spec evals (nixos/modules/system/activation/
       # no-clone.nix) and false in the default generation, so the two
       # models.yml variants diverge on this flag and there is no module
@@ -156,14 +156,15 @@
       # is the sole local engine. 2026-11-11: ids/names synced with the
       # `ninfer list` contract (bonsai2 -> Ternary-Bonsai-2-27B, alphabetical).
       local = {
-        # Consolidated ninfer engine (port 8092, resident 3090 engine).
-        # Single provider hosting all 7 canonical model variants.
+        # Consolidated llmux router (port 8092, pooled 3090 backends).
+        # Single provider hosting all canonical model variants.
         # 2026-11-21: inkling-2-mini added (ninfer-all engine, C1x64K).
-        # Mutual conflicts ensure one daemon runs at a time on :8092,
-        # switched on-demand via `ninfer switch <model-id> [C]x<ctx>`.
+        # Pooled backend daemons (six single-entry llmuxd-ash-* units,
+        # llmuxd-all, llmuxd-muse) serve this one :8092 router; entries
+        # switch on-demand via `llmuxctl use <entry>`.
         # 2026-11-11: coder390 re-added — reconverted from the official
         # HF BF16 via tools/convert (the old pin was a gguf_blocks_v1
-        # artifact; see ninfer/default.nix + conversion-assessment.md).
+        # artifact; see llmux/default.nix + conversion-assessment.md).
         ninfer = {
           baseUrl = "http://127.0.0.1:${toString ninferPort}/v1";
           api = "openai-completions";
@@ -346,7 +347,7 @@
       };
 
       # `ompl` = a Qwen3.8-27B-ONLY harness: every chat role pinned to
-      # the local ninfer engine (../ninfer/default.nix), running
+      # the local llmux router (../llmux/default.nix), running
       # under a dedicated `--profile ompl` agent dir
       # (~/.omp/profiles/ompl/agent). The profile isolates ALL agent
       # state — sessions, history.db, agent.db, models.db, stored auth,
@@ -603,14 +604,16 @@
       antigravityPkg = import "${inputs.self}/packages/omp/pi-antigravity.nix" {inherit pkgs lib;};
       # Profile wrappers: ompl (2026-10-30), omprp (2026-11-01,
       # roleplay-optimized) share one body. Dynamically queries the
-      # active model via ninfer, generates a runtime overlay in
+      # active model from the local llmux daemon (/health .entry, the
+      # authoritative active entry id), falling back to `llmuxctl active`,
+      # generates a runtime overlay in
       # $XDG_RUNTIME_DIR/omp/<profile>-active.yml, and sets modelRoles
       # to the active model instead of hardcoding
       # Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP.
       # 2026-11-14: also patches the profile's models.yml with the live
       # served context (default_generation_settings.n_ctx from /props):
-      # models.yml pins contextWindow=262144 per variant, but ninfer
-      # serves whatever shape `ninfer switch` applied (65k/131k/262k...).
+      # models.yml pins contextWindow=262144 per variant, but the router
+      # serves whatever shape the active profile applies (65k/131k/262k...).
       # omp reads modelOverrides ONLY from models.yml (verified: the same
       # block via PI_CONFIG_FILES overlay is ignored; the Gemini caps in
       # gemini-overrides.nix (packages/omp) lives in models.yml for the same reason), so
@@ -621,13 +624,27 @@
         pkgs.writeShellScriptBin profile ''
           set -euo pipefail
 
-          active_model="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/v1/models 2>/dev/null | ${pkgs.jq}/bin/jq -r '.data[0].id // empty' 2>/dev/null || true )"
-          if [ -z "$active_model" ]; then
-            active_model="$( ninfer active 2>/dev/null || true )"
+          # Fetch /health once: the llmux router reports the canonical active
+          # entry id (.entry, e.g. qwen4-35b-a3b-sr) there; /props does not
+          # reliably expose model_alias (and returns model_not_loaded before
+          # load), so it is used only for the live context.
+          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/health 2>/dev/null || true )"
+          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null || true )"
+
+          active_model="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
+          if [ -z "$active_model" ] || [ "$active_model" = "nil" ] || [ "$active_model" = "<nil>" ]; then
+            active_model="$( ${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmuxctl --profile /etc/llmux/profile.json active 2>/dev/null || true )"
           fi
+          case "$active_model" in
+            nil|"<nil>") active_model="" ;;
+          esac
+          case "$active_model" in
+            *-sr) active_model="''${active_model%-sr}" ;;
+            *-mr) active_model="''${active_model%-mr}" ;;
+          esac
           active_model="''${active_model:-qwen4-35b-a3b}"
 
-          live_ctx="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          live_ctx="$( printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
 
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"

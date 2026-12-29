@@ -7,7 +7,7 @@
       # specialisation.homelab.configuration = {
       #   # llama-cpp is CLI-only now: llama-cli, llama-bench, and llama-server
       #   # (the CUDA build's --list-devices powers the egpu/default.nix health probe).
-      #   # All serving goes through ninfer (../ninfer/default.nix).
+      #   # All serving goes through llmux (../llmux/default.nix).
       #   environment.systemPackages = [
       #     (pkgs.unstable.llama-cpp.override {
       #       cudaSupport = true;

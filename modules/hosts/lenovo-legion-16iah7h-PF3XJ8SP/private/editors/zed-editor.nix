@@ -4,11 +4,11 @@
       programs.zed-editor.userSettings = {
         agent = {
           default_model = {
-            # ninfer 0.15.0 DFlash2 (OpenAI-compat endpoint,
-            # ../dev/agentics/ninfer/default.nix). ninfer serves
+            # llmux router (OpenAI-compat endpoint,
+            # ../dev/agentics/llmux/default.nix). llmux serves
             # /v1/chat/completions; the ninfer provider entry in
             # dev/agentics/harnesses/oh-my-pi.nix pins the real context
-            # window (262144, NINFER_FALLBACK=off keeps it exact).
+            # window for this model.
             provider = "openai";
             model = "qwen4-35b-a3b";
             api_url = "http://127.0.0.1:8092/v1";
