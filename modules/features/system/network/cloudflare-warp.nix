@@ -3,19 +3,15 @@
     nixos = {pkgs, ...}: {
       services.cloudflare-warp = {
         enable = true;
-        package = pkgs.unstable.cloudflare-warp;
+        package = pkgs.cloudflare-warp;
 
         openFirewall = true;
       };
 
-      # 2026-10-21: warp-svc hardcodes `/usr/sbin/nft` in its Linux firewall
-      # implementation (`firewall/src/linux/mod.rs`). On NixOS, `/usr/sbin/nft`
-      # does not exist, causing `warp-svc` to fail with:
-      #   "Failed to start firewall: Os { code: 2, kind: NotFound }"
-      # Symlink `/usr/sbin/nft` via tmpfiles and preStart so the daemon can start
-      # the firewall ruleset without error.
+      # 2026-12-29: `/usr/sbin/nft` shim dropped — services.cloudflare-warp
+      # module binds it via BindReadOnlyPaths. iptables symlink kept: the
+      # module does not bind it.
       systemd.tmpfiles.rules = [
-        "L+ /usr/sbin/nft - - - - ${pkgs.nftables}/bin/nft"
         "L+ /usr/sbin/iptables - - - - ${pkgs.iptables}/bin/iptables"
       ];
 
@@ -27,7 +23,6 @@
         ];
         preStart = ''
           mkdir -p /usr/sbin
-          ln -sf ${pkgs.nftables}/bin/nft /usr/sbin/nft
           ln -sf ${pkgs.iptables}/bin/iptables /usr/sbin/iptables
         '';
       };
@@ -45,13 +40,13 @@
           ExecStart = pkgs.writeShellScript "warp-autoconnect" ''
             for i in $(seq 1 30); do
               if [ -S /run/cloudflare-warp/warp_service ] || [ -S /var/run/cloudflare-warp/warp_service ]; then
-                if ${pkgs.unstable.cloudflare-warp}/bin/warp-cli --accept-tos connect; then
+                if ${pkgs.cloudflare-warp}/bin/warp-cli --accept-tos connect; then
                   exit 0
                 fi
               fi
               sleep 1
             done
-            ${pkgs.unstable.cloudflare-warp}/bin/warp-cli --accept-tos connect
+            ${pkgs.cloudflare-warp}/bin/warp-cli --accept-tos connect
           '';
           RemainAfterExit = true;
         };
