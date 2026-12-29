@@ -25,7 +25,7 @@
         extra-trusted-public-keys = ["noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="];
       };
 
-      environment.systemPackages = with inputs.luciole.packages.x86_64-linux; [
+      environment.systemPackages = with inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}; [
         default
         # Optional helpers luciole shells out to (PACKAGING.md): media
         # thumbnails, PDF support, encrypted-7z input, terminal selection.

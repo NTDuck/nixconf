@@ -23,7 +23,7 @@
           # Mount local projects directory into the container workspace.
           # Note: the container runs as uid 10001; grant write access via ACLs
           # or ownership on directories/repos you want OpenHands to edit.
-          "/home/ayin/projs:/projects"
+          "${config.users.users.ayin.home}/projs:/projects"
         ];
 
         environment = {
@@ -40,11 +40,11 @@
       };
 
       # Grant uid 10001 (the OpenHands container user) ACL write access to
-      # /home/ayin/projs so the startup write-probe on /projects succeeds.
+      # ~/projs so the startup write-probe on /projects succeeds.
       # Individual repos inside still need u:10001:rwx ACLs (or ownership)
       # if you want OpenHands to edit them.
       systemd.tmpfiles.rules = [
-        "a+ /home/ayin/projs - - - - u:10001:rwx"
+        "a+ ${config.users.users.ayin.home}/projs - - - - u:10001:rwx"
       ];
 
       # Terminal invocation (matches sillytavern / gemini-web2api-go pattern):

@@ -49,7 +49,11 @@
 # pinned fetchFromGitHub source (buildah layer cache makes rebuilds no-ops)
 # and script runs it. First start pulls node:24-slim and runs npm ci —
 # unbounded, hence TimeoutStartSec=0.
-{den, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   den.aspects.apps.gods-eye-view = {
     nixos = {
       pkgs,
@@ -87,7 +91,7 @@
           chown 1000:1000 "${stateDir}/.env"
           mkdir -p "${stateDir}/gev-cache" "${stateDir}/gev-logs"
           chown -R 1000:1000 "${stateDir}/gev-cache" "${stateDir}/gev-logs"
-          podman build -f ${./Dockerfile} -t gods-eye-view:local ${
+          podman build -f ${inputs.self}/modules/features/apps/gods-eye-view/Dockerfile -t gods-eye-view:local ${
             pkgs.fetchFromGitHub {
               owner = "bilawalsidhu";
               repo = "gods-eye-view";

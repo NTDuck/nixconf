@@ -99,9 +99,7 @@
               # patch needs write on the FILE (store sources are
               # read-only) AND on the DIRECTORY for its temp files.
               chmod u+w .. ../spectrwm.c
-              patch -d .. -p0 < ${
-                inputs.self + "/modules/features/desktop/compositors/spectrwm/maximize-region-padding.patch"
-              }
+              patch -d .. -p0 < ${inputs.self}/modules/features/desktop/compositors/spectrwm/maximize-region-padding.patch
             '';
           });
         })
@@ -561,7 +559,7 @@
           # AFTER the xss-lock unit's ExecStartPre, so this wins. Locking
           # stays MANUAL (W-Ctrl-l) plus the suspend path (--transfer-
           # sleep-lock); nothing auto-locks or blanks on idle.
-          ${pkgs.xorg.xset}/bin/xset s off -dpms &
+          ${pkgs.xset}/bin/xset s off -dpms &
           ${pkgs.feh}/bin/feh --bg-fill ${config.stylix.image} &
         '';
       };

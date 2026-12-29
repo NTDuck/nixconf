@@ -37,7 +37,7 @@
     # gear lives inside specialisation.homelab with the rest of the 3090
     # stack.
     nixos = {pkgs, ...}: let
-      lockFile = inputs.self + "/modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/axolotl/requirements.lock";
+      lockFile = "${inputs.self}/modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/axolotl/requirements.lock";
 
       axolotlFhs = pkgs.buildFHSEnv {
         name = "axolotl";

@@ -34,6 +34,7 @@
 # load, so no re-exec happens with a loading binding.
 {
   den,
+  inputs,
   lib,
   ...
 }: let
@@ -53,7 +54,7 @@ in {
       # The vendored lockfile (see header) copied over the source's before
       # both fetchNpmDeps and the build see it.
       vendorLock = ''
-        cp ${./openrig-lock.json} package-lock.json
+        cp ${inputs.self}/modules/features/apps/openrig-lock.json package-lock.json
         chmod +w package-lock.json
       '';
 

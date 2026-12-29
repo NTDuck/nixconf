@@ -41,7 +41,7 @@
       coreutils = pkgs.coreutils;
       grep = "${pkgs.gnugrep}/bin/grep";
       pciPath = "/sys/bus/pci/devices/0000:06:00.0";
-      stateFile = "/home/ayin/.local/state/egpu-rgb/state";
+      stateFile = "${config.users.users.ayin.home}/.local/state/egpu-rgb/state";
 
       egpu-rgb = pkgs.writeShellScriptBin "egpu-rgb" ''
         set -eu
