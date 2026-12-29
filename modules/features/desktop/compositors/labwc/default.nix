@@ -39,8 +39,6 @@
             (old.nativeBuildInputs or [])
             ++ [pkgs.makeWrapper];
 
-          passthru = (old.passthru or {}) // {providedSessions = ["labwc"];};
-
           postInstall =
             (old.postInstall or "")
             + ''

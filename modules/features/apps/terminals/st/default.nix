@@ -101,19 +101,10 @@
             # defaultfg palette slot, already stylix-patched below);
             # upstream st has no separate bordercolor knob.
             sed -i 's|static int borderpx = 2;|static int borderpx = 14;|' config.def.h || true
-            # TERM value: line 77.
-            sed -i 's|char \*termname = "st-256color";|char *termname = "st-256color";|' config.def.h || true
-            # Cursor shape: line 144. 2=Block, 4=Underline, 6=Bar.
-            sed -i 's|static unsigned int cursorshape = 2;|static unsigned int cursorshape = 2;|' config.def.h || true
             # Blink: ghostty sets cursor-style-blink = false. st
             # config.def.h line 63: blinktimeout=800 (ms between blink
             # phases; 0 disables blinking entirely).
             sed -i 's|static unsigned int blinktimeout = 800;|static unsigned int blinktimeout = 0;|' config.def.h || true
-            # Default cursor/background indices: lines 132-133. 258/259
-            # are the "defaultfg"/"defaultbg" extended palette slots
-            # (after the 256-entry table).
-            sed -i 's|unsigned int defaultfg = 258;|unsigned int defaultfg = 258;|' config.def.h || true
-            sed -i 's|unsigned int defaultbg = 259;|unsigned int defaultbg = 259;|' config.def.h || true
             # Replace the colorname[] array (lines 97-125) with our
             # stylix kanagawa-dragon palette. Python heredoc for
             # reliable multi-line replacement. Guarded: if the regex

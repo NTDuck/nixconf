@@ -4,11 +4,8 @@
 # config.jsonc uses FontAwesome Private-Use-Area glyphs while the stylix
 # waybar target shadows the default style.css with a font that has no icon
 # coverage (Maple Mono) — net result was tofu boxes for every module icon
-# (2026-09-20). Two-part fix:
-#   1. pin stylix.targets.waybar.font = "monospace" to Maple Mono NF CN
-#      (modules/features/desktop/theming/stylix.nix) — one font renders text
-#      AND Nerd-Font-v3 glyphs;
-#   2. this config only uses NF glyphs (verified against labwc 0.9.7's
+# (2026-09-20). Fix:
+#   this config only uses NF glyphs (verified against labwc 0.9.7's
 #      protocol set: ext_workspace_manager_v1, zwlr_foreign_toplevel_manager_v1).
 # Style keeps the stylix target (colors/padding) and only overrides the bar's
 # own window chrome — per-module rules stay from stylix base.css.
