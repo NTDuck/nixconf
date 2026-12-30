@@ -28,7 +28,7 @@
 # and llmuxd-muse; the main llmuxd.service router on :8092 keeps running).
 # On-demand daemon: the resident engines on homelab spec are llmux backends;
 # starting koboldcpp natively stops them via symmetric systemd Conflicts;
-# `koboldcpp-down` restores llmux state via `llmuxctl restore`.
+# `koboldcpp-down` restores llmux state via `llmux restore`.
 {
   den,
   inputs,
@@ -43,7 +43,7 @@
     }: let
       koboldcppPort = 5001;
       modelsDir = "/var/lib/koboldcpp/models";
-      llmuxctl = "${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmuxctl";
+      llmux = "${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmux";
 
       # Upstream GitHub release binary (v1.127.1).
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
@@ -286,9 +286,9 @@
             echo "Stopping koboldcpp.service and restoring llmux..."
             ${sysd} stop koboldcpp.service
             if [ -s /home/ayin/.llmux/state/active-entry ]; then
-              ${llmuxctl} --profile /etc/llmux/profile.json restore || true
+              ${llmux} --profile /etc/llmux/profile.json restore || true
             else
-              ${llmuxctl} --profile /etc/llmux/profile.json use qwen4-35b-a3b || true
+              ${llmux} --profile /etc/llmux/profile.json use qwen4-35b-a3b || true
             fi
             echo "llmux restored on the 3090; koboldcpp stopped."
           '')

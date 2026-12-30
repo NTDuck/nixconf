@@ -1,0 +1,1139 @@
+{
+  "bonsai2.5-27b-pq2": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "200±1"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "207±10"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "148±27"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "85±15"
+    },
+    {
+      "context": 16384,
+      "concurrency": 16,
+      "throughput": "32±3"
+    },
+    {
+      "context": 16384,
+      "concurrency": 32,
+      "throughput": "15±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "189±5"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "150±9"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "69±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 8,
+      "throughput": "84±15"
+    },
+    {
+      "context": 32768,
+      "concurrency": 16,
+      "throughput": "24±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "188±14"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "138±6"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4,
+      "throughput": "60±3"
+    },
+    {
+      "context": 65536,
+      "concurrency": 8,
+      "throughput": "52±9"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "145±5"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "114±1"
+    },
+    {
+      "context": 131072,
+      "concurrency": 4,
+      "throughput": "60±4"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "96±5"
+    },
+    {
+      "context": 262144,
+      "concurrency": 2,
+      "throughput": "73±9"
+    }
+  ],
+  "bonsai2.5-27b-pq2+abl": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "228±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "218±35"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "146±34"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "216±117"
+    },
+    {
+      "context": 16384,
+      "concurrency": 16,
+      "throughput": "28±4"
+    },
+    {
+      "context": 16384,
+      "concurrency": 32,
+      "throughput": "16±2"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "211±6"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "203±32"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "102±27"
+    },
+    {
+      "context": 32768,
+      "concurrency": 8,
+      "throughput": "188±126"
+    },
+    {
+      "context": 32768,
+      "concurrency": 16,
+      "throughput": "21±2"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "197±5"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "165±27"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4,
+      "throughput": "89±12"
+    },
+    {
+      "context": 65536,
+      "concurrency": 8,
+      "throughput": "162±120"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "183±5"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "153±28"
+    },
+    {
+      "context": 131072,
+      "concurrency": 4,
+      "throughput": "79±21"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "140±2"
+    },
+    {
+      "context": 262144,
+      "concurrency": 2,
+      "throughput": "111±3"
+    }
+  ],
+  "bonsai2.5-27b-pq2+loop": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "121±3"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "110±18"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "83±31"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "62±11"
+    },
+    {
+      "context": 16384,
+      "concurrency": 16,
+      "throughput": "19±2"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "112±8"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "85±3"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "44±5"
+    },
+    {
+      "context": 32768,
+      "concurrency": 8,
+      "throughput": "47±6"
+    },
+    {
+      "context": 32768,
+      "concurrency": 16,
+      "throughput": "15±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "102±4"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "76±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4,
+      "throughput": "39±5"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "86±4"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "63±3"
+    },
+    {
+      "context": 131072,
+      "concurrency": 4,
+      "throughput": "37±3"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "66±3"
+    },
+    {
+      "context": 262144,
+      "concurrency": 2,
+      "throughput": "56±13"
+    }
+  ],
+  "bonsai2.5-27b-pq2+loop2": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "168±1"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "126±19"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "97±31"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "58±17"
+    },
+    {
+      "context": 16384,
+      "concurrency": 16,
+      "throughput": "22±4"
+    },
+    {
+      "context": 16384,
+      "concurrency": 32,
+      "throughput": "12±1"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "133±6"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "98±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "54±6"
+    },
+    {
+      "context": 32768,
+      "concurrency": 8,
+      "throughput": "59±6"
+    },
+    {
+      "context": 32768,
+      "concurrency": 16,
+      "throughput": "20±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "135±5"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "116±21"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4,
+      "throughput": "53±3"
+    },
+    {
+      "context": 65536,
+      "concurrency": 8,
+      "throughput": "41±8"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "113±6"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "86±1"
+    },
+    {
+      "context": 131072,
+      "concurrency": 4,
+      "throughput": "45±3"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "82±1"
+    },
+    {
+      "context": 262144,
+      "concurrency": 2,
+      "throughput": "65±1"
+    }
+  ],
+  "qwen3.8-27b": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "115±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "104±2"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "77±2"
+    },
+    {
+      "context": 16384,
+      "concurrency": 6,
+      "throughput": "58±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "40±2"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "113±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "91±12"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "71±1"
+    },
+    {
+      "context": 32768,
+      "concurrency": 6,
+      "throughput": "50±1"
+    },
+    {
+      "context": 32768,
+      "concurrency": 8,
+      "throughput": "42±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "117±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "87±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4,
+      "throughput": "59±1"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "92±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "69±2"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "76±0"
+    }
+  ],
+  "qwen3.8-27b+abl": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "145±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "143±40"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "109±9"
+    },
+    {
+      "context": 16384,
+      "concurrency": 6,
+      "throughput": "98±16"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "176±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "155±27"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "86±17"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "160±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "142±24"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "159±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2,
+      "throughput": "134±26"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "137±0"
+    }
+  ],
+  "qwen3.8-27b+pi": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "139±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "100±1"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "155±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "99±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "135±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "131±0"
+    }
+  ],
+  "qwen3.8-27b+think-pi": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "154±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "100±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "149±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "98±1"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "173±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "142±0"
+    }
+  ],
+  "qwen3.8-27b+loop": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "92±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "81±11"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "48±12"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "86±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "70±15"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "79±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "74±13"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "69±0"
+    }
+  ],
+  "qwen3.8-27b+loop2": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "111±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "91±17"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "73±15"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "107±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "82±1"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "48±8"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "98±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "81±14"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "88±0"
+    }
+  ],
+  "qwen3.8-27b+loop4": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "81±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "65±11"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "76±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "57±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "67±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "59±0"
+    }
+  ],
+  "qwen4-35b-a3b": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "228±51"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "150±6"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "90±2"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "63±14"
+    },
+    {
+      "context": 16384,
+      "concurrency": 12,
+      "throughput": "288±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "272±5"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "163±22"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "85±5"
+    },
+    {
+      "context": 32768,
+      "concurrency": 9
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "276±11"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "156±12"
+    },
+    {
+      "context": 65536,
+      "concurrency": 5,
+      "throughput": "166±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "261±11"
+    },
+    {
+      "context": 131072,
+      "concurrency": 3
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "141±0"
+    }
+  ],
+  "qwen4-35b-a3b+abl": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "276±10"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "157±18"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "90±2"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8,
+      "throughput": "63±16"
+    },
+    {
+      "context": 16384,
+      "concurrency": 12
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "281±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "144±12"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "83±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 9
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "260±2"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "166±22"
+    },
+    {
+      "context": 65536,
+      "concurrency": 5
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "272±1"
+    },
+    {
+      "context": 131072,
+      "concurrency": 3
+    },
+    {
+      "context": 262144,
+      "concurrency": 1
+    }
+  ],
+  "qwen4-35b-a3b+loop": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "159±3"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "94±11"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "49±5"
+    },
+    {
+      "context": 16384,
+      "concurrency": 6
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "167±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "90±8"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "177±3"
+    },
+    {
+      "context": 65536,
+      "concurrency": 3
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "100±0"
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "97±0"
+    }
+  ],
+  "qwen4-35b-a3b+loop2": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "204±7"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "134±16"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "63±6"
+    },
+    {
+      "context": 16384,
+      "concurrency": 8
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "204±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "118±11"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4,
+      "throughput": "63±4"
+    },
+    {
+      "context": 32768,
+      "concurrency": 6
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "199±5"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2,
+      "throughput": "119±15"
+    },
+    {
+      "context": 65536,
+      "concurrency": 4
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "204±7"
+    },
+    {
+      "context": 131072,
+      "concurrency": 2
+    },
+    {
+      "context": 262144,
+      "concurrency": 1
+    }
+  ],
+  "qwen4-35b-a3b+loop4": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "129±1"
+    },
+    {
+      "context": 16384,
+      "concurrency": 2,
+      "throughput": "81±8"
+    },
+    {
+      "context": 16384,
+      "concurrency": 4,
+      "throughput": "41±4"
+    },
+    {
+      "context": 16384,
+      "concurrency": 5
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "137±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 2,
+      "throughput": "79±7"
+    },
+    {
+      "context": 32768,
+      "concurrency": 4
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "141±3"
+    },
+    {
+      "context": 65536,
+      "concurrency": 2
+    },
+    {
+      "context": 131072,
+      "concurrency": 1
+    }
+  ],
+  "muse-glimmer-1.5": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "52±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 36
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "69±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 29
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "61±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 20
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "56±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 12
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "48±0"
+    },
+    {
+      "context": 262144,
+      "concurrency": 7
+    }
+  ],
+  "muse-glimmer-1.5+abl": [
+    {
+      "context": 16384,
+      "concurrency": 1,
+      "throughput": "52±0"
+    },
+    {
+      "context": 16384,
+      "concurrency": 36
+    },
+    {
+      "context": 32768,
+      "concurrency": 1,
+      "throughput": "62±0"
+    },
+    {
+      "context": 32768,
+      "concurrency": 29
+    },
+    {
+      "context": 65536,
+      "concurrency": 1,
+      "throughput": "59±0"
+    },
+    {
+      "context": 65536,
+      "concurrency": 20
+    },
+    {
+      "context": 131072,
+      "concurrency": 1,
+      "throughput": "52±0"
+    },
+    {
+      "context": 131072,
+      "concurrency": 12
+    },
+    {
+      "context": 262144,
+      "concurrency": 1,
+      "throughput": "43±0"
+    },
+    {
+      "context": 262144,
+      "concurrency": 7
+    }
+  ]
+}

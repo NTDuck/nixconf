@@ -48,7 +48,7 @@
       # Consolidated llmux router on legion (port 8092 over tailscale0).
       # Single provider hosting all canonical model variants. Legion's
       # llmux router on :8092 serves whichever entry is active. 2026-11-11:
-      # ids synced with legion's `llmuxctl list` contract (bonsai2 ->
+      # ids synced with legion's `llmux list` contract (bonsai2 ->
       # Ternary-Bonsai-2-27B, alphabetical). 2026-11-11: coder390 re-added —
       # reconverted from official HF BF16 (old pin was gguf_blocks_v1,
       # see llmux/default.nix + conversion-assessment.md).
@@ -448,7 +448,7 @@
           # migration for the alias): models.yml pins contextWindow=262144 per
           # model, but llmux serves whatever shape the active entry applies,
           # and /health reports the canonical strategy-tagged entry (e.g.
-          # qwen4-35b-a3b-sr) which is stripped back to the bare variant id.
+          # qwen4-35b-a3b:sr) which is stripped back to the bare variant id.
           # omp reads modelOverrides ONLY from models.yml (a PI_CONFIG_FILES
           # overlay block is ignored), so the HM-managed symlink is atomically
           # replaced by a patched copy (yq-go) on every launch. If /props is
@@ -459,8 +459,8 @@
           props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
           active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
           case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
-          active_model="''${active_model%-sr}"
-          active_model="''${active_model%-mr}"
+          active_model="''${active_model%:sr}"
+          active_model="''${active_model%:mr}"
           live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"
@@ -491,8 +491,8 @@
           props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
           active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
           case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
-          active_model="''${active_model%-sr}"
-          active_model="''${active_model%-mr}"
+          active_model="''${active_model%:sr}"
+          active_model="''${active_model%:mr}"
           live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"

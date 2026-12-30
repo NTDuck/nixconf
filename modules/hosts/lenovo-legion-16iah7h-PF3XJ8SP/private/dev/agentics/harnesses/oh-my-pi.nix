@@ -154,14 +154,14 @@
       # onHomelabSpec). Restored verbatim from fb75273 (2026-09-26), the
       # last live-verified state. 2026-10-12: ollama removed; llmux serves
       # the local engine. 2026-11-11: ids/names synced with the
-      # `llmuxctl list` contract (bonsai2 -> Ternary-Bonsai-2-27B, alphabetical).
+      # `llmux list` contract (bonsai2 -> Ternary-Bonsai-2-27B, alphabetical).
       local = {
         # Consolidated llmux router (port 8092, pooled 3090 backends).
         # Single provider hosting all canonical model variants.
         # 2026-11-21: inkling-2-mini added (all engine, C1x64K).
         # Pooled backend daemons (six single-entry llmuxd-ash-* units,
         # llmuxd-all, llmuxd-muse) serve this one :8092 router; entries
-        # switch on-demand via `llmuxctl use <entry>`.
+        # switch on-demand via `llmux use <entry>`.
         # 2026-11-11: coder390 re-added — reconverted from the official
         # HF BF16 via tools/convert (the old pin was a gguf_blocks_v1
         # artifact; see llmux/default.nix + conversion-assessment.md).
@@ -605,7 +605,7 @@
       # Profile wrappers: ompl (2026-10-30), omprp (2026-11-01,
       # roleplay-optimized) share one body. Dynamically queries the
       # active model from the local llmux daemon (/health .entry, the
-      # authoritative active entry id), falling back to `llmuxctl active`,
+      # authoritative active entry id), falling back to `llmux active`,
       # generates a runtime overlay in
       # $XDG_RUNTIME_DIR/omp/<profile>-active.yml, and sets modelRoles
       # to the active model instead of hardcoding
@@ -625,7 +625,7 @@
           set -euo pipefail
 
           # Fetch /health once: the llmux router reports the canonical active
-          # entry id (.entry, e.g. qwen4-35b-a3b-sr) there; /props does not
+          # entry id (.entry, e.g. qwen4-35b-a3b:sr) there; /props does not
           # reliably expose model_alias (and returns model_not_loaded before
           # load), so it is used only for the live context.
           health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/health 2>/dev/null || true )"
@@ -633,14 +633,14 @@
 
           active_model="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
           if [ -z "$active_model" ] || [ "$active_model" = "nil" ] || [ "$active_model" = "<nil>" ]; then
-            active_model="$( ${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmuxctl --profile /etc/llmux/profile.json active 2>/dev/null || true )"
+            active_model="$( ${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmux --profile /etc/llmux/profile.json active 2>/dev/null || true )"
           fi
           case "$active_model" in
             nil|"<nil>") active_model="" ;;
           esac
           case "$active_model" in
-            *-sr) active_model="''${active_model%-sr}" ;;
-            *-mr) active_model="''${active_model%-mr}" ;;
+            *:sr) active_model="''${active_model%:sr}" ;;
+            *:mr) active_model="''${active_model%:mr}" ;;
           esac
           active_model="''${active_model:-qwen4-35b-a3b}"
 

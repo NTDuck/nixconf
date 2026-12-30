@@ -21,10 +21,11 @@
 #          bonsai+abl, qwen3.8+abl/+loop*, qwen4 base/+abl/+loop/+loop2/+loop4
 #          and muse-glimmer-1.5.
 #
-# SHAPE TABLE: 18 variants x 2 presets = 36 entries; `<variant>-sr` is the
-# single-stream deep-context shape, `<variant>-mr` the 32k high-concurrency
-# shape. Bare variant names resolve to `-sr` (aliases below).
-# Default boot entry is qwen4-35b-a3b-sr (the legacy qwen4 boot
+# SHAPE TABLE: 18 variants x 2 presets = 36 entries; `<variant>:sr` is the
+# single-stream deep-context shape, `<variant>:mr` the 32k high-concurrency
+# shape. Bare variant names resolve to `<variant>:sr` (aliases below).
+# Per-entry shape ladders come from shape-table.json. Default boot entry is
+# qwen4-35b-a3b:sr (the legacy qwen4 boot
 # default). Model weights, adapters, n-gram tables and runtime state live
 # under the per-user llmux root /home/ayin/.llmux (models/, adapters/,
 # ngram/, state/); they are no longer Nix-store derivations or part of the
@@ -230,6 +231,10 @@
         ++ lib.optional abl (flag "lora" "${museUncensoredLora}");
 
       # Shapes: sr = single-stream max context, mr = 32k high concurrency.
+      # Measured shape ladders live in shape-table.json; the sr/mr defaults
+      # above are appended when the table lacks them.
+      shapeTable = builtins.fromJSON (builtins.readFile ./shape-table.json);
+
       variants = [
         {
           id = "bonsai2.5-27b-pq2";
@@ -490,21 +495,86 @@
         }
       ];
 
-      mkEntries = v:
+      shapeKey = s: "${toString s.context}x${toString s.concurrency}";
+
+      shapesFor = v: let
+        tableShapes = shapeTable.${v.id} or [];
+        present = map shapeKey tableShapes;
+        missingDefaults = lib.filter (s: !(lib.elem (shapeKey s) present)) [v.sr v.mr];
+      in
+        map (
+          s:
+            {
+              inherit (s) context concurrency;
+              flags = v.flags s.concurrency;
+            }
+            // lib.optionalAttrs ((s.throughput or "") != "") {
+              inherit (s) throughput;
+            }
+        )
+        (tableShapes ++ missingDefaults);
+
+      hf = repo: "https://huggingface.co/${repo}";
+
+      modelUrls = {
+        "bonsai2.5-27b-pq2" = hf "WaveCut/Ternary-Bonsai-2.5-27B-PQ2_0-NInfer-all";
+        "qwen3.8-27b" = hf "WarlaxZ/Qwen3.8-27B-NInfer-3090";
+        "qwen4-35b-a3b" = hf "WaveCut/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-all";
+        "muse-glimmer-1.5" = hf "WaveCut/Muse-Glimmer-1.5-30B-NVFP4-NInfer-all";
+      };
+
+      adapterRepos = {
+        "bonsai2.5-27b-pq2" = {
+          abl = "AtomicChat/Ternary-Bonsai-2.5-27B-Uncensored-LoRA-GGUF";
+          loop = "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all";
+          loop2 = "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all";
+        };
+        "qwen3.8-27b" = {
+          abl = "mrfakename/Qwen3.8-27B-abliterated";
+          pi = "harness-hub/Qwen3.8-27B-pi-adapted";
+          "think-pi" = "harness-hub/Qwen3.8-27B-think-pi-adapted";
+          loop = "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all";
+          loop2 = "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all";
+          loop4 = "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all";
+        };
+        "qwen4-35b-a3b" = {
+          abl = "WaveCut/Qwen4-35B-A3B-OpenUncensored-LoRA-NInfer-all";
+          loop = "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3";
+          loop2 = "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3";
+          loop4 = "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3";
+        };
+        "muse-glimmer-1.5" = {
+          abl = "WaveCut/Muse-Glimmer-1.5-30B-OpenUncensored-LoRA-NInfer-all";
+        };
+      };
+
+      baseVariant = id: lib.head (lib.splitString "+" id);
+
+      adapterUrlsFor = id:
+        map (token: hf adapterRepos.${baseVariant id}.${token}) (
+          lib.drop 1 (lib.splitString "+" id)
+        );
+
+      mkEntries = v: let
+        shapes = shapesFor v;
+      in
         lib.zipListsWith (suffix: shape: {
-          id = "${v.id}-${suffix}";
+          id = "${v.id}:${suffix}";
           backend =
             if v ? backendFor
             then v.backendFor suffix
             else v.backend;
           model = v.model;
+          model_url = modelUrls.${baseVariant v.id};
+          adapter_urls = adapterUrlsFor v.id;
           inherit (shape) context concurrency;
           flags = v.flags shape.concurrency;
+          inherit shapes;
         }) ["sr" "mr"] [v.sr v.mr];
 
       entries = lib.concatMap mkEntries variants;
 
-      aliases = lib.listToAttrs (map (v: lib.nameValuePair v.id "${v.id}-sr") variants);
+      aliases = lib.listToAttrs (map (v: lib.nameValuePair v.id "${v.id}:sr") variants);
 
       # Boot gate: wait up to 60 s for the eGPU (thunderbolt enumerates after
       # multi-user.target), then confirm every artifact for that backend is
@@ -559,10 +629,13 @@
         gate,
         memoryHigh,
         memoryMax,
+        url,
       }: {
         unit = "llmuxd-${name}.service";
         baseUrl = "http://127.0.0.1:${toString port}";
+        inherit url;
         enable = true;
+        runtimePreset = true;
         execStart = [engineBin];
         args = [
           "--host"
@@ -610,6 +683,7 @@
             gate = gateAsh;
             memoryHigh = "10G";
             memoryMax = "12G";
+            url = "https://github.com/ashalliants/ninfer-3090";
           }))
         ashBackendNames
       );
@@ -636,7 +710,7 @@
           pollIntervalMs = 500;
           probeTimeoutMs = 2000;
           maxBodyBytes = 67108864;
-          defaultEntry = "qwen4-35b-a3b-sr";
+          defaultEntry = "qwen4-35b-a3b:sr";
           restoreOnBoot = true;
           aliases = aliases;
           entries = entries;
@@ -657,6 +731,7 @@
                 gate = gateAll;
                 memoryHigh = "14G";
                 memoryMax = "15G";
+                url = "https://github.com/iamwavecut/ninfer-all";
               };
               muse = mkBackend {
                 name = "muse";
@@ -666,6 +741,7 @@
                 gate = gateMuse;
                 memoryHigh = "14G";
                 memoryMax = "15G";
+                url = "https://github.com/iamwavecut/ninfer-all";
               };
             };
         };
