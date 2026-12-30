@@ -301,7 +301,7 @@
             serviceConfig =
               {
                 Type = "simple";
-                ExecStart = lib.escapeShellArgs ([engine.engineBin] ++ engine.extraArgs ++ (lib.optional engine.preset ["--models-preset" "${stateDir}/presets/${name}.ini"]));
+                ExecStart = lib.escapeShellArgs ([engine.engineBin] ++ engine.extraArgs ++ lib.optionals engine.preset ["--models-preset" "${stateDir}/presets/${name}.ini"]);
                 ExecCondition = engine.gate;
                 WorkingDirectory = engine.workingDir;
                 User = "ayin";
