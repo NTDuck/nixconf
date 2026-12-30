@@ -152,9 +152,9 @@
     # Inference control plane + multiplexer replacing the legacy per-model
     # service stack/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
-    # Rev-pinned; 3855e1b keeps author/model together in list wrapping on top of
-    # d9dbf7a's status/ps, sw alias, completion, and hyperlink rendering.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=3855e1babdf0efe038cd883e7b1a8dfc260f8e9f";
+    # Rev-pinned; 040892f aligns list columns by character width on top of
+    # 3855e1b's author/model wrapping and d9dbf7a's CLI rendering.
+    llmux.url = "git+https://gitlab.com/528491/llmux?rev=040892f52f5581d66b075f717de899874e376d9e";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
