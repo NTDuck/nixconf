@@ -87,7 +87,7 @@
             name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop 2)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 65536;
+            contextWindow = 262144;
             maxTokens = 32768;
           }
           {
@@ -119,7 +119,7 @@
             name = "Qwen3.8-27B (Harness Hub Think-Pi LoRA)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 65536;
+            contextWindow = 131072;
             maxTokens = 32768;
           }
           {
@@ -135,7 +135,7 @@
             name = "Qwen3.8-27B (Loop 2)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 65536;
+            contextWindow = 131072;
             maxTokens = 32768;
           }
           {
@@ -143,7 +143,7 @@
             name = "Qwen3.8-27B (Loop 4)";
             reasoning = true;
             input = ["text" "image"];
-            contextWindow = 65536;
+            contextWindow = 131072;
             maxTokens = 32768;
           }
           {
@@ -151,7 +151,7 @@
             name = "Qwen4-35B-A3B-UD-IQ4_XS";
             reasoning = true;
             input = ["text"];
-            contextWindow = 131072;
+            contextWindow = 262144;
             maxTokens = 65536;
           }
           {
@@ -159,7 +159,7 @@
             name = "Qwen4-35B-A3B-UD-IQ4_XS (OpenUncensored)";
             reasoning = true;
             input = ["text"];
-            contextWindow = 65536;
+            contextWindow = 131072;
             maxTokens = 32768;
           }
           {
@@ -167,7 +167,7 @@
             name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 3)";
             reasoning = true;
             input = ["text"];
-            contextWindow = 65536;
+            contextWindow = 262144;
             maxTokens = 32768;
           }
           {
@@ -175,7 +175,7 @@
             name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 2)";
             reasoning = true;
             input = ["text"];
-            contextWindow = 65536;
+            contextWindow = 131072;
             maxTokens = 32768;
           }
           {
@@ -191,7 +191,7 @@
             name = "Muse Glimmer 1.5 30B NVFP4";
             reasoning = true;
             input = ["text"];
-            contextWindow = 131072;
+            contextWindow = 262144;
             maxTokens = 32768;
           }
           {
@@ -199,7 +199,7 @@
             name = "Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)";
             reasoning = true;
             input = ["text"];
-            contextWindow = 131072;
+            contextWindow = 262144;
             maxTokens = 32768;
           }
         ];
@@ -377,6 +377,61 @@
       # isolated inside the ompl profile. Shared derivation — one copy,
       # see packages/omp/pi-reasonix.nix.
       reasonixPkg = import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;};
+
+      # Shared ompl/omprp shell alias body. Reads the remote Legion llmux
+      # /health entry (canonical `:sr`/`:mr`, with legacy `-sr`/`-mr`
+      # compatibility), validates the bare model against models.yml, derives
+      # the live context from /props (falling back to 32768 for mr entries),
+      # and patches the profile models.yml + model role overlay per launch.
+      mkProfileAlias = profile:
+        lib.removeSuffix "\n" ''
+          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/health 2>/dev/null || true )"
+          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
+          active_entry="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
+          case "$active_entry" in ""|nil|null|"<nil>") active_entry="" ;; esac
+          active_model="$active_entry"
+          mode=""
+          case "$active_model" in
+            *:sr) mode="sr"; active_model="''${active_model%:sr}" ;;
+            *:mr) mode="mr"; active_model="''${active_model%:mr}" ;;
+            *-sr) mode="sr"; active_model="''${active_model%-sr}" ;;
+            *-mr) mode="mr"; active_model="''${active_model%-mr}" ;;
+          esac
+          models_yml="$HOME/.omp/profiles/${profile}/agent/models.yml"
+          models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
+          model_known=0
+          if [ -n "$active_model" ] && [ -r "$models_src" ]; then
+            known_models="$( ${pkgs.yq-go}/bin/yq -r '.providers.llmux.models[].id' "$models_src" 2>/dev/null || true )"
+            if printf '%s\n' "$known_models" | ${pkgs.gnugrep}/bin/grep -Fx -- "$active_model" >/dev/null 2>&1; then
+              model_known=1
+            fi
+          fi
+          if [ "$model_known" -ne 1 ]; then
+            active_model="qwen4-35b-a3b"
+            mode="sr"
+          fi
+          live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          if [ -z "$live_ctx" ] && [ "$mode" = "mr" ]; then
+            live_ctx=32768
+          fi
+          runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
+          mkdir -p "$runtime_dir"
+          active_overlay="$runtime_dir/${profile}-active.yml"
+          {
+            echo "modelRoles:"
+            for role in default smol slow vision plan commit task advisor judge; do
+              echo "  $role: llmux/$active_model:high"
+            done
+          } > "$active_overlay"
+          if [ -n "$live_ctx" ] && [ -r "$models_src" ]; then
+            cp "$models_src" "''${models_yml}.tmp"
+            chmod +w "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            mv "''${models_yml}.tmp" "$models_yml"
+          fi
+          PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/${profile}.yml:$active_overlay" \
+          ${ompBinPath}/bin/omp --profile ${profile}
+        '';
     in {
       # force = true (2026-10-16): self-heal over any pre-existing unmanaged
       # models.yml on disk (e.g. manual symlinks) so HM activation does not fail.
@@ -439,81 +494,8 @@
           ${ompBinPath}/bin/omp
         '');
 
-        ompl = lib.removeSuffix "\n" ''
-          # Active model alias comes from the legion llmux /health response
-          # `.entry` (canonical entry id, or null); the engine /props does not
-          # reliably expose model_alias. Live served context still comes from
-          # /props `.default_generation_settings.n_ctx`. Both are fetched once
-          # per launch (2026-11-14 user fix for ctx, 2026-12-29 llmux
-          # migration for the alias): models.yml pins contextWindow=262144 per
-          # model, but llmux serves whatever shape the active entry applies,
-          # and /health reports the canonical strategy-tagged entry (e.g.
-          # qwen4-35b-a3b:sr) which is stripped back to the bare variant id.
-          # omp reads modelOverrides ONLY from models.yml (a PI_CONFIG_FILES
-          # overlay block is ignored), so the HM-managed symlink is atomically
-          # replaced by a patched copy (yq-go) on every launch. If /props is
-          # unreachable the file is left untouched, the 262k pin stands, and
-          # if /health is unreachable or reports null/empty the active model
-          # falls back to qwen4-35b-a3b.
-          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/health 2>/dev/null || true )"
-          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
-          active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
-          case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
-          active_model="''${active_model%:sr}"
-          active_model="''${active_model%:mr}"
-          live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
-          runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
-          mkdir -p "$runtime_dir"
-          active_overlay="$runtime_dir/ompl-active.yml"
-          {
-            echo "modelRoles:"
-            for role in default smol slow vision plan commit task advisor judge; do
-              echo "  $role: llmux/$active_model:high"
-            done
-          } > "$active_overlay"
-          if [ -n "$live_ctx" ]; then
-            models_yml="$HOME/.omp/profiles/ompl/agent/models.yml"
-            models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
-            cp "$models_src" "''${models_yml}.tmp"
-            chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
-            mv "''${models_yml}.tmp" "$models_yml"
-          fi
-          PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/ompl.yml:$active_overlay" \
-          ${ompBinPath}/bin/omp --profile ompl
-        '';
-
-        omprp = lib.removeSuffix "\n" ''
-          # Active model alias comes from /health `.entry`; live served context
-          # still comes from /props `.default_generation_settings.n_ctx` — see
-          # the ompl alias comment above for the full rationale and fallbacks.
-          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/health 2>/dev/null || true )"
-          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://lenovo-legion-16iah7h-pf3xj8sp:8092/props 2>/dev/null || true )"
-          active_model="$(printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
-          case "$active_model" in ""|null|"<nil>") active_model="qwen4-35b-a3b" ;; esac
-          active_model="''${active_model%:sr}"
-          active_model="''${active_model%:mr}"
-          live_ctx="$(printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
-          runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
-          mkdir -p "$runtime_dir"
-          active_overlay="$runtime_dir/omprp-active.yml"
-          {
-            echo "modelRoles:"
-            for role in default smol slow vision plan commit task advisor judge; do
-              echo "  $role: llmux/$active_model:high"
-            done
-          } > "$active_overlay"
-          if [ -n "$live_ctx" ]; then
-            models_yml="$HOME/.omp/profiles/omprp/agent/models.yml"
-            models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
-            cp "$models_src" "''${models_yml}.tmp"
-            chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
-            mv "''${models_yml}.tmp" "$models_yml"
-          fi
-          PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/omprp.yml:$active_overlay" \
-          ${ompBinPath}/bin/omp --profile omprp
-        '';
+        ompl = mkProfileAlias "ompl";
+        omprp = mkProfileAlias "omprp";
       };
     };
   };
