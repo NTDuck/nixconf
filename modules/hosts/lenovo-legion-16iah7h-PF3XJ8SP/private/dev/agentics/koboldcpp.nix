@@ -44,6 +44,7 @@
       koboldcppPort = 5001;
       modelsDir = "/var/lib/koboldcpp/models";
       llmux = "${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmux";
+      llmuxProfile = ./llmux/profile.json;
 
       # Upstream GitHub release binary (v1.127.1).
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
@@ -289,12 +290,12 @@
               entry="$( ${pkgs.coreutils}/bin/cat /home/ayin/.llmux/state/active-entry )"
               if [ -s /home/ayin/.llmux/state/active-shape ]; then
                 shape="$( ${pkgs.coreutils}/bin/cat /home/ayin/.llmux/state/active-shape )"
-                ${llmux} --profile /etc/llmux/profile.json switch "$entry" "$shape" || true
+                ${llmux} --profile ${llmuxProfile} switch "$entry" "$shape" || true
               else
-                ${llmux} --profile /etc/llmux/profile.json switch "$entry" || true
+                ${llmux} --profile ${llmuxProfile} switch "$entry" || true
               fi
             else
-              ${llmux} --profile /etc/llmux/profile.json switch qwen4-35b-a3b:sr || true
+              ${llmux} --profile ${llmuxProfile} switch qwen4-35b-a3b:sr || true
             fi
             echo "llmux restored on the 3090; koboldcpp stopped."
           '')
