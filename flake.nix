@@ -152,9 +152,8 @@
     # Inference control plane + multiplexer replacing the legacy per-model
     # service stack/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
-    # Rev-pinned; dda3966 adds the per-user ~/.llmux storage resolver and
-    # refreshed measured fixtures on top of the health/default-entry CLI work.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=dda3966c71d59c7726ebab1488a855be77d545d1";
+    # Rev-pinned; ed8f147 fixes the llmux-restore/llmuxd ordering cycle on switch.
+    llmux.url = "git+https://gitlab.com/528491/llmux?rev=ed8f147ac64d0e0e3a9720583c73faff5c6c0a44";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
