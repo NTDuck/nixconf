@@ -431,6 +431,7 @@
           "llmux/qwen4-35b-a3b+loop4"
           "llmux/muse-glimmer-1.5"
           "llmux/muse-glimmer-1.5+abl"
+          "llmux/minicpm-o-5.5"
         ];
         disabledProviders = [
           # implicit keyless local probes

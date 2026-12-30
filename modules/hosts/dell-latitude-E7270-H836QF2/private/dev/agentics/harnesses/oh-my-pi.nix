@@ -202,6 +202,14 @@
             contextWindow = 262144;
             maxTokens = 32768;
           }
+          {
+            id = "minicpm-o-5.5";
+            name = "MiniCPM-o 5.5 Q3_K_M (text+vision)";
+            reasoning = true;
+            input = ["text" "image"];
+            contextWindow = 262144;
+            maxTokens = 32768;
+          }
         ];
       };
 
@@ -271,6 +279,7 @@
           "llmux/qwen4-35b-a3b+loop4"
           "llmux/muse-glimmer-1.5"
           "llmux/muse-glimmer-1.5+abl"
+          "llmux/minicpm-o-5.5"
         ];
         disabledProviders = [
           # implicit keyless local probes
