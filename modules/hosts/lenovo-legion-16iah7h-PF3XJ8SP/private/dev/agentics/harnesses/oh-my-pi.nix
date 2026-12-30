@@ -161,7 +161,7 @@
         # 2026-11-21: inkling-2-mini added (all engine, C1x64K).
         # Pooled backend daemons (six single-entry llmuxd-ash-* units,
         # llmuxd-all, llmuxd-muse) serve this one :8092 router; entries
-        # switch on-demand via `llmux use <entry>`.
+        # switch on-demand via `llmux switch <entry>`.
         # 2026-11-11: coder390 re-added — reconverted from the official
         # HF BF16 via tools/convert (the old pin was a gguf_blocks_v1
         # artifact; see llmux/default.nix + conversion-assessment.md).
@@ -605,8 +605,8 @@
       # Profile wrappers: ompl (2026-10-30), omprp (2026-11-01,
       # roleplay-optimized) share one body. Dynamically queries the
       # active model from the local llmux daemon (/health .entry, the
-      # authoritative active entry id), falling back to `llmux active`,
-      # generates a runtime overlay in
+      # authoritative active entry id), falling back to the persisted state
+      # file, generates a runtime overlay in
       # $XDG_RUNTIME_DIR/omp/<profile>-active.yml, and sets modelRoles
       # to the active model instead of hardcoding
       # Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP.
@@ -633,7 +633,7 @@
 
           active_model="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
           if [ -z "$active_model" ] || [ "$active_model" = "nil" ] || [ "$active_model" = "<nil>" ]; then
-            active_model="$( ${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmux --profile /etc/llmux/profile.json active 2>/dev/null || true )"
+            active_model="$( ${pkgs.coreutils}/bin/cat /home/ayin/.llmux/state/active-entry 2>/dev/null || true )"
           fi
           case "$active_model" in
             nil|"<nil>") active_model="" ;;

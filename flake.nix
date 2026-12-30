@@ -152,9 +152,9 @@
     # Inference control plane + multiplexer replacing the legacy per-model
     # service stack/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
-    # Rev-pinned; 1618b97 renames CLI to llmux, adds colon entry IDs and
-    # multi-context shape switching/completions.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=1618b9775be44163ea87547336811ac91ce8a56c";
+    # Rev-pinned; 8ad6db7 limits public CLI commands to list/ls, switch, stop,
+    # and help, with hidden completion and NixOS preset helpers.
+    llmux.url = "git+https://gitlab.com/528491/llmux?rev=8ad6db78810aa5205f28af45bc2b0398469758a4";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
