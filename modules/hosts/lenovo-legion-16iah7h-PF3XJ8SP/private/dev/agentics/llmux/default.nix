@@ -45,7 +45,7 @@
     }: let
       llmuxPkg = inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      profileFile = ./profile.json;
+      profileFile = "${inputs.self}/modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/llmux/profile.json";
       profile = builtins.fromJSON (builtins.readFile profileFile);
 
       engineForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;

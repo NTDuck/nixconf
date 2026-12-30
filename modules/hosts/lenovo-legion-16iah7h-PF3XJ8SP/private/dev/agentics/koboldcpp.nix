@@ -44,7 +44,7 @@
       koboldcppPort = 5001;
       modelsDir = "/var/lib/koboldcpp/models";
       llmux = "${inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/llmux";
-      llmuxProfile = ./llmux/profile.json;
+      llmuxProfile = "${inputs.self}/modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/llmux/profile.json";
 
       # Upstream GitHub release binary (v1.127.1).
       # Pinned release asset with embedded CUDA 12 / cuBLAS.
