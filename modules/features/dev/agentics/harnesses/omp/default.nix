@@ -1,6 +1,6 @@
 # oh-my-pi (omp) — common harness aspect. Installed on both hosts:
 #   - legion: full client, cloud providers via agenix secrets (+ local
-#     ninfer in the homelab spec, see the host-private aspect).
+#     llmux in the homelab spec, see the host-private aspect).
 #   - dell: thin client; models.yml only in the remote specialisation
 #     (host-private aspect), no agenix identity.
 #

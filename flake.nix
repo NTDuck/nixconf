@@ -149,8 +149,8 @@
     # 2026-12-16 ENGINE BUMP: v0.27.0-rtx3090 release commit 79e9392c (adds qwen38-27b-qad).
     ninfer-3090.url = "github:ashalliants/ninfer-3090/79e9392c51cbb23aafb0eff177e10aaecf0444ea";
 
-    # Inference control plane + multiplexer replacing the in-tree ninfer
-    # per-model units/CLI. Private GitLab repo: git+https uses the configured
+    # Inference control plane + multiplexer replacing the legacy per-model
+    # service stack/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
     # Rev-pinned; dda3966 adds the per-user ~/.llmux storage resolver and
     # refreshed measured fixtures on top of the health/default-entry CLI work.

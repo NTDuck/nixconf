@@ -10,8 +10,8 @@
 # specialisation gate); the 4e3be54 alias (5-secret export) and cloud
 # providers are kept verbatim.
 #
-# 2026-10-12: ollama removed entirely (user request — ninfer is the
-# sole local engine). The local attrset now only carries ninfer.
+# 2026-10-12: ollama removed entirely (user request — llmux is the
+# sole local service/router). The local attrset now only carries llmux.
 {
   den,
   inputs,
@@ -41,11 +41,11 @@
       # does NOT support top-level `options` (it wraps values in aspect
       # objects, so `den.aspects.X.port` returns an aspect object, not
       # the raw value), so the port is duplicated here as a let-binding
-      # and referenced via `toString ninferPort` in the provider block.
+      # and referenced via `toString llmuxPort` in the provider block.
       # MUST match `llmuxPort` in ../llmux/default.nix.
-      ninferPort = 8092;
+      llmuxPort = 8092;
       # 3090 gating (2026-09-21, 3090 specialisation pattern): the local
-      # ninfer provider exists ONLY inside the homelab
+      # llmux provider exists ONLY inside the homelab
       # specialisation — the llmux router/backends are gated there too
       # (../llmux/default.nix). osConfig.isSpecialisation is mkOverride-0
       # true inside spec evals (nixos/modules/system/activation/
@@ -152,21 +152,21 @@
 
       # 3090-coupled local providers — homelab spec only (see
       # onHomelabSpec). Restored verbatim from fb75273 (2026-09-26), the
-      # last live-verified state. 2026-10-12: ollama removed; ninfer
-      # is the sole local engine. 2026-11-11: ids/names synced with the
-      # `ninfer list` contract (bonsai2 -> Ternary-Bonsai-2-27B, alphabetical).
+      # last live-verified state. 2026-10-12: ollama removed; llmux serves
+      # the local engine. 2026-11-11: ids/names synced with the
+      # `llmuxctl list` contract (bonsai2 -> Ternary-Bonsai-2-27B, alphabetical).
       local = {
         # Consolidated llmux router (port 8092, pooled 3090 backends).
         # Single provider hosting all canonical model variants.
-        # 2026-11-21: inkling-2-mini added (ninfer-all engine, C1x64K).
+        # 2026-11-21: inkling-2-mini added (all engine, C1x64K).
         # Pooled backend daemons (six single-entry llmuxd-ash-* units,
         # llmuxd-all, llmuxd-muse) serve this one :8092 router; entries
         # switch on-demand via `llmuxctl use <entry>`.
         # 2026-11-11: coder390 re-added — reconverted from the official
         # HF BF16 via tools/convert (the old pin was a gguf_blocks_v1
         # artifact; see llmux/default.nix + conversion-assessment.md).
-        ninfer = {
-          baseUrl = "http://127.0.0.1:${toString ninferPort}/v1";
+        llmux = {
+          baseUrl = "http://127.0.0.1:${toString llmuxPort}/v1";
           api = "openai-completions";
           auth = "none";
 
@@ -358,8 +358,8 @@
       #
       # models.yml resolves from the ACTIVE agent dir, so the profile
       # needs its own qwen-only models.yml (omplModels below) — the
-      # shared ~/.omp/agent/models.yml (cloud + ninfer) is NOT
-      # visible to it. Without a profile-local file the ninfer
+      # shared ~/.omp/agent/models.yml (cloud + llmux) is NOT
+      # visible to it. Without a profile-local file the llmux
       # selector is unresolvable and the harness SILENTLY degrades to a
       # cloud model: reproduced 2026-10-11, a profile launch with no
       # models.yml routed to openrouter and died 402 "requires more
@@ -401,36 +401,36 @@
       # + engine logs 2026-10-11).
       omplOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b+pi:high";
-          slow = "ninfer/qwen3.8-27b+pi:high";
-          vision = "ninfer/qwen3.8-27b+pi:high";
-          plan = "ninfer/qwen3.8-27b+pi:high";
-          commit = "ninfer/qwen3.8-27b+pi:high";
-          task = "ninfer/qwen3.8-27b+pi:high";
-          advisor = "ninfer/qwen3.8-27b+pi:high";
-          judge = "ninfer/qwen3.8-27b+pi:high";
+          default = "llmux/qwen4-35b-a3b:high";
+          smol = "llmux/qwen3.8-27b+pi:high";
+          slow = "llmux/qwen3.8-27b+pi:high";
+          vision = "llmux/qwen3.8-27b+pi:high";
+          plan = "llmux/qwen3.8-27b+pi:high";
+          commit = "llmux/qwen3.8-27b+pi:high";
+          task = "llmux/qwen3.8-27b+pi:high";
+          advisor = "llmux/qwen3.8-27b+pi:high";
+          judge = "llmux/qwen3.8-27b+pi:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2+abl"
-          "ninfer/bonsai2.5-27b-pq2+loop"
-          "ninfer/bonsai2.5-27b-pq2+loop2"
-          "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b+abl"
-          "ninfer/qwen3.8-27b+pi"
-          "ninfer/qwen3.8-27b+think-pi"
-          "ninfer/qwen3.8-27b+loop"
-          "ninfer/qwen3.8-27b+loop2"
-          "ninfer/qwen3.8-27b+loop4"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b+abl"
-          "ninfer/qwen4-35b-a3b+loop"
-          "ninfer/qwen4-35b-a3b+loop2"
-          "ninfer/qwen4-35b-a3b+loop4"
-          "ninfer/muse-glimmer-1.5"
-          "ninfer/muse-glimmer-1.5+abl"
+          "llmux/bonsai2.5-27b-pq2"
+          "llmux/bonsai2.5-27b-pq2+abl"
+          "llmux/bonsai2.5-27b-pq2+loop"
+          "llmux/bonsai2.5-27b-pq2+loop2"
+          "llmux/qwen3.8-27b"
+          "llmux/qwen3.8-27b+abl"
+          "llmux/qwen3.8-27b+pi"
+          "llmux/qwen3.8-27b+think-pi"
+          "llmux/qwen3.8-27b+loop"
+          "llmux/qwen3.8-27b+loop2"
+          "llmux/qwen3.8-27b+loop4"
+          "llmux/qwen4-35b-a3b"
+          "llmux/qwen4-35b-a3b+abl"
+          "llmux/qwen4-35b-a3b+loop"
+          "llmux/qwen4-35b-a3b+loop2"
+          "llmux/qwen4-35b-a3b+loop4"
+          "llmux/muse-glimmer-1.5"
+          "llmux/muse-glimmer-1.5+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -466,19 +466,19 @@
         # the key no longer does anything, so it is removed entirely.
       };
 
-      # Profile-local qwen-only models.yml. Reuses local.ninfer
+      # Profile-local qwen-only models.yml. Reuses local.llmux
       # (single source of the provider block). On the default
-      # generation the ninfer port is simply down and ompl fails
+      # generation the llmux port is simply down and ompl fails
       # loudly — as designed, same as service gating the
       # shared provider.
       omplModels = {
         providers = {
-          ninfer = local.ninfer;
+          llmux = local.llmux;
         };
       };
 
       # `omprp` = roleplaying harness (2026-11-01): runs under `--profile omprp`
-      # (~/.omp/profiles/omprp/agent) wired to the active ninfer model.
+      # (~/.omp/profiles/omprp/agent) wired to the active llmux model.
       # Unlike ompl (stateless coding scratchpad), omprp is tuned for
       # roleplay and creative prose:
       #   hideThinkingBlock: true      - suppress reasoning/thinking logs in output
@@ -489,36 +489,36 @@
       #   git.enabled: false           - suppress git branch/status checks and UI indicators
       omprpOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b+abl:high";
-          slow = "ninfer/qwen3.8-27b+abl:high";
-          vision = "ninfer/qwen3.8-27b+abl:high";
-          plan = "ninfer/qwen3.8-27b+abl:high";
-          commit = "ninfer/qwen3.8-27b+abl:high";
-          task = "ninfer/qwen3.8-27b+abl:high";
-          advisor = "ninfer/qwen3.8-27b+abl:high";
-          judge = "ninfer/qwen3.8-27b+abl:high";
+          default = "llmux/qwen4-35b-a3b:high";
+          smol = "llmux/qwen3.8-27b+abl:high";
+          slow = "llmux/qwen3.8-27b+abl:high";
+          vision = "llmux/qwen3.8-27b+abl:high";
+          plan = "llmux/qwen3.8-27b+abl:high";
+          commit = "llmux/qwen3.8-27b+abl:high";
+          task = "llmux/qwen3.8-27b+abl:high";
+          advisor = "llmux/qwen3.8-27b+abl:high";
+          judge = "llmux/qwen3.8-27b+abl:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2+abl"
-          "ninfer/bonsai2.5-27b-pq2+loop"
-          "ninfer/bonsai2.5-27b-pq2+loop2"
-          "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b+abl"
-          "ninfer/qwen3.8-27b+pi"
-          "ninfer/qwen3.8-27b+think-pi"
-          "ninfer/qwen3.8-27b+loop"
-          "ninfer/qwen3.8-27b+loop2"
-          "ninfer/qwen3.8-27b+loop4"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b+abl"
-          "ninfer/qwen4-35b-a3b+loop"
-          "ninfer/qwen4-35b-a3b+loop2"
-          "ninfer/qwen4-35b-a3b+loop4"
-          "ninfer/muse-glimmer-1.5"
-          "ninfer/muse-glimmer-1.5+abl"
+          "llmux/bonsai2.5-27b-pq2"
+          "llmux/bonsai2.5-27b-pq2+abl"
+          "llmux/bonsai2.5-27b-pq2+loop"
+          "llmux/bonsai2.5-27b-pq2+loop2"
+          "llmux/qwen3.8-27b"
+          "llmux/qwen3.8-27b+abl"
+          "llmux/qwen3.8-27b+pi"
+          "llmux/qwen3.8-27b+think-pi"
+          "llmux/qwen3.8-27b+loop"
+          "llmux/qwen3.8-27b+loop2"
+          "llmux/qwen3.8-27b+loop4"
+          "llmux/qwen4-35b-a3b"
+          "llmux/qwen4-35b-a3b+abl"
+          "llmux/qwen4-35b-a3b+loop"
+          "llmux/qwen4-35b-a3b+loop2"
+          "llmux/qwen4-35b-a3b+loop4"
+          "llmux/muse-glimmer-1.5"
+          "llmux/muse-glimmer-1.5+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -628,8 +628,8 @@
           # entry id (.entry, e.g. qwen4-35b-a3b-sr) there; /props does not
           # reliably expose model_alias (and returns model_not_loaded before
           # load), so it is used only for the live context.
-          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/health 2>/dev/null || true )"
-          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString ninferPort}/props 2>/dev/null || true )"
+          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/health 2>/dev/null || true )"
+          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/props 2>/dev/null || true )"
 
           active_model="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
           if [ -z "$active_model" ] || [ "$active_model" = "nil" ] || [ "$active_model" = "<nil>" ]; then
@@ -653,7 +653,7 @@
           {
             echo "modelRoles:"
             for role in default smol slow vision plan commit task advisor judge; do
-              echo "  $role: ninfer/$active_model:high"
+              echo "  $role: llmux/$active_model:high"
             done
           } > "$active_overlay"
 
@@ -662,7 +662,7 @@
             models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
             cp "$models_src" "''${models_yml}.tmp"
             chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
             mv "''${models_yml}.tmp" "$models_yml"
           fi
 

@@ -33,7 +33,7 @@
         };
 
         extraOptions = [
-          # Allow reaching host-side inference servers (e.g. llama-cpp/ninfer)
+          # Allow reaching host-side inference servers (e.g. llama-cpp/llmux)
           # from inside the container via host.docker.internal.
           "--add-host=host.docker.internal:host-gateway"
         ];

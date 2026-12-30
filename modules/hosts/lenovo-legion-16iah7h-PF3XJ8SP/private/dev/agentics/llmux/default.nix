@@ -1,10 +1,10 @@
-# llmux (RTX 3090 engines) — replacement for the per-model ninfer systemd units.
+# llmux (RTX 3090 engines) — controller and backend units for local models.
 #
-# 2026-12-29: the old one-unit-per-variant ninfer stack (bash CLI, per-unit
+# 2026-12-29: the legacy one-unit-per-variant stack (bash CLI, per-unit
 # EnvironmentFile shape overrides, polkit rule, restore unit) is replaced by
-# llmux + three pooled backend daemons (llmuxd-<backend>.service). llmux
-# owns state dir, polkit and boot restore; this module only supplies the
-# artifact derivations, entries/flags, and the backends.
+# llmux + backend daemons (llmuxd-<backend>.service). llmux owns state dir,
+# polkit and boot restore; this module supplies artifact paths, entries/flags,
+# and the backends.
 #
 # BACKEND SPLIT (one daemon per engine distribution, so the per-variant
 # sets keep their benchmarked binaries):
@@ -24,10 +24,12 @@
 # SHAPE TABLE: 18 variants x 2 presets = 36 entries; `<variant>-sr` is the
 # single-stream deep-context shape, `<variant>-mr` the 32k high-concurrency
 # shape. Bare variant names resolve to `-sr` (aliases below).
-# Default boot entry is qwen4-35b-a3b-sr (the old ninfer-qwen4-a3b boot
-# default). Engine versions/gates carry over from the ninfer module; the
-# models are store paths whose hashes are verified at build time, so the
-# boot gates only wait for the eGPU and check existence (no runtime sha256).
+# Default boot entry is qwen4-35b-a3b-sr (the legacy qwen4 boot
+# default). Model weights, adapters, n-gram tables and runtime state live
+# under the per-user llmux root /home/ayin/.llmux (models/, adapters/,
+# ngram/, state/); they are no longer Nix-store derivations or part of the
+# system closure. Engine binaries still come from their pinned Nix packages.
+# Gates only wait for the eGPU and check home-file existence (no runtime hash).
 {
   den,
   inputs,
@@ -39,106 +41,76 @@
       lib,
       ...
     }: let
-      ninferForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      engineForkPkg = inputs.ninfer-3090.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      ninferQwen38Model = pkgs.fetchurl {
-        url = "https://huggingface.co/WarlaxZ/Qwen3.8-27B-NInfer-3090/resolve/d47f2732d369acaec76dc44228f67c72b081df2f/qwen3_8_27b.ninfer";
-        hash = "sha256-fyoAhqBx7pMsZhBuFVLRGKhc/sjd7xPGelTNZKuzlwY=";
-        curlOptsList = ["--http1.1"];
-      };
-
-      # ninfer-all 2026-12-16.6 (single-part cuda13.4 package, SHA256SUMS
-      # checked at extraction; see the replaced ninfer module for the
-      # release-churn history).
-      ninferAllTarball = pkgs.fetchurl {
+      # all backend engine 2026-12-16.6 (single-part cuda13.4 package,
+      # SHA256SUMS checked at extraction).
+      engineAllTarball = pkgs.fetchurl {
         url = "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-16.6/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-fd19e003b37b.tar.zst.001";
         hash = "sha256-5DtTtedCv1YXpBJ3VzaqsXb7J1N8/e6x5TQR1Mt7kaQ=";
       };
 
-      ninferRootAll =
+      engineAllRoot =
         pkgs.runCommand "ninfer-all-cuda13.4-fd19e003b37b" {
           nativeBuildInputs = [pkgs.zstd];
         } ''
-          tar --zstd -xf ${ninferAllTarball}
+          tar --zstd -xf ${engineAllTarball}
           d=''$(ls -d ninfer-linux-x64-cuda13.4-* | head -1)
           cd "''$d"
           sha256sum -c SHA256SUMS.txt --quiet
           cp -r . $out/
           test -x $out/ninfer-serve || { ls -la $out; exit 1; }
-          mkdir -p $out/models
-          ln -s ${ninferBonsai25Pq2Model} $out/models/Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer
-          ln -s ${ninferBonsaiLoopAdapter} $out/models/Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer
-          ln -s ${ninferQwen4NgramBF16} $out/models/Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer
-          ln -s ${ninferQwen4Iq4xsModel} $out/models/Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer
-          ln -s ${ninferQwen4LoopAdapter} $out/models/Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer
         '';
 
       # Muse v4 / OpenUncensored direction adapters need a newer runtime.
       engineVersionMuse = "2026-12-21.6";
-      ninferMuseTarball = pkgs.fetchurl {
+      engineMuseTarball = pkgs.fetchurl {
         url = "https://github.com/iamwavecut/ninfer-all/releases/download/${engineVersionMuse}/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-babf34efadc3.tar.zst.001";
         hash = "sha256-KKwmmYVaYHEog1eZ6lQZmy8VWtEqY/fsBGPcnXv+hEM=";
       };
-      ninferRootMuse =
+      engineMuseRoot =
         pkgs.runCommand "ninfer-all-muse-${engineVersionMuse}" {
           nativeBuildInputs = [pkgs.zstd];
         } ''
           mkdir -p "$out"
-          tar --zstd -xf ${ninferMuseTarball} -C "$out" --strip-components=1
+          tar --zstd -xf ${engineMuseTarball} -C "$out" --strip-components=1
           cd "$out"
           sha256sum -c SHA256SUMS.txt --quiet
           test -x ninfer-serve
         '';
 
-      fetchHf = repo: rev: file: hash:
-        pkgs.fetchurl {
-          url = "https://huggingface.co/${repo}/resolve/${rev}/${file}";
-          inherit hash;
-          curlOptsList = ["--http1.1"];
-        };
-
-      # Base checkpoints + runtime adapters (pinned as in the ninfer module).
-      ninferBonsai25Pq2Model = fetchHf "WaveCut/Ternary-Bonsai-2.5-27B-PQ2_0-NInfer-all" "fae3159c6985" "Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer" "sha256-R27SHrTAqZ/uSR7/ERJX0AUUGIw+MEp7H+9/1ZQdxrc=";
-      ninferBonsaiLoopAdapter = fetchHf "WaveCut/Looped-Qwen3.8-27B-Adapter-NInfer-all" "6a8e8efd080a" "Looped-Qwen3.8-27B-v3.1.2-adapter-ninfer-v3.ninfer" "sha256-iguJF1mtoZrgsYax5/zqxyxi6cypH8AcM817qMFQuBo=";
-
-      atomicBonsai25Lora = fetchHf "AtomicChat/Ternary-Bonsai-2.5-27B-Uncensored-LoRA-GGUF" "26f8baddc1862c7387abb63ac9db33afecc273a4" "Ternary-Bonsai-2.5-27B-Uncensored-LoRA.gguf" "sha256-BXOgT6df+/ciguXP8TrpWwX+ZZi2U9KWxgB8/9uCQw0=";
-      mrfakenameQwen38Lora = fetchHf "mrfakename/Qwen3.8-27B-abliterated" "e571f9ca4cf45471319e60bc7634126fd1b603e6" "abliteration-lora.gguf" "sha256-W/70i7HB5HVTwh9Ipxkv0NWQhcMIRsDCHg6jC8v7opk=";
-      piQwen38Config = fetchHf "harness-hub/Qwen3.8-27B-pi-adapted" "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7" "adapter_config.json" "sha256-vwRs4X6c+wZRsfZPDRz50xLBQKqvA8Loo6NehGzTB9s=";
-      piQwen38Weights = fetchHf "harness-hub/Qwen3.8-27B-pi-adapted" "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7" "adapter_model.safetensors" "sha256-hpsqCJiCwNrEaDmT8RCBvXDtwwsyxkqYjGiNasJreSo=";
-      piQwen38LoraDir = pkgs.runCommand "qwen3.8-27b-pi-lora" {} ''
-        mkdir -p $out
-        ln -s ${piQwen38Config} $out/adapter_config.json
-        ln -s ${piQwen38Weights} $out/adapter_model.safetensors
-      '';
-      thinkPiQwen38Config = fetchHf "harness-hub/Qwen3.8-27B-think-pi-adapted" "1bf7759c39831f13b21a0801d72bbd4b10cdb43b" "adapter_config.json" "sha256-YBMIqaMkx9lmTWx2+FWN0R9lxhE8FcwPpF+3tVROQ1c=";
-      thinkPiQwen38Weights = fetchHf "harness-hub/Qwen3.8-27B-think-pi-adapted" "1bf7759c39831f13b21a0801d72bbd4b10cdb43b" "adapter_model.safetensors" "sha256-EAGBdwBP1stm8KBTyAo/sr5JZijJF7ijve76rvxmRT8=";
-      thinkPiQwen38LoraDir = pkgs.runCommand "qwen3.8-27b-think-pi-lora" {} ''
-        mkdir -p $out
-        ln -s ${thinkPiQwen38Config} $out/adapter_config.json
-        ln -s ${thinkPiQwen38Weights} $out/adapter_model.safetensors
-      '';
-
-      openUncensoredQwen4Lora = fetchHf "WaveCut/Qwen4-35B-A3B-OpenUncensored-LoRA-NInfer-all" "6fa19d983cd07143436567af08505e58d1526ca9" "Qwen4-35B-A3B-OpenUncensored.gguf" "sha256-XLV8fgIj+Z9/klA4GDbIAAJ3r3nHCndOHK7Fp+8YXac=";
-      openUncensoredMuseLora = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-OpenUncensored-LoRA-NInfer-all" "3506da389c480a863bf51bf24f1e3bb18486b65b" "Muse-Glimmer-1.5-30B-OpenUncensored.gguf" "sha256-BrobGdcMbTr84hu2WuDiVBopBhpa1kNQnHZcwtUQO1A=";
-
-      ninferQwen4NgramBF16 = fetchHf "WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3" "92204f96be61cf515011bebe002f70685f4e0f5c" "Qwen4-35B-A3B-ngram-table-BF16-ninfer-v3.ninfer" "sha256-La6CgpECiBUn1PhAEUZjjRIceEzb1iLddmHZpq49XHs=";
-      ninferQwen4Iq4xsModel = fetchHf "WaveCut/Qwen4-35B-A3B-UD-IQ4_XS-NInfer-all" "4236d97bc763" "Qwen4-35B-A3B-UD-IQ4_XS-ninfer-v3.ninfer" "sha256-J9RPEv8E9mCTkf7ZiCQIrqYGRPdiPPAZjUUcuhdCDkg=";
-      ninferQwen4LoopAdapter = fetchHf "WaveCut/Looped-Qwen4-35B-A3B-Adapter-NInfer-v3" "5e13a90626745128c0ba05af38695dee8b14ed58" "Looped-Qwen4-35B-A3B-adapter-ninfer-v3.ninfer" "sha256-dLZ4rHtoNwV55zL0H3I53mDtVtbseArWcbEO9BmOOAc=";
-
-      ninferMuseModel = fetchHf "WaveCut/Muse-Glimmer-1.5-30B-NVFP4-NInfer-all" "b32b6fe6d142c19a99ed9be2dd739769bdecb654" "Muse-Glimmer-1.5-30B-NVFP4-ninferall-v4.ninfer" "sha256-gjPyStfD5sNXL3jLSUai+PjCsSQmq1ch457wj8Dehto=";
+      # 2026-12-30 migration: artifacts live under ~/.llmux instead of Nix
+      # store fetchurl outputs. The home files were reflinked from the old
+      # store artifacts (same bytes; btrfs shared extents) so this config no
+      # longer references model derivations; old store copies are reclaimed
+      # by GC after old system generations are pruned.
+      llmuxHome = "/home/ayin/.llmux";
+      qwen38Model = "${llmuxHome}/models/qwen3.8-27b/current_local_quant.ninfer";
+      bonsai25Pq2Model = "${llmuxHome}/models/bonsai2.5-27b-pq2/pq2_0_mtp.ninfer";
+      qwen4Iq4xsModel = "${llmuxHome}/models/qwen4-35b-a3b-iq4xs/ud_iq4_xs.ninfer";
+      museModel = "${llmuxHome}/models/muse-glimmer-1.5/nvfp4.ninfer";
+      loopAdapter = "${llmuxHome}/adapters/looped-qwen3.8-27b-v3.1.2-adapter.ninfer";
+      qwen4LoopAdapter = "${llmuxHome}/adapters/looped-qwen4-35b-a3b-adapter.ninfer";
+      bonsai25Lora = "${llmuxHome}/adapters/bonsai2.5-27b-pq2-uncensored-lora.gguf";
+      qwen38AblLora = "${llmuxHome}/adapters/qwen3.8-27b-abliterated-lora.gguf";
+      qwen38PiLoraDir = "${llmuxHome}/adapters/qwen3.8-27b-pi";
+      qwen38ThinkPiLoraDir = "${llmuxHome}/adapters/qwen3.8-27b-think-pi";
+      qwen4UncensoredLora = "${llmuxHome}/adapters/qwen4-35b-a3b-uncensored-lora.gguf";
+      museUncensoredLora = "${llmuxHome}/adapters/muse-glimmer-1.5-uncensored-lora.gguf";
+      qwen4NgramTable = "${llmuxHome}/ngram/qwen4-35b-a3b-ngram-table-bf16.ninfer";
 
       llmuxPort = 8092;
       allPort = 8094;
       musePort = 8095;
 
-      ninferLibs = [
+      engineLibs = [
         "/run/opengl-driver/lib"
       ];
       gpuUuid = "GPU-a4e36250-873d-62c5-912e-fde18d238a6c";
 
       # Every flag value is a string (llmux renders key/value pairs as
       # `--<key> <value>`). Booleans must be spelled `true`/`false`: Nix's
-      # toString yields "1" for true, which ninfer rejects (e.g. vision).
+      # toString yields "1" for true, which the engine rejects (e.g. vision).
       flag = key: value: {
         inherit key;
         value =
@@ -157,7 +129,7 @@
         then conc
         else 8;
 
-      # --- per-variant flag sets (mirror the old ninfer unit args) ---
+      # --- per-variant engine flag sets ---
 
       qwen38ForkFlags = conc: [
         (flag "vision" true)
@@ -202,11 +174,11 @@
 
       qwen38AblFlags = conc:
         qwen38MuseFlags conc
-        ++ [(flag "lora-scaled" "${mrfakenameQwen38Lora}:1.0")];
+        ++ [(flag "lora-scaled" "${qwen38AblLora}:1.0")];
 
       qwen38LoopFlags = passes: conc:
         qwen38MuseFlags conc
-        ++ [(flag "loop-adapter" "${ninferBonsaiLoopAdapter}")]
+        ++ [(flag "loop-adapter" "${loopAdapter}")]
         ++ lib.optional (passes != null) (flag "loop-passes" passes);
 
       bonsaiFlags = conc:
@@ -226,7 +198,7 @@
         ++ lib.optional (conc <= 8) (flag "draft-tokens" 3);
 
       qwen4Flags = conc: [
-        (flag "ngram-table" "${ninferQwen4NgramBF16}")
+        (flag "ngram-table" "${qwen4NgramTable}")
         (flag "ngram-residency" "disk")
         (flag "ngram-io" "direct")
         (flag "ngram-ram-mib" 0)
@@ -242,7 +214,7 @@
 
       qwen4LoopFlags = passes: conc:
         qwen4Flags conc
-        ++ [(flag "loop-adapter" "${ninferQwen4LoopAdapter}")]
+        ++ [(flag "loop-adapter" "${qwen4LoopAdapter}")]
         ++ lib.optional (passes != null) (flag "loop-passes" passes);
 
       # Text-only profile: stays on device, no multi-slot state.
@@ -255,14 +227,14 @@
           (flag "structured-output" true)
           (flag "kv-dtype" "rk4v4")
         ]
-        ++ lib.optional abl (flag "lora" "${openUncensoredMuseLora}");
+        ++ lib.optional abl (flag "lora" "${museUncensoredLora}");
 
       # Shapes: sr = single-stream max context, mr = 32k high concurrency.
       variants = [
         {
           id = "bonsai2.5-27b-pq2";
           backend = "all";
-          model = "${ninferBonsai25Pq2Model}";
+          model = "${bonsai25Pq2Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -276,7 +248,7 @@
         {
           id = "bonsai2.5-27b-pq2+loop";
           backend = "all";
-          model = "${ninferBonsai25Pq2Model}";
+          model = "${bonsai25Pq2Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -285,12 +257,12 @@
             context = 32768;
             concurrency = 16;
           };
-          flags = conc: bonsaiFlags conc ++ [(flag "loop-adapter" "${ninferBonsaiLoopAdapter}")];
+          flags = conc: bonsaiFlags conc ++ [(flag "loop-adapter" "${loopAdapter}")];
         }
         {
           id = "bonsai2.5-27b-pq2+loop2";
           backend = "all";
-          model = "${ninferBonsai25Pq2Model}";
+          model = "${bonsai25Pq2Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -302,14 +274,14 @@
           flags = conc:
             bonsaiFlags conc
             ++ [
-              (flag "loop-adapter" "${ninferBonsaiLoopAdapter}")
+              (flag "loop-adapter" "${loopAdapter}")
               (flag "loop-passes" 2)
             ];
         }
         {
           id = "bonsai2.5-27b-pq2+abl";
           backend = "muse";
-          model = "${ninferBonsai25Pq2Model}";
+          model = "${bonsai25Pq2Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -318,12 +290,12 @@
             context = 32768;
             concurrency = 16;
           };
-          flags = conc: bonsaiFlags conc ++ [(flag "lora-scaled" "${atomicBonsai25Lora}:1.25")];
+          flags = conc: bonsaiFlags conc ++ [(flag "lora-scaled" "${bonsai25Lora}:1.25")];
         }
         {
           id = "qwen3.8-27b";
           backendFor = suffix: "ash-base-${suffix}";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -337,7 +309,7 @@
         {
           id = "qwen3.8-27b+pi";
           backendFor = suffix: "ash-pi-${suffix}";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -346,12 +318,12 @@
             context = 32768;
             concurrency = 2;
           };
-          flags = qwen38PiFlags "pi" "${piQwen38LoraDir}";
+          flags = qwen38PiFlags "pi" "${qwen38PiLoraDir}";
         }
         {
           id = "qwen3.8-27b+think-pi";
           backendFor = suffix: "ash-think-pi-${suffix}";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -360,12 +332,12 @@
             context = 32768;
             concurrency = 2;
           };
-          flags = qwen38PiFlags "think-pi" "${thinkPiQwen38LoraDir}";
+          flags = qwen38PiFlags "think-pi" "${qwen38ThinkPiLoraDir}";
         }
         {
           id = "qwen3.8-27b+abl";
           backend = "muse";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -379,7 +351,7 @@
         {
           id = "qwen3.8-27b+loop";
           backend = "muse";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -393,7 +365,7 @@
         {
           id = "qwen3.8-27b+loop2";
           backend = "muse";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -407,7 +379,7 @@
         {
           id = "qwen3.8-27b+loop4";
           backend = "muse";
-          model = "${ninferQwen38Model}";
+          model = "${qwen38Model}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -421,7 +393,7 @@
         {
           id = "qwen4-35b-a3b";
           backend = "muse";
-          model = "${ninferQwen4Iq4xsModel}";
+          model = "${qwen4Iq4xsModel}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -435,7 +407,7 @@
         {
           id = "qwen4-35b-a3b+abl";
           backend = "muse";
-          model = "${ninferQwen4Iq4xsModel}";
+          model = "${qwen4Iq4xsModel}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -444,12 +416,12 @@
             context = 32768;
             concurrency = 9;
           };
-          flags = conc: qwen4Flags conc ++ [(flag "lora" "${openUncensoredQwen4Lora}")];
+          flags = conc: qwen4Flags conc ++ [(flag "lora" "${qwen4UncensoredLora}")];
         }
         {
           id = "qwen4-35b-a3b+loop";
           backend = "muse";
-          model = "${ninferQwen4Iq4xsModel}";
+          model = "${qwen4Iq4xsModel}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -463,7 +435,7 @@
         {
           id = "qwen4-35b-a3b+loop2";
           backend = "muse";
-          model = "${ninferQwen4Iq4xsModel}";
+          model = "${qwen4Iq4xsModel}";
           sr = {
             context = 131072;
             concurrency = 1;
@@ -477,7 +449,7 @@
         {
           id = "qwen4-35b-a3b+loop4";
           backend = "muse";
-          model = "${ninferQwen4Iq4xsModel}";
+          model = "${qwen4Iq4xsModel}";
           sr = {
             context = 65536;
             concurrency = 1;
@@ -491,7 +463,7 @@
         {
           id = "muse-glimmer-1.5";
           backend = "muse";
-          model = "${ninferMuseModel}";
+          model = "${museModel}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -505,7 +477,7 @@
         {
           id = "muse-glimmer-1.5+abl";
           backend = "muse";
-          model = "${ninferMuseModel}";
+          model = "${museModel}";
           sr = {
             context = 262144;
             concurrency = 1;
@@ -536,8 +508,8 @@
 
       # Boot gate: wait up to 60 s for the eGPU (thunderbolt enumerates after
       # multi-user.target), then confirm every artifact for that backend is
-      # present. No runtime sha256: these are Nix store paths from
-      # hash-pinned fetchurl derivations, verified at build time and immutable.
+      # present under ~/.llmux. No runtime sha256: these are local files
+      # migrated from the hash-pinned store artifacts, not Nix derivations.
       mkGate = name: paths:
         pkgs.writeShellScript "llmuxd-${name}-gate" ''
           i=0
@@ -552,29 +524,31 @@
         '';
 
       gateAsh = mkGate "ash" [
-        "${ninferQwen38Model}"
-        "${piQwen38LoraDir}"
-        "${thinkPiQwen38LoraDir}"
+        "${qwen38Model}"
+        "${qwen38PiLoraDir}/adapter_config.json"
+        "${qwen38PiLoraDir}/adapter_model.safetensors"
+        "${qwen38ThinkPiLoraDir}/adapter_config.json"
+        "${qwen38ThinkPiLoraDir}/adapter_model.safetensors"
       ];
       gateAll = mkGate "all" [
-        "${ninferBonsai25Pq2Model}"
-        "${ninferBonsaiLoopAdapter}"
-        "${ninferQwen4NgramBF16}"
-        "${ninferQwen4Iq4xsModel}"
-        "${ninferQwen4LoopAdapter}"
+        "${bonsai25Pq2Model}"
+        "${loopAdapter}"
+        "${qwen4NgramTable}"
+        "${qwen4Iq4xsModel}"
+        "${qwen4LoopAdapter}"
       ];
       gateMuse = mkGate "muse" [
-        "${ninferBonsai25Pq2Model}"
-        "${atomicBonsai25Lora}"
-        "${ninferQwen38Model}"
-        "${mrfakenameQwen38Lora}"
-        "${ninferBonsaiLoopAdapter}"
-        "${ninferQwen4NgramBF16}"
-        "${ninferQwen4Iq4xsModel}"
-        "${ninferQwen4LoopAdapter}"
-        "${openUncensoredQwen4Lora}"
-        "${ninferMuseModel}"
-        "${openUncensoredMuseLora}"
+        "${bonsai25Pq2Model}"
+        "${bonsai25Lora}"
+        "${qwen38Model}"
+        "${qwen38AblLora}"
+        "${loopAdapter}"
+        "${qwen4NgramTable}"
+        "${qwen4Iq4xsModel}"
+        "${qwen4LoopAdapter}"
+        "${qwen4UncensoredLora}"
+        "${museModel}"
+        "${museUncensoredLora}"
       ];
 
       mkBackend = {
@@ -603,19 +577,20 @@
             pkgs.coreutils
           ];
           CUDA_VISIBLE_DEVICES = gpuUuid;
-          LD_LIBRARY_PATH = lib.concatStringsSep ":" (ninferLibs ++ ["/run/opengl-driver/lib"]);
+          LD_LIBRARY_PATH = lib.concatStringsSep ":" (engineLibs ++ ["/run/opengl-driver/lib"]);
         };
         serviceConfig = {
           WorkingDirectory = workingDir;
           ExecCondition = gate;
-          ReadWritePaths = "/var/lib/llmux";
           MemoryHigh = memoryHigh;
           MemoryMax = memoryMax;
           LimitMEMLOCK = "infinity";
           Restart = "on-failure";
           RestartSec = "10s";
           TimeoutStopSec = "5min";
-          ProtectHome = true;
+          # Model/adapters/ngram live under ~/.llmux; keep them read-only via
+          # ProtectSystem=strict while allowing the home directory path.
+          ProtectHome = false;
           ProtectSystem = "strict";
           NoNewPrivileges = true;
           PrivateTmp = true;
@@ -630,8 +605,8 @@
           lib.nameValuePair name (mkBackend {
             name = name;
             port = 8101 + i;
-            engineBin = "${ninferForkPkg}/bin/ninfer-serve";
-            workingDir = "${ninferForkPkg}";
+            engineBin = "${engineForkPkg}/bin/ninfer-serve";
+            workingDir = "${engineForkPkg}";
             gate = gateAsh;
             memoryHigh = "10G";
             memoryMax = "12G";
@@ -647,9 +622,9 @@
           package = inputs.llmux.packages.${pkgs.stdenv.hostPlatform.system}.default;
           listenAddress = "0.0.0.0";
           port = llmuxPort;
-          stateDir = "/var/lib/llmux";
+          stateDir = "${llmuxHome}/state";
           stateDirUser = "ayin";
-          stateDirGroup = "root";
+          stateDirGroup = "users";
           stateDirMode = "0755";
           user = "root";
           group = "root";
@@ -667,14 +642,18 @@
           entries = entries;
           polkit.enable = true;
           polkit.users = ["ayin"];
+          serviceConfig = {
+            ProtectHome = false;
+            ReadWritePaths = ["${llmuxHome}/state"];
+          };
           backends =
             ashBackends
             // {
               all = mkBackend {
                 name = "all";
                 port = allPort;
-                engineBin = "${ninferRootAll}/ninfer-serve";
-                workingDir = "${ninferRootAll}";
+                engineBin = "${engineAllRoot}/ninfer-serve";
+                workingDir = "${engineAllRoot}";
                 gate = gateAll;
                 memoryHigh = "14G";
                 memoryMax = "15G";
@@ -682,14 +661,23 @@
               muse = mkBackend {
                 name = "muse";
                 port = musePort;
-                engineBin = "${ninferRootMuse}/ninfer-serve";
-                workingDir = "${ninferRootMuse}";
+                engineBin = "${engineMuseRoot}/ninfer-serve";
+                workingDir = "${engineMuseRoot}";
                 gate = gateMuse;
                 memoryHigh = "14G";
                 memoryMax = "15G";
               };
             };
         };
+
+        systemd.tmpfiles.rules = [
+          "d ${llmuxHome} 0755 ayin users -"
+          "d ${llmuxHome}/models 0755 ayin users -"
+          "d ${llmuxHome}/adapters 0755 ayin users -"
+          "d ${llmuxHome}/ngram 0755 ayin users -"
+          "d ${llmuxHome}/cache 0755 ayin users -"
+          "d ${llmuxHome}/logs 0755 ayin users -"
+        ];
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [llmuxPort];
       };

@@ -6,7 +6,7 @@
           default_model = {
             # llmux router (OpenAI-compat endpoint,
             # ../dev/agentics/llmux/default.nix). llmux serves
-            # /v1/chat/completions; the ninfer provider entry in
+            # /v1/chat/completions; the llmux provider entry in
             # dev/agentics/harnesses/oh-my-pi.nix pins the real context
             # window for this model.
             provider = "openai";

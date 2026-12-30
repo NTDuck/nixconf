@@ -1,4 +1,4 @@
-# DELL omp client: models.yml points ninfer at LEGION over the tailnet.
+# DELL omp client: models.yml points llmux at LEGION over the tailnet.
 #
 # Why: DELL has no GPU worth loading 27B on (Intel HD 520); legion serves
 # llmux on 0.0.0.0:8092 with the tailscale0-only firewall open
@@ -7,18 +7,18 @@
 # (lenovo-legion-16iah7h-pf3xj8sp.taild3be63.ts.net, verified 2026-09-20),
 # but the bare name is enough and keeps working if the tailnet is renamed.
 #
-# MODELS.YML ON ALL SPECS (2026-10-16 user request): ninfer entry is
+# MODELS.YML ON ALL SPECS (2026-10-16 user request): llmux entry is
 # active on the default generation too (previously gated to "remote"
 # specialisation), enabling Dell clients to access Qwen 3.8 27B on legion
 # over tailnet across all sessions, including ssh.
 #
 # PROVIDERS (2026-10-16): models.yml carries both the NetMind codev models
-# (MiniMax M3, GLM 5.3 Flash) and the legion ninfer provider (Qwen 3.8 / 35B).
+# (MiniMax M3, GLM 5.3 Flash) and the legion llmux provider (Qwen 3.8 / 35B).
 # sessionVariables/pi-reasonix extension come from the shared
 # dev.agentics.harnesses.oh-my-pi aspect; this file pins models and windows.
 #
 # 2026-10-19: `ompl` added on Dell host with parity to Legion's ompl,
-# pointing to the remote ninfer models on Legion over Tailscale / ssh.
+# pointing to the remote llmux models on Legion over Tailscale / ssh.
 {
   den,
   inputs,
@@ -48,11 +48,11 @@
       # Consolidated llmux router on legion (port 8092 over tailscale0).
       # Single provider hosting all canonical model variants. Legion's
       # llmux router on :8092 serves whichever entry is active. 2026-11-11:
-      # ids synced with legion's `ninfer list` contract (bonsai2 ->
+      # ids synced with legion's `llmuxctl list` contract (bonsai2 ->
       # Ternary-Bonsai-2-27B, alphabetical). 2026-11-11: coder390 re-added —
       # reconverted from official HF BF16 (old pin was gguf_blocks_v1,
       # see llmux/default.nix + conversion-assessment.md).
-      ninferProvider = {
+      llmuxProvider = {
         baseUrl = "http://lenovo-legion-16iah7h-pf3xj8sp:8092/v1";
         api = "openai-completions";
         auth = "none";
@@ -231,7 +231,7 @@
               ];
             };
 
-            ninfer = ninferProvider;
+            llmux = llmuxProvider;
           }
           geminiOverrides;
       };
@@ -241,36 +241,36 @@
       # llmux router on Legion (:8092), running under an isolated profile dir.
       omplOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b+pi:high";
-          slow = "ninfer/qwen3.8-27b+pi:high";
-          vision = "ninfer/qwen3.8-27b+pi:high";
-          plan = "ninfer/qwen3.8-27b+pi:high";
-          commit = "ninfer/qwen3.8-27b+pi:high";
-          task = "ninfer/qwen3.8-27b+pi:high";
-          advisor = "ninfer/qwen3.8-27b+pi:high";
-          judge = "ninfer/qwen3.8-27b+pi:high";
+          default = "llmux/qwen4-35b-a3b:high";
+          smol = "llmux/qwen3.8-27b+pi:high";
+          slow = "llmux/qwen3.8-27b+pi:high";
+          vision = "llmux/qwen3.8-27b+pi:high";
+          plan = "llmux/qwen3.8-27b+pi:high";
+          commit = "llmux/qwen3.8-27b+pi:high";
+          task = "llmux/qwen3.8-27b+pi:high";
+          advisor = "llmux/qwen3.8-27b+pi:high";
+          judge = "llmux/qwen3.8-27b+pi:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2+abl"
-          "ninfer/bonsai2.5-27b-pq2+loop"
-          "ninfer/bonsai2.5-27b-pq2+loop2"
-          "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b+abl"
-          "ninfer/qwen3.8-27b+pi"
-          "ninfer/qwen3.8-27b+think-pi"
-          "ninfer/qwen3.8-27b+loop"
-          "ninfer/qwen3.8-27b+loop2"
-          "ninfer/qwen3.8-27b+loop4"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b+abl"
-          "ninfer/qwen4-35b-a3b+loop"
-          "ninfer/qwen4-35b-a3b+loop2"
-          "ninfer/qwen4-35b-a3b+loop4"
-          "ninfer/muse-glimmer-1.5"
-          "ninfer/muse-glimmer-1.5+abl"
+          "llmux/bonsai2.5-27b-pq2"
+          "llmux/bonsai2.5-27b-pq2+abl"
+          "llmux/bonsai2.5-27b-pq2+loop"
+          "llmux/bonsai2.5-27b-pq2+loop2"
+          "llmux/qwen3.8-27b"
+          "llmux/qwen3.8-27b+abl"
+          "llmux/qwen3.8-27b+pi"
+          "llmux/qwen3.8-27b+think-pi"
+          "llmux/qwen3.8-27b+loop"
+          "llmux/qwen3.8-27b+loop2"
+          "llmux/qwen3.8-27b+loop4"
+          "llmux/qwen4-35b-a3b"
+          "llmux/qwen4-35b-a3b+abl"
+          "llmux/qwen4-35b-a3b+loop"
+          "llmux/qwen4-35b-a3b+loop2"
+          "llmux/qwen4-35b-a3b+loop4"
+          "llmux/muse-glimmer-1.5"
+          "llmux/muse-glimmer-1.5+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -297,7 +297,7 @@
       # remote llmux endpoint over Tailscale.
       omplModels = {
         providers = {
-          ninfer = ninferProvider;
+          llmux = llmuxProvider;
         };
       };
 
@@ -313,36 +313,36 @@
       #   git.enabled: false           - suppress git branch/status checks and UI indicators
       omprpOverlay = {
         modelRoles = {
-          default = "ninfer/qwen4-35b-a3b:high";
-          smol = "ninfer/qwen3.8-27b+abl:high";
-          slow = "ninfer/qwen3.8-27b+abl:high";
-          vision = "ninfer/qwen3.8-27b+abl:high";
-          plan = "ninfer/qwen3.8-27b+abl:high";
-          commit = "ninfer/qwen3.8-27b+abl:high";
-          task = "ninfer/qwen3.8-27b+abl:high";
-          advisor = "ninfer/qwen3.8-27b+abl:high";
-          judge = "ninfer/qwen3.8-27b+abl:high";
+          default = "llmux/qwen4-35b-a3b:high";
+          smol = "llmux/qwen3.8-27b+abl:high";
+          slow = "llmux/qwen3.8-27b+abl:high";
+          vision = "llmux/qwen3.8-27b+abl:high";
+          plan = "llmux/qwen3.8-27b+abl:high";
+          commit = "llmux/qwen3.8-27b+abl:high";
+          task = "llmux/qwen3.8-27b+abl:high";
+          advisor = "llmux/qwen3.8-27b+abl:high";
+          judge = "llmux/qwen3.8-27b+abl:high";
         };
 
         enabledModels = [
-          "ninfer/bonsai2.5-27b-pq2"
-          "ninfer/bonsai2.5-27b-pq2+abl"
-          "ninfer/bonsai2.5-27b-pq2+loop"
-          "ninfer/bonsai2.5-27b-pq2+loop2"
-          "ninfer/qwen3.8-27b"
-          "ninfer/qwen3.8-27b+abl"
-          "ninfer/qwen3.8-27b+pi"
-          "ninfer/qwen3.8-27b+think-pi"
-          "ninfer/qwen3.8-27b+loop"
-          "ninfer/qwen3.8-27b+loop2"
-          "ninfer/qwen3.8-27b+loop4"
-          "ninfer/qwen4-35b-a3b"
-          "ninfer/qwen4-35b-a3b+abl"
-          "ninfer/qwen4-35b-a3b+loop"
-          "ninfer/qwen4-35b-a3b+loop2"
-          "ninfer/qwen4-35b-a3b+loop4"
-          "ninfer/muse-glimmer-1.5"
-          "ninfer/muse-glimmer-1.5+abl"
+          "llmux/bonsai2.5-27b-pq2"
+          "llmux/bonsai2.5-27b-pq2+abl"
+          "llmux/bonsai2.5-27b-pq2+loop"
+          "llmux/bonsai2.5-27b-pq2+loop2"
+          "llmux/qwen3.8-27b"
+          "llmux/qwen3.8-27b+abl"
+          "llmux/qwen3.8-27b+pi"
+          "llmux/qwen3.8-27b+think-pi"
+          "llmux/qwen3.8-27b+loop"
+          "llmux/qwen3.8-27b+loop2"
+          "llmux/qwen3.8-27b+loop4"
+          "llmux/qwen4-35b-a3b"
+          "llmux/qwen4-35b-a3b+abl"
+          "llmux/qwen4-35b-a3b+loop"
+          "llmux/qwen4-35b-a3b+loop2"
+          "llmux/qwen4-35b-a3b+loop4"
+          "llmux/muse-glimmer-1.5"
+          "llmux/muse-glimmer-1.5+abl"
         ];
         disabledProviders = [
           # implicit keyless local probes
@@ -468,7 +468,7 @@
           {
             echo "modelRoles:"
             for role in default smol slow vision plan commit task advisor judge; do
-              echo "  $role: ninfer/$active_model:high"
+              echo "  $role: llmux/$active_model:high"
             done
           } > "$active_overlay"
           if [ -n "$live_ctx" ]; then
@@ -476,7 +476,7 @@
             models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
             cp "$models_src" "''${models_yml}.tmp"
             chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
             mv "''${models_yml}.tmp" "$models_yml"
           fi
           PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/ompl.yml:$active_overlay" \
@@ -500,7 +500,7 @@
           {
             echo "modelRoles:"
             for role in default smol slow vision plan commit task advisor judge; do
-              echo "  $role: ninfer/$active_model:high"
+              echo "  $role: llmux/$active_model:high"
             done
           } > "$active_overlay"
           if [ -n "$live_ctx" ]; then
@@ -508,7 +508,7 @@
             models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
             cp "$models_src" "''${models_yml}.tmp"
             chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.ninfer.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
             mv "''${models_yml}.tmp" "$models_yml"
           fi
           PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/omprp.yml:$active_overlay" \

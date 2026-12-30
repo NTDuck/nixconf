@@ -47,7 +47,7 @@
       den.aspects.apps.messaging.discord
       # Zalo (2026-12-16 user request): parity with legion.
       den.aspects.apps.messaging.zalo
-      # omp + ninfer-over-tailscale (models.yml points at legion).
+      # omp + llmux-over-tailscale (models.yml points at legion).
       den.aspects.dev.agentics.harnesses.codev
       # learnharness un-included (2026-11-10 user request).
       den.aspects.dev.agentics.harnesses.oh-my-pi

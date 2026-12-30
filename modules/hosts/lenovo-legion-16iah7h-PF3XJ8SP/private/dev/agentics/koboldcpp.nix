@@ -285,7 +285,7 @@
             set -euo pipefail
             echo "Stopping koboldcpp.service and restoring llmux..."
             ${sysd} stop koboldcpp.service
-            if [ -s /var/lib/llmux/active-entry ]; then
+            if [ -s /home/ayin/.llmux/state/active-entry ]; then
               ${llmuxctl} --profile /etc/llmux/profile.json restore || true
             else
               ${llmuxctl} --profile /etc/llmux/profile.json use qwen4-35b-a3b || true

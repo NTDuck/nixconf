@@ -26,9 +26,6 @@
 #   files remain WARN-ONLY (never prefetched here).
 #
 # * NEVER touched, ever:
-#     - modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private/dev/agentics/
-#       ninfer/default.nix rows 36/43/44 (pinned-commit artifacts) — the file
-#       is owned by the ninfer module task; this script only READS it.
 #     - sillytavern.nix container digest pin (out of scope).
 #     - omp (packages/omp/release.nix): has its own updater, run first by
 #       the nh wrapper.
@@ -146,40 +143,6 @@ npm_integrity() { # pkg version -> dist.integrity (SRI form)
   j=$(http -H 'Accept: application/vnd.npm.install-v1+json' \
         "https://registry.npmjs.org/$(npm_url_pkg "$1")/$2") || return 1
   jq -r '.dist.integrity // empty' <<<"$j"
-}
-
-hf_oid() { # hf /resolve path -> LFS sha256 oid (x-linked-etag / etag)
-  local h et try
-  for try in 1 2 3; do
-    h=$(curl -sI --connect-timeout 10 --max-time 30 -H 'Accept-Encoding: identity' \
-          "https://huggingface.co/$1") || { sleep 2; continue; }
-    et=$(awk 'tolower($1) == "x-linked-etag:" {print $2; exit}' <<<"$h")
-    [ -n "$et" ] || et=$(awk 'tolower($1) == "etag:" {print $2; exit}' <<<"$h")
-    [ -n "$et" ] || { sleep 2; continue; }   # HF HEADs are intermittently
-    # HTTP/1.1 responses carry CRLF line endings (HTTP/2 does not) — strip
-    # CR, quotes and the W/ weak-validator prefix.
-    et=${et%$'\r'}; et=${et#W/}; et=${et%\"}; et=${et#\"}
-    printf '%s' "$et"
-    return 0
-  done
-  return 1
-}
-
-# SRI base64 digest -> hex (for comparing pinned hashes to HF LFS oids).
-sri_to_hex() {
-  awk 'BEGIN {
-    split("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z 0 1 2 3 4 5 6 7 8 9 + /", t, " ")
-    for (i = 1; i <= 64; i++) map[t[i]] = i - 1
-  }
-  {
-    s = $0; sub(/^sha(256|512)-/, "", s); gsub(/[^A-Za-z0-9+\/]/, "", s)
-    out = ""; acc = 0; nb = 0
-    for (i = 1; i <= length(s); i++) {
-      acc = acc * 64 + map[substr(s, i, 1)]; nb += 6
-      while (nb >= 8) { nb -= 8; out = out sprintf("%02x", int(acc / 2^nb) % 256); acc = acc % 2^nb }
-    }
-    print out
-  }' <<<"$1"
 }
 
 is_sri() { # well-formed sha256/sha512 SRI
@@ -469,34 +432,6 @@ drv_ghrev() { # name file owner/repo [ref]
   return 0
 }
 
-# HuggingFace /resolve/main pin: HEAD metadata only; big artifact -> warn-only
-# never edited here.
-drv_hf() { # name file url_anchor
-  local name=$1 file=$2 anchor=$3
-  begin "$name" "$file" || return 0
-  printf '%s' "$CONTENT" | grep -qF -- "$anchor" \
-    || { fail "$name" "URL anchor not found in $FILE"; return 0; }
-  local old oid hex
-  # the SRI hash attr on the line after the URL is the pinned LFS oid
-  old=$(hash_after "$anchor")
-  if ! is_sri "$old"; then
-    fail "$name" "no SRI hash attr found after the pinned URL in $FILE"
-    return 0
-  fi
-  oid=$(cached "hf:$anchor" hf_oid "$anchor")
-  if ! [[ $oid =~ ^[0-9a-f]{64}$ ]]; then
-    warn "$name: could not read HF LFS oid (HEAD metadata unavailable); manual re-pin required"
-    return 0
-  fi
-  hex=$(sri_to_hex "$old")
-  if [ "$oid" = "$hex" ]; then
-    ok "$name: up-to-date (LFS oid matches pin)"
-  else
-    warn "$name: upstream artifact changed (LFS oid $oid); manual re-pin required"
-  fi
-  return 0
-}
-
 # ---------------------------------------------------------------------------
 # pins — modules/features
 # ---------------------------------------------------------------------------
@@ -504,7 +439,6 @@ drv_hf() { # name file url_anchor
 MF=modules/features
 MD=modules/hosts/dell-latitude-E7270-H836QF2/private
 ML=modules/hosts/lenovo-legion-16iah7h-PF3XJ8SP/private
-NINFER=$ML/dev/agentics/ninfer/default.nix   # READ-ONLY for this script
 
 pin_gnirehtet()      { drv_ghver --unpack gnirehtet $MF/apps/gnirehtet.nix version Genymobile/gnirehtet; }
 pin_openidea()       { drv_ghver openidea       $MF/apps/editors/openidea.nix version l0ng-ai/openidea; }
@@ -960,38 +894,6 @@ pin_pi-antigravity() {
 }
 
 # ---------------------------------------------------------------------------
-# pins — warn-only (big artifacts; NEVER edited by this script)
-# ---------------------------------------------------------------------------
-
-pin_ninfer-turbo-v2() { drv_hf ninfer-turbo-v2 "$NINFER" \
-  "amynporb/Qwen3.8-27B-TURBO-NInfer/resolve/main/qwen38_turbo_sm86.ninfer"; }
-
-pin_ninfer-bonsai2() { info "ninfer-bonsai2: pinned-commit HF artifact — static, skipped"; }
-
-pin_ninfer-bonsai2-heretic() { drv_hf ninfer-bonsai2-heretic "$NINFER" \
-  "emiltsoi/Ternary-Bonsai-2-27B-Uncensored-Heretic-NInfer/resolve/main/Ternary-Bonsai-2-27B-Heretic-ninfer.ninfer"; }
-
-# ninfer-all tarball: literal dated release tag; upstream deletes releases —
-# report-only either way (multi-GB artifact).
-pin_ninfer-all-tarball() {
-  local repo=iamwavecut/ninfer-all
-  begin ninfer-all-tarball "$NINFER" || return 0
-  local pinned
-  pinned=$(url_version "releases/download/" "/ninfer-linux-x64-") \
-    || { fail "ninfer-all-tarball: pinned tag not found/unambiguous in $FILE"; return 0; }
-  local latest
-  latest=$(cached "ghtag:$repo" gh_latest_tag "$repo")
-  if [ -z "$latest" ]; then
-    warn "ninfer-all-tarball: could not determine latest release (frequently deleted upstream); pinned $pinned"
-  elif [ "$latest" = "$pinned" ] || [ "${latest#v}" = "$pinned" ]; then
-    ok "ninfer-all-tarball: up-to-date ($pinned)"
-  else
-    warn "ninfer-all-tarball: upstream latest release is $latest (pinned $pinned); manual re-pin required (multi-GB artifact)"
-  fi
-  return 0
-}
-
-# ---------------------------------------------------------------------------
 # pins — static / out of scope (info only, never edited)
 # ---------------------------------------------------------------------------
 
@@ -999,9 +901,6 @@ pin_terabox()          { info "terabox: static pin (plain-site, no upstream API)
 pin_f95zone-library()  { info "f95zone-library: static pin (Cloudflare-fronted, no upstream API) — skipped"; }
 pin_omp()              { info "omp: own updater (packages/omp/release.nix + update.sh, run by nh wrapper) — skipped"; }
 pin_emeraldian()       { info "emeraldian: static rev pin, not automated — skipped"; }
-pin_ninfer-qwen38()    { info "ninfer-qwen38: pinned-commit HF artifact — static, skipped"; }
-pin_ninfer-qwen4()     { info "ninfer-qwen4: pinned-commit HF artifact — static, skipped (ninfer/default.nix is NEVER edited here)"; }
-pin_ninfer-qwen4-ngram() { info "ninfer-qwen4-ngram: pinned-commit HF artifact — static, skipped"; }
 pin_nvidia-kmod-src()  { info "nvidia-kmod-src: static nv binding (no upstream API) — skipped"; }
 pin_nvidia-utils()     { info "nvidia-utils: static nv binding (archive.archlinux.org) — skipped"; }
 
@@ -1034,9 +933,7 @@ PINS=(
   cli-proxy-api learnharness
   disco codev-code codev-ai pi-reasonix omp-antigravity-acp-provider
   rp lemonhunt gods-eye-view koboldcpp pi-antigravity
-  ninfer-turbo-v2 ninfer-all-tarball ninfer-bonsai2 ninfer-bonsai2-heretic
-  terabox f95zone-library omp emeraldian ninfer-qwen38 ninfer-qwen4
-  ninfer-qwen4-ngram nvidia-kmod-src nvidia-utils
+  terabox f95zone-library omp emeraldian nvidia-kmod-src nvidia-utils
 )
 
 for name in "${PINS[@]}"; do
