@@ -22,7 +22,8 @@
 #          and muse-glimmer-1.5.
 #
 # PROFILE: profile.json next to this file is the llmux host profile, passed to
-# llmux/llmuxd with `--profile` (no /etc/llmux/profile.json). It carries the 18
+# llmux/llmuxd with `--profile` and installed at /etc/llmux/profile.json so
+# the bare `llmux` CLI resolves the same profile by default. It carries the 18
 # variants x 2 presets = 36 entries (`<variant>:sr` single-stream deep context,
 # `<variant>:mr` 32k high concurrency), the shape ladders, aliases, and the
 # default boot entry qwen4-35b-a3b:sr used by llmux-restore when state is empty.
@@ -284,6 +285,7 @@
     in {
       specialisation.homelab.configuration = {
         environment.systemPackages = [llmuxPkg];
+        environment.etc."llmux/profile.json".source = profileFile;
 
         systemd.services =
           lib.listToAttrs (map (backend: lib.nameValuePair backend.unitKey backend.service) backends)
