@@ -26,7 +26,7 @@
 # libpthread/libdl via baked-in search; verified with `env -i`).
 #
 # Consumers: harnesses/oh-my-pi.nix (shared aspect + dell aliases) and
-# the legion-private oh-my-pi.nix (omp/ompl/omprp wrappers).
+# the legion-private oh-my-pi.nix (omp/ompl wrappers).
 {
   lib,
   pkgs,

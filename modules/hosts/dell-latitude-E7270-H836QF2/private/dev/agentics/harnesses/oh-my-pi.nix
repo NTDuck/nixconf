@@ -301,84 +301,12 @@
         };
       };
 
-      # `omprp` = roleplaying harness on Dell (2026-11-01): runs under `--profile omprp`
-      # (~/.omp/profiles/omprp/agent) wired to Legion's remote llmux router over Tailscale.
-      # Tuned for roleplay and creative prose:
-      #   hideThinkingBlock: true      - suppress reasoning/thinking logs in output
-      #   memory.backend: mnemopi      - persistent SQLite memory across sessions
-      #   autolearn.enabled: true      - persist learnings and memories
-      #   vibe.defaultOnStartup: false - vibe mode disabled
-      #   advisor.enabled: false       - advisor runtime disabled (no passive turns/notes)
-      #   personality: "none"          - omit engineering personality constraints
-      #   git.enabled: false           - suppress git branch/status checks and UI indicators
-      omprpOverlay = {
-        modelRoles = {
-          default = "llmux/qwen4-35b-a3b:high";
-          smol = "llmux/qwen3.8-27b+abl:high";
-          slow = "llmux/qwen3.8-27b+abl:high";
-          vision = "llmux/qwen3.8-27b+abl:high";
-          plan = "llmux/qwen3.8-27b+abl:high";
-          commit = "llmux/qwen3.8-27b+abl:high";
-          task = "llmux/qwen3.8-27b+abl:high";
-          advisor = "llmux/qwen3.8-27b+abl:high";
-          judge = "llmux/qwen3.8-27b+abl:high";
-        };
-
-        enabledModels = [
-          "llmux/bonsai2.5-27b-pq2"
-          "llmux/bonsai2.5-27b-pq2+abl"
-          "llmux/bonsai2.5-27b-pq2+loop"
-          "llmux/bonsai2.5-27b-pq2+loop2"
-          "llmux/qwen3.8-27b"
-          "llmux/qwen3.8-27b+abl"
-          "llmux/qwen3.8-27b+pi"
-          "llmux/qwen3.8-27b+think-pi"
-          "llmux/qwen3.8-27b+loop"
-          "llmux/qwen3.8-27b+loop2"
-          "llmux/qwen3.8-27b+loop4"
-          "llmux/qwen4-35b-a3b"
-          "llmux/qwen4-35b-a3b+abl"
-          "llmux/qwen4-35b-a3b+loop"
-          "llmux/qwen4-35b-a3b+loop2"
-          "llmux/qwen4-35b-a3b+loop4"
-          "llmux/muse-glimmer-1.5"
-          "llmux/muse-glimmer-1.5+abl"
-        ];
-        disabledProviders = [
-          # implicit keyless local probes
-          "llama.cpp"
-          "lm-studio"
-          "apple"
-          # env-var/stored-credential cloud ids observed on this host
-          "codev"
-          "litellm"
-          "openrouter"
-          "opencode-go"
-          "opencode-zen"
-          "google-antigravity"
-          "openai-codex"
-        ];
-
-        retry.modelFallback = false;
-
-        hideThinkingBlock = true;
-        memory.backend = "mnemopi";
-        autolearn.enabled = true;
-
-        vibe.defaultOnStartup = false;
-        advisor.enabled = false;
-        personality = "none";
-        git.enabled = false;
-      };
-
-      omprpModels = omplModels;
-
       # Reasonix extension package (cache-first prefix stabilization)
       # isolated inside the ompl profile. Shared derivation — one copy,
       # see packages/omp/pi-reasonix.nix.
       reasonixPkg = import "${inputs.self}/packages/omp/pi-reasonix.nix" {inherit pkgs lib;};
 
-      # Shared ompl/omprp shell alias body. Reads the remote Legion llmux
+      # Shared ompl shell alias body. Reads the remote Legion llmux
       # /health entry (canonical `:sr`/`:mr`, with legacy `-sr`/`-mr`
       # compatibility), validates the bare model against models.yml, derives
       # the live context from /props (falling back to 32768 for mr entries),
@@ -445,29 +373,6 @@
         source = yaml.generate ".omp.agent.ompl.yml" omplOverlay;
         force = true;
       };
-      home.file.".omp/agent/omprp.yml" = {
-        source = yaml.generate ".omp.agent.omprp.yml" omprpOverlay;
-        force = true;
-      };
-
-      # --- omprp profile support files (~/.omp/profiles/omprp/agent/) ---
-      home.file.".omp/profiles/omprp/agent/models.yml" = {
-        source = yaml.generate ".omp.agent.omprp-models.yml" omprpModels;
-        force = true;
-      };
-      home.file.".omp/profiles/omprp/agent/keybindings.yml" = {
-        text = ''
-          keybindings:
-            app.clipboard.pasteImage: "alt+v"
-        '';
-        force = true;
-      };
-
-      home.file.".omp/profiles/omprp/agent/extensions/pi-reasonix.js" = {
-        source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
-        force = true;
-      };
-
       # --- ompl profile support files (~/.omp/profiles/ompl/agent/) ---
       home.file.".omp/profiles/ompl/agent/models.yml" = {
         source = yaml.generate ".omp.agent.ompl-models.yml" omplModels;
@@ -495,7 +400,6 @@
         '');
 
         ompl = mkProfileAlias "ompl";
-        omprp = mkProfileAlias "omprp";
       };
     };
   };

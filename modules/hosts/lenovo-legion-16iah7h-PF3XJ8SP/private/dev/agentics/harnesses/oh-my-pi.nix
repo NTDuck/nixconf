@@ -477,76 +477,6 @@
         };
       };
 
-      # `omprp` = roleplaying harness (2026-11-01): runs under `--profile omprp`
-      # (~/.omp/profiles/omprp/agent) wired to the active llmux model.
-      # Unlike ompl (stateless coding scratchpad), omprp is tuned for
-      # roleplay and creative prose:
-      #   hideThinkingBlock: true      - suppress reasoning/thinking logs in output
-      #   memory.backend: mnemopi      - persistent SQLite memory across sessions
-      #   autolearn.enabled: true      - persist learnings and memories
-      #   advisor.enabled: false       - advisor runtime disabled (no passive turns/notes)
-      #   personality: "none"          - omit engineering personality constraints
-      #   git.enabled: false           - suppress git branch/status checks and UI indicators
-      omprpOverlay = {
-        modelRoles = {
-          default = "llmux/qwen4-35b-a3b:high";
-          smol = "llmux/qwen3.8-27b+abl:high";
-          slow = "llmux/qwen3.8-27b+abl:high";
-          vision = "llmux/qwen3.8-27b+abl:high";
-          plan = "llmux/qwen3.8-27b+abl:high";
-          commit = "llmux/qwen3.8-27b+abl:high";
-          task = "llmux/qwen3.8-27b+abl:high";
-          advisor = "llmux/qwen3.8-27b+abl:high";
-          judge = "llmux/qwen3.8-27b+abl:high";
-        };
-
-        enabledModels = [
-          "llmux/bonsai2.5-27b-pq2"
-          "llmux/bonsai2.5-27b-pq2+abl"
-          "llmux/bonsai2.5-27b-pq2+loop"
-          "llmux/bonsai2.5-27b-pq2+loop2"
-          "llmux/qwen3.8-27b"
-          "llmux/qwen3.8-27b+abl"
-          "llmux/qwen3.8-27b+pi"
-          "llmux/qwen3.8-27b+think-pi"
-          "llmux/qwen3.8-27b+loop"
-          "llmux/qwen3.8-27b+loop2"
-          "llmux/qwen3.8-27b+loop4"
-          "llmux/qwen4-35b-a3b"
-          "llmux/qwen4-35b-a3b+abl"
-          "llmux/qwen4-35b-a3b+loop"
-          "llmux/qwen4-35b-a3b+loop2"
-          "llmux/qwen4-35b-a3b+loop4"
-          "llmux/muse-glimmer-1.5"
-          "llmux/muse-glimmer-1.5+abl"
-        ];
-        disabledProviders = [
-          # implicit keyless local probes
-          "llama.cpp"
-          "lm-studio"
-          "apple"
-          # env-var/stored-credential cloud ids observed on this host
-          "litellm"
-          "openrouter"
-          "opencode-go"
-          "opencode-zen"
-          "google-antigravity"
-          "openai-codex"
-        ];
-
-        retry.modelFallback = false;
-
-        hideThinkingBlock = true;
-        memory.backend = "mnemopi";
-        autolearn.enabled = true;
-
-        advisor.enabled = false;
-        personality = "none";
-        git.enabled = false;
-      };
-
-      omprpModels = omplModels;
-
       # Legion runtime overlay (2026-12-08): config.yml's non-wizard
       # keys moved here — the shared alias (mkDefault) with
       # PI_CONFIG_FILES was being overridden by THIS module's
@@ -602,8 +532,7 @@
       # provider extension — gemini-3.8-flash wire-format fix. Shared
       # derivation, full rationale in packages/omp/pi-antigravity.nix.
       antigravityPkg = import "${inputs.self}/packages/omp/pi-antigravity.nix" {inherit pkgs lib;};
-      # Profile wrappers: ompl (2026-10-30), omprp (2026-11-01,
-      # roleplay-optimized) share one body. Dynamically queries the
+      # Profile wrapper: ompl (2026-10-30). Dynamically queries the
       # active model from the local llmux daemon (/health .entry, the
       # authoritative active entry id), falling back to the persisted state
       # file, generates a runtime overlay in
@@ -708,8 +637,6 @@
           exec "${ompBinPath}/bin/omp" --profile ${profile} "$@"
         '';
       omplWrapper = mkProfileWrapper "ompl";
-
-      omprpWrapper = mkProfileWrapper "omprp";
     in {
       # force = true (2026-10-18): self-heal over pre-existing unmanaged or
       # test-linked models.yml/ompl.yml so HM activation checkLinkTargets does not fail.
@@ -724,26 +651,6 @@
         source = yaml.generate ".omp.agent.ompl.yml" omplOverlay;
         force = true;
       };
-      home.file.".omp/agent/omprp.yml" = {
-        source = yaml.generate ".omp.agent.omprp.yml" omprpOverlay;
-        force = true;
-      };
-
-      # --- omprp profile support files (~/.omp/profiles/omprp/agent/) ---
-      home.file.".omp/profiles/omprp/agent/models.yml" = {
-        source = yaml.generate ".omp.agent.omprp-models.yml" omprpModels;
-        force = true;
-      };
-      home.file.".omp/profiles/omprp/agent/keybindings.yml".text = ''
-        keybindings:
-          app.clipboard.pasteImage: "alt+v"
-      '';
-
-      home.file.".omp/profiles/omprp/agent/extensions/pi-reasonix.js" = {
-        source = "${reasonixPkg}/share/omp/extensions/pi-reasonix.js";
-        force = true;
-      };
-
       # --- ompl profile support files (~/.omp/profiles/ompl/agent/) ---
       home.file.".omp/profiles/ompl/agent/models.yml" = {
         source = yaml.generate ".omp.agent.ompl-models.yml" omplModels;
@@ -776,23 +683,17 @@
       # all real config stays nix-declared (overlays) and future
       # omp wizard writes cannot re-diverge silently.
       home.activation.ompConfigTrim = lib.hm.dag.entryAfter ["linkGeneration"] ''
-        run ${configTrim} "$HOME/.omp/agent/config.yml" "$HOME/.omp/profiles/ompl/agent/config.yml" "$HOME/.omp/profiles/omprp/agent/config.yml"
+        run ${configTrim} "$HOME/.omp/agent/config.yml" "$HOME/.omp/profiles/ompl/agent/config.yml"
       '';
 
       home.packages = [
         omplWrapper
-        omprpWrapper
       ];
       # Ensure cargo bin path does not shadow the dynamic wrapper with a stale script
       home.file.".cargo/bin/ompl" = {
         source = "${omplWrapper}/bin/ompl";
         force = true;
       };
-      home.file.".cargo/bin/omprp" = {
-        source = "${omprpWrapper}/bin/omprp";
-        force = true;
-      };
-
       home.shellAliases = {
         # PI_CONFIG_FILES (2026-12-08): the shared aspect's alias
         # (mkDefault, with config.default.yml) was overridden by this
@@ -829,7 +730,6 @@
         # patch (vibe.defaultOnStartup) was cancelled — see the
         # omplOverlay comment.
         ompl = "${omplWrapper}/bin/ompl";
-        omprp = "${omprpWrapper}/bin/omprp";
       };
     };
   };
