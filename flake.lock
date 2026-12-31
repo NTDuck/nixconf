@@ -698,16 +698,16 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798648570,
-        "narHash": "sha256-LKytFwyHidXje0rYwHk/MGmXgUen/szp0qieioVE/Yw=",
+        "lastModified": 1798683227,
+        "narHash": "sha256-eBXiNWM8ggHVOHE5FNLYSqt+62q7bafMuE/gRinfSw0=",
         "ref": "refs/heads/master",
-        "rev": "040892f52f5581d66b075f717de899874e376d9e",
-        "revCount": 48,
+        "rev": "c5da48e95e03ac15d23bf1f10a48769dca486e08",
+        "revCount": 49,
         "type": "git",
         "url": "https://gitlab.com/528491/llmux"
       },
       "original": {
-        "rev": "040892f52f5581d66b075f717de899874e376d9e",
+        "rev": "c5da48e95e03ac15d23bf1f10a48769dca486e08",
         "type": "git",
         "url": "https://gitlab.com/528491/llmux"
       }
