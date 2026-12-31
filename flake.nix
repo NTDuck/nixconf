@@ -152,9 +152,9 @@
     # Inference control plane + multiplexer replacing the legacy per-model
     # service stack/CLI. Private GitLab repo: git+https uses the configured
     # glab credential helper (the `gitlab:` fetcher needs an API token).
-    # Rev-pinned; f6fc3e6 makes switch wait for lazy model loading, print
-    # Stopping/Starting progress and journal logs, and verify shape readiness.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=f6fc3e6ce0b7996fad44c2599bbd5fa851acec76";
+    # Rev-pinned; 9501c28 adds the switch marker so llmuxd waits during CLI
+    # switches, on top of f6fc3e6 ready-wait/logging behavior.
+    llmux.url = "git+https://gitlab.com/528491/llmux?rev=9501c289382a352044855089ed78c66378663ffe";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling
