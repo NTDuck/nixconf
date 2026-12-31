@@ -170,152 +170,11 @@
           api = "openai-completions";
           auth = "none";
 
-          models = [
-            {
-              id = "bonsai2.5-27b-pq2";
-              name = "Ternary-Bonsai-2.5-27B-PQ2_0";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "bonsai2.5-27b-pq2+abl";
-              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (AtomicChat Abliteration LoRA)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "bonsai2.5-27b-pq2+loop";
-              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop 3)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "bonsai2.5-27b-pq2+loop2";
-              name = "Ternary-Bonsai-2.5-27B-PQ2_0 (Loop 2)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen3.8-27b";
-              name = "Qwen3.8-27B";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen3.8-27b+abl";
-              name = "Qwen3.8-27B (mrfakename Rank-1 Abliteration LoRA)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen3.8-27b+pi";
-              name = "Qwen3.8-27B (Harness Hub Pi LoRA)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 131072;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen3.8-27b+think-pi";
-              name = "Qwen3.8-27B (Harness Hub Think-Pi LoRA)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 131072;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen3.8-27b+loop";
-              name = "Qwen3.8-27B (Loop 3)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 131072;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen3.8-27b+loop2";
-              name = "Qwen3.8-27B (Loop 2)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 131072;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen3.8-27b+loop4";
-              name = "Qwen3.8-27B (Loop 4)";
-              reasoning = true;
-              input = ["text" "image"];
-              contextWindow = 131072;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen4-35b-a3b";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 262144;
-              maxTokens = 65536;
-            }
-            {
-              id = "qwen4-35b-a3b+abl";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS (OpenUncensored)";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 131072;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen4-35b-a3b+loop";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 3)";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 262144;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen4-35b-a3b+loop2";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 2)";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 131072;
-              maxTokens = 32768;
-            }
-            {
-              id = "qwen4-35b-a3b+loop4";
-              name = "Qwen4-35B-A3B-UD-IQ4_XS (Loop 4)";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 65536;
-              maxTokens = 32768;
-            }
-            {
-              id = "muse-glimmer-1.5";
-              name = "Muse Glimmer 1.5 30B NVFP4";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 262144;
-              maxTokens = 32768;
-            }
-            {
-              id = "muse-glimmer-1.5+abl";
-              name = "Muse Glimmer 1.5 30B NVFP4 (OpenUncensored)";
-              reasoning = true;
-              input = ["text"];
-              contextWindow = 262144;
-              maxTokens = 32768;
-            }
-          ];
+          # Canonical :sr/:mr entry ids (2026-12-31): OMP preserves colons
+          # in model ids, so every llmux variant is listed explicitly instead
+          # of relying on llmux's bare-id -> :sr alias (which rewrote the
+          # persisted active entry to :sr and cleared its shape).
+          models = llmuxCatalog.models;
         };
       };
 
@@ -332,6 +191,10 @@
       # Caps Gemini models from default 1M to 256k contextWindow across all active
       # Gemini-bearing providers (2026-10-18 user request).
       geminiOverrides = import "${inputs.self}/packages/omp/gemini-overrides.nix";
+
+      # Canonical llmux model catalog (all 38 `:sr`/`:mr` entries) derived
+      # from Legion's llmux profile.json; see packages/omp/llmux-models.nix.
+      llmuxCatalog = import "${inputs.self}/packages/omp/llmux-models.nix" {inherit lib;};
 
       models = {
         providers =
@@ -401,38 +264,18 @@
       # + engine logs 2026-10-11).
       omplOverlay = {
         modelRoles = {
-          default = "llmux/qwen4-35b-a3b:high";
-          smol = "llmux/qwen3.8-27b+pi:high";
-          slow = "llmux/qwen3.8-27b+pi:high";
-          vision = "llmux/qwen3.8-27b+pi:high";
-          plan = "llmux/qwen3.8-27b+pi:high";
-          commit = "llmux/qwen3.8-27b+pi:high";
-          task = "llmux/qwen3.8-27b+pi:high";
-          advisor = "llmux/qwen3.8-27b+pi:high";
-          judge = "llmux/qwen3.8-27b+pi:high";
+          default = "llmux/qwen4-35b-a3b:sr:high";
+          smol = "llmux/qwen3.8-27b+pi:sr:high";
+          slow = "llmux/qwen3.8-27b+pi:sr:high";
+          vision = "llmux/qwen3.8-27b+pi:sr:high";
+          plan = "llmux/qwen3.8-27b+pi:sr:high";
+          commit = "llmux/qwen3.8-27b+pi:sr:high";
+          task = "llmux/qwen3.8-27b+pi:sr:high";
+          advisor = "llmux/qwen3.8-27b+pi:sr:high";
+          judge = "llmux/qwen3.8-27b+pi:sr:high";
         };
 
-        enabledModels = [
-          "llmux/bonsai2.5-27b-pq2"
-          "llmux/bonsai2.5-27b-pq2+abl"
-          "llmux/bonsai2.5-27b-pq2+loop"
-          "llmux/bonsai2.5-27b-pq2+loop2"
-          "llmux/qwen3.8-27b"
-          "llmux/qwen3.8-27b+abl"
-          "llmux/qwen3.8-27b+pi"
-          "llmux/qwen3.8-27b+think-pi"
-          "llmux/qwen3.8-27b+loop"
-          "llmux/qwen3.8-27b+loop2"
-          "llmux/qwen3.8-27b+loop4"
-          "llmux/qwen4-35b-a3b"
-          "llmux/qwen4-35b-a3b+abl"
-          "llmux/qwen4-35b-a3b+loop"
-          "llmux/qwen4-35b-a3b+loop2"
-          "llmux/qwen4-35b-a3b+loop4"
-          "llmux/muse-glimmer-1.5"
-          "llmux/muse-glimmer-1.5+abl"
-          "llmux/minicpm-o-5.5"
-        ];
+        enabledModels = llmuxCatalog.enabledModels;
         disabledProviders = [
           # implicit keyless local probes
           "llama.cpp"
@@ -550,8 +393,9 @@
       # Gemini caps in gemini-overrides.nix (packages/omp) lives in models.yml
       # for the same reason), so the HM-managed symlink is atomically replaced
       # by a patched copy (yq-go) on every launch; next switch re-patches.
-      # Legacy -sr/-mr entries and stale state files are normalized and
-      # validated against models.yml with qwen4-35b-a3b as fallback.
+      # Canonical :sr/:mr entries are preserved verbatim (legacy -sr/-mr
+      # spellings are rewritten to the colon form) and validated against
+      # models.yml with qwen4-35b-a3b:sr as fallback.
       mkProfileWrapper = profile:
         pkgs.writeShellScriptBin profile ''
           set -euo pipefail
@@ -559,10 +403,9 @@
           # Fetch /health once: the llmux router reports the canonical active
           # entry id (.entry, e.g. qwen4-35b-a3b:sr) there; /props does not
           # reliably expose model_alias (and returns model_not_loaded before
-          # load), so it is used only for the live context. Older -sr/-mr
-          # entries and stale state files are normalized to the bare model id
-          # and checked against models.yml so ompl keeps launching after the
-          # colon-entry migration.
+          # load), so it is used only for the live context. Canonical :sr/:mr
+          # entries are preserved; legacy -sr/-mr spellings are rewritten to
+          # the colon form and checked verbatim against models.yml.
           health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/health 2>/dev/null || true )"
           props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/props 2>/dev/null || true )"
 
@@ -576,10 +419,10 @@
           active_model="$active_entry"
           mode=""
           case "$active_model" in
-            *:sr) mode="sr"; active_model="''${active_model%:sr}" ;;
-            *:mr) mode="mr"; active_model="''${active_model%:mr}" ;;
-            *-sr) mode="sr"; active_model="''${active_model%-sr}" ;;
-            *-mr) mode="mr"; active_model="''${active_model%-mr}" ;;
+            *:sr) mode="sr" ;;
+            *:mr) mode="mr" ;;
+            *-sr) mode="sr"; active_model="''${active_model%-sr}:sr" ;;
+            *-mr) mode="mr"; active_model="''${active_model%-mr}:mr" ;;
           esac
 
           models_yml="$HOME/.omp/profiles/${profile}/agent/models.yml"
@@ -592,11 +435,18 @@
             fi
           fi
           if [ "$model_known" -ne 1 ]; then
-            active_model="qwen4-35b-a3b"
+            active_model="qwen4-35b-a3b:sr"
             mode="sr"
           fi
 
-          live_ctx="$( printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          # /props reports n_ctx 0 before a model is loaded (NInfer router);
+          # only a positive integer is a usable live context.
+          live_ctx_raw="$( printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+          live_ctx=""
+          case "$live_ctx_raw" in
+            ""|0*|*[!0-9]*) ;;
+            *) live_ctx="$live_ctx_raw" ;;
+          esac
           if [ -z "$live_ctx" ] && [ "$model_known" -eq 1 ]; then
             shape_file=/home/ayin/.llmux/state/active-shape
             if [ -s "$shape_file" ]; then
@@ -605,7 +455,7 @@
                 *x[0-9]*)
                   shape_ctx="''${shape_token##*x}"
                   case "$shape_ctx" in
-                    ""|*[!0-9]*) ;;
+                    ""|0*|*[!0-9]*) ;;
                     *) live_ctx="$shape_ctx" ;;
                   esac
                   ;;
@@ -630,7 +480,7 @@
           if [ -n "$live_ctx" ] && [ -r "$models_src" ]; then
             cp "$models_src" "''${models_yml}.tmp"
             chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides.\"$active_model\".contextWindow = $live_ctx" "''${models_yml}.tmp"
+            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides[\"$active_model\"].contextWindow = $live_ctx" "''${models_yml}.tmp"
             mv "''${models_yml}.tmp" "$models_yml"
           fi
 
