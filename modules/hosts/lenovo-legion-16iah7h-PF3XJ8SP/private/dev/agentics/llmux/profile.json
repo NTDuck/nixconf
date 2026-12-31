@@ -889,7 +889,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 45,
+      "concurrency": 47,
       "context": 32768,
       "flags": [
         {
@@ -919,6 +919,14 @@
         {
           "key": "spec",
           "value": "none"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "bonsai2.5-27b-pq2:mr",
@@ -957,6 +965,11 @@
           "flags": []
         },
         {
+          "concurrency": 64,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
@@ -983,7 +996,12 @@
           "flags": []
         },
         {
-          "concurrency": 45,
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 47,
           "context": 32768,
           "flags": []
         },
@@ -1009,6 +1027,16 @@
           "flags": []
         },
         {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 26,
+          "context": 65536,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 131072,
           "flags": [],
@@ -1025,6 +1053,16 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 14,
+          "context": 131072,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 262144,
           "flags": [],
@@ -1032,6 +1070,16 @@
         },
         {
           "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 7,
           "context": 262144,
           "flags": []
         }
@@ -1857,7 +1905,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 30,
+      "concurrency": 31,
       "context": 32768,
       "flags": [
         {
@@ -1891,6 +1939,14 @@
         {
           "key": "loop-adapter",
           "value": "/home/ayin/.llmux/adapters/looped-qwen3.8-27b-v3.1.2-adapter.ninfer"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "bonsai2.5-27b-pq2+loop:mr",
@@ -1924,6 +1980,16 @@
           "flags": []
         },
         {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 50,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
@@ -1950,7 +2016,7 @@
           "flags": []
         },
         {
-          "concurrency": 30,
+          "concurrency": 31,
           "context": 32768,
           "flags": []
         },
@@ -1971,6 +2037,21 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 17,
+          "context": 65536,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 131072,
           "flags": [],
@@ -1987,6 +2068,16 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 9,
+          "context": 131072,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 262144,
           "flags": [],
@@ -1994,6 +2085,11 @@
         },
         {
           "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
           "context": 262144,
           "flags": []
         }
@@ -2985,7 +3081,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 35,
+      "concurrency": 37,
       "context": 32768,
       "flags": [
         {
@@ -3023,6 +3119,14 @@
         {
           "key": "loop-passes",
           "value": "2"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "bonsai2.5-27b-pq2+loop2:mr",
@@ -3061,6 +3165,11 @@
           "flags": []
         },
         {
+          "concurrency": 60,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
@@ -3087,7 +3196,12 @@
           "flags": []
         },
         {
-          "concurrency": 35,
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 37,
           "context": 32768,
           "flags": []
         },
@@ -3113,6 +3227,16 @@
           "flags": []
         },
         {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 20,
+          "context": 65536,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 131072,
           "flags": [],
@@ -3129,6 +3253,16 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 11,
+          "context": 131072,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 262144,
           "flags": [],
@@ -3136,6 +3270,16 @@
         },
         {
           "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 5,
           "context": 262144,
           "flags": []
         }
@@ -4043,7 +4187,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 45,
+      "concurrency": 47,
       "context": 32768,
       "flags": [
         {
@@ -4077,6 +4221,14 @@
         {
           "key": "lora-scaled",
           "value": "/home/ayin/.llmux/adapters/bonsai2.5-27b-pq2-uncensored-lora.gguf:1.25"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "bonsai2.5-27b-pq2+abl:mr",
@@ -4115,6 +4267,11 @@
           "flags": []
         },
         {
+          "concurrency": 64,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
@@ -4141,7 +4298,12 @@
           "flags": []
         },
         {
-          "concurrency": 45,
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 47,
           "context": 32768,
           "flags": []
         },
@@ -4167,6 +4329,16 @@
           "flags": []
         },
         {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 26,
+          "context": 65536,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 131072,
           "flags": [],
@@ -4183,6 +4355,16 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 14,
+          "context": 131072,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 262144,
           "flags": [],
@@ -4190,6 +4372,16 @@
         },
         {
           "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 7,
           "context": 262144,
           "flags": []
         }
@@ -5411,7 +5603,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 31,
+      "concurrency": 39,
       "context": 32768,
       "flags": [
         {
@@ -5441,17 +5633,25 @@
         {
           "key": "gdn-state-fp16",
           "value": "true"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "qwen3.8-27b:mr",
-      "model": "/home/ayin/.llmux/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer",
+      "model_url": "https://huggingface.co/fyb1214/Swift-1.5-Qwen3.8-27B-GSQ-RCO-NInfer",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "84.57±0.03"
+          "throughput": "92.02±0.05"
         },
         {
           "concurrency": 2,
@@ -5460,11 +5660,6 @@
         },
         {
           "concurrency": 4,
-          "context": 16384,
-          "flags": []
-        },
-        {
-          "concurrency": 6,
           "context": 16384,
           "flags": []
         },
@@ -5474,10 +5669,25 @@
           "flags": []
         },
         {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 63,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "84.58±0.04"
+          "throughput": "92.06±0.02"
         },
         {
           "concurrency": 2,
@@ -5486,11 +5696,6 @@
         },
         {
           "concurrency": 4,
-          "context": 32768,
-          "flags": []
-        },
-        {
-          "concurrency": 6,
           "context": 32768,
           "flags": []
         },
@@ -5500,7 +5705,17 @@
           "flags": []
         },
         {
-          "concurrency": 31,
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 39,
           "context": 32768,
           "flags": []
         },
@@ -5508,7 +5723,7 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "84.58±0.03"
+          "throughput": "92.06±0.06"
         },
         {
           "concurrency": 2,
@@ -5517,6 +5732,21 @@
         },
         {
           "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 21,
           "context": 65536,
           "flags": []
         },
@@ -5524,10 +5754,25 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "84.53±0.07"
+          "throughput": "92.11±0.04"
         },
         {
           "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 11,
           "context": 131072,
           "flags": []
         },
@@ -5535,7 +5780,22 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "84.59±0.04"
+          "throughput": "92.14±0.03"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 6,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -5825,7 +6085,7 @@
         "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted"
       ],
       "backend": "ash-pi-mr",
-      "concurrency": 2,
+      "concurrency": 8,
       "context": 32768,
       "flags": [
         {
@@ -5868,236 +6128,89 @@
         {
           "concurrency": 1,
           "context": 16384,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.29±0.01"
         },
         {
           "concurrency": 2,
           "context": 16384,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "2"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "100±1"
+        },
+        {
+          "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 32768,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.28±0.03"
         },
         {
           "concurrency": 2,
           "context": 32768,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "2"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "45.28±0.01"
+        },
+        {
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 65536,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.31±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 6,
+          "context": 65536,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 131072,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "pi=/home/ayin/.llmux/adapters/qwen3.8-27b-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.34±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 3,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "47.23±0.01"
         }
       ]
     },
@@ -6387,7 +6500,7 @@
         "https://huggingface.co/harness-hub/Qwen3.8-27B-think-pi-adapted"
       ],
       "backend": "ash-think-pi-mr",
-      "concurrency": 2,
+      "concurrency": 8,
       "context": 32768,
       "flags": [
         {
@@ -6430,236 +6543,89 @@
         {
           "concurrency": 1,
           "context": 16384,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.29±0.01"
         },
         {
           "concurrency": 2,
           "context": 16384,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "2"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "45.28±0.01"
+        },
+        {
+          "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 32768,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.29±0.02"
         },
         {
           "concurrency": 2,
           "context": 32768,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "2"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "98±1"
+        },
+        {
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 65536,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.31±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 6,
+          "context": 65536,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 131072,
-          "flags": [
-            {
-              "key": "kv-dtype",
-              "value": "rk4v4"
-            },
-            {
-              "key": "host-context-mib",
-              "value": "0"
-            },
-            {
-              "key": "device-state-slots",
-              "value": "1"
-            },
-            {
-              "key": "hot-embedding-rows",
-              "value": "0"
-            },
-            {
-              "key": "gdn-state-fp16",
-              "value": "true"
-            },
-            {
-              "key": "prefill-chunk",
-              "value": "1024"
-            },
-            {
-              "key": "lora",
-              "value": "think-pi=/home/ayin/.llmux/adapters/qwen3.8-27b-think-pi"
-            },
-            {
-              "key": "default-lora",
-              "value": "think-pi"
-            }
-          ],
+          "flags": [],
           "throughput": "47.34±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 3,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "47.23±0.01"
         }
       ]
     },
@@ -7181,7 +7147,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 31,
+      "concurrency": 39,
       "context": 32768,
       "flags": [
         {
@@ -7215,17 +7181,25 @@
         {
           "key": "lora-scaled",
           "value": "/home/ayin/.llmux/adapters/qwen3.8-27b-abliterated-lora.gguf:1.0"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "qwen3.8-27b+abl:mr",
-      "model": "/home/ayin/.llmux/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer",
+      "model_url": "https://huggingface.co/fyb1214/Swift-1.5-Qwen3.8-27B-GSQ-RCO-NInfer",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "84.20±0.04"
+          "throughput": "99.34±0.05"
         },
         {
           "concurrency": 2,
@@ -7238,7 +7212,22 @@
           "flags": []
         },
         {
-          "concurrency": 6,
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 63,
           "context": 16384,
           "flags": []
         },
@@ -7246,7 +7235,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "84.25±0.02"
+          "throughput": "99.31±0.08"
         },
         {
           "concurrency": 2,
@@ -7259,7 +7248,22 @@
           "flags": []
         },
         {
-          "concurrency": 31,
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 39,
           "context": 32768,
           "flags": []
         },
@@ -7267,10 +7271,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "84.24±0.02"
+          "throughput": "99.36±0.03"
         },
         {
           "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 21,
           "context": 65536,
           "flags": []
         },
@@ -7278,10 +7302,25 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "84.25±0.04"
+          "throughput": "99.35±0.04"
         },
         {
           "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 11,
           "context": 131072,
           "flags": []
         },
@@ -7289,7 +7328,22 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "84.22±0.06"
+          "throughput": "99.39±0.07"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 6,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -7655,7 +7709,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 20,
+      "concurrency": 25,
       "context": 32768,
       "flags": [
         {
@@ -7689,17 +7743,25 @@
         {
           "key": "loop-adapter",
           "value": "/home/ayin/.llmux/adapters/looped-qwen3.8-27b-v3.1.2-adapter.ninfer"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "qwen3.8-27b+loop:mr",
-      "model": "/home/ayin/.llmux/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer",
+      "model_url": "https://huggingface.co/fyb1214/Swift-1.5-Qwen3.8-27B-GSQ-RCO-NInfer",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "46.55±0.01"
+          "throughput": "52.49±0.01"
         },
         {
           "concurrency": 2,
@@ -7712,10 +7774,30 @@
           "flags": []
         },
         {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 40,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "46.56±0.01"
+          "throughput": "52.50±0.02"
         },
         {
           "concurrency": 2,
@@ -7723,7 +7805,22 @@
           "flags": []
         },
         {
-          "concurrency": 20,
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 25,
           "context": 32768,
           "flags": []
         },
@@ -7731,10 +7828,25 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "46.56±0.01"
+          "throughput": "52.50±0.01"
         },
         {
           "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 14,
           "context": 65536,
           "flags": []
         },
@@ -7742,7 +7854,38 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "46.57±0.01"
+          "throughput": "52.58±0.03"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 7,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "52.62±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 3,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -8187,7 +8330,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 24,
+      "concurrency": 31,
       "context": 32768,
       "flags": [
         {
@@ -8225,17 +8368,25 @@
         {
           "key": "loop-passes",
           "value": "2"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "qwen3.8-27b+loop2:mr",
-      "model": "/home/ayin/.llmux/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer",
+      "model_url": "https://huggingface.co/fyb1214/Swift-1.5-Qwen3.8-27B-GSQ-RCO-NInfer",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "57.05±0.01"
+          "throughput": "64.24±0.03"
         },
         {
           "concurrency": 2,
@@ -8244,6 +8395,26 @@
         },
         {
           "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 50,
           "context": 16384,
           "flags": []
         },
@@ -8251,7 +8422,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "57.06±0.01"
+          "throughput": "64.25±0.01"
         },
         {
           "concurrency": 2,
@@ -8264,7 +8435,17 @@
           "flags": []
         },
         {
-          "concurrency": 24,
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 31,
           "context": 32768,
           "flags": []
         },
@@ -8272,10 +8453,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "57.07±0.01"
+          "throughput": "64.25±0.01"
         },
         {
           "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 17,
           "context": 65536,
           "flags": []
         },
@@ -8283,7 +8484,43 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "57.08±0.01"
+          "throughput": "64.35±0.06"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 9,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "64.36±0.02"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -8599,7 +8836,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 17,
+      "concurrency": 22,
       "context": 32768,
       "flags": [
         {
@@ -8637,17 +8874,25 @@
         {
           "key": "loop-passes",
           "value": "4"
+        },
+        {
+          "key": "embedding-residency",
+          "value": "host"
+        },
+        {
+          "key": "prefill-chunk",
+          "value": "128"
         }
       ],
       "id": "qwen3.8-27b+loop4:mr",
-      "model": "/home/ayin/.llmux/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer",
+      "model_url": "https://huggingface.co/fyb1214/Swift-1.5-Qwen3.8-27B-GSQ-RCO-NInfer",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "39.39±0.01"
+          "throughput": "44.33±0.01"
         },
         {
           "concurrency": 2,
@@ -8655,10 +8900,35 @@
           "flags": []
         },
         {
+          "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 36,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "39.38±0.01"
+          "throughput": "44.32±0.01"
         },
         {
           "concurrency": 2,
@@ -8666,7 +8936,22 @@
           "flags": []
         },
         {
-          "concurrency": 17,
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 22,
           "context": 32768,
           "flags": []
         },
@@ -8674,13 +8959,64 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "39.40±0.01"
+          "throughput": "44.32±0.03"
+        },
+        {
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 12,
+          "context": 65536,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "39.37±0.02"
+          "throughput": "44.29±0.01"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 6,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "44.302±0.004"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 3,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -9571,7 +9907,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 54,
+      "concurrency": 64,
       "context": 32768,
       "flags": [
         {
@@ -9596,7 +9932,7 @@
         },
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "kv-resident",
@@ -9636,14 +9972,14 @@
         }
       ],
       "id": "qwen4-35b-a3b:mr",
-      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-all",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "205.34±0.33"
+          "throughput": "228.95±0.41"
         },
         {
           "concurrency": 2,
@@ -9661,7 +9997,17 @@
           "flags": []
         },
         {
-          "concurrency": 12,
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 16384,
           "flags": []
         },
@@ -9669,7 +10015,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "204.77±0.50"
+          "throughput": "229.02±0.36"
         },
         {
           "concurrency": 2,
@@ -9682,12 +10028,22 @@
           "flags": []
         },
         {
-          "concurrency": 9,
+          "concurrency": 8,
           "context": 32768,
           "flags": []
         },
         {
-          "concurrency": 54,
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 32768,
           "flags": []
         },
@@ -9695,7 +10051,7 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "205.36±0.62"
+          "throughput": "228.57±0.60"
         },
         {
           "concurrency": 2,
@@ -9703,7 +10059,27 @@
           "flags": []
         },
         {
-          "concurrency": 5,
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 44,
           "context": 65536,
           "flags": []
         },
@@ -9711,10 +10087,30 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "205.51±0.42"
+          "throughput": "227.48±4.14"
         },
         {
-          "concurrency": 3,
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 27,
           "context": 131072,
           "flags": []
         },
@@ -9722,7 +10118,27 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "205.51±0.29"
+          "throughput": "229.04±0.91"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 15,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -10677,7 +11093,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 54,
+      "concurrency": 64,
       "context": 32768,
       "flags": [
         {
@@ -10702,7 +11118,7 @@
         },
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "kv-resident",
@@ -10746,14 +11162,14 @@
         }
       ],
       "id": "qwen4-35b-a3b+abl:mr",
-      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-all",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "195.29±0.38"
+          "throughput": "197.85±0.48"
         },
         {
           "concurrency": 2,
@@ -10771,7 +11187,17 @@
           "flags": []
         },
         {
-          "concurrency": 12,
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 16384,
           "flags": []
         },
@@ -10779,7 +11205,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "195.08±0.32"
+          "throughput": "195.87±2.78"
         },
         {
           "concurrency": 2,
@@ -10792,12 +11218,22 @@
           "flags": []
         },
         {
-          "concurrency": 9,
+          "concurrency": 8,
           "context": 32768,
           "flags": []
         },
         {
-          "concurrency": 54,
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 32768,
           "flags": []
         },
@@ -10805,7 +11241,7 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "195.15±0.27"
+          "throughput": "194.61±1.44"
         },
         {
           "concurrency": 2,
@@ -10813,7 +11249,27 @@
           "flags": []
         },
         {
-          "concurrency": 5,
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 44,
           "context": 65536,
           "flags": []
         },
@@ -10821,10 +11277,30 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "195.04±0.28"
+          "throughput": "197.11±0.76"
         },
         {
-          "concurrency": 3,
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 27,
           "context": 131072,
           "flags": []
         },
@@ -10832,7 +11308,27 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "192.88±0.79"
+          "throughput": "194.02±9.68"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 15,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -11552,7 +12048,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 30,
+      "concurrency": 40,
       "context": 32768,
       "flags": [
         {
@@ -11577,7 +12073,7 @@
         },
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "kv-resident",
@@ -11621,14 +12117,14 @@
         }
       ],
       "id": "qwen4-35b-a3b+loop:mr",
-      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-all",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "116.26±0.14"
+          "throughput": "117.76±0.09"
         },
         {
           "concurrency": 2,
@@ -11641,7 +12137,22 @@
           "flags": []
         },
         {
-          "concurrency": 6,
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 51,
           "context": 16384,
           "flags": []
         },
@@ -11649,7 +12160,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "116.02±0.19"
+          "throughput": "117.57±0.66"
         },
         {
           "concurrency": 2,
@@ -11662,7 +12173,22 @@
           "flags": []
         },
         {
-          "concurrency": 30,
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 40,
           "context": 32768,
           "flags": []
         },
@@ -11670,10 +12196,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "116.02±0.13"
+          "throughput": "117.81±0.21"
         },
         {
-          "concurrency": 3,
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 26,
           "context": 65536,
           "flags": []
         },
@@ -11681,13 +12227,48 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "115.51±0.40"
+          "throughput": "117.92±0.16"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 15,
+          "context": 131072,
+          "flags": []
         },
         {
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "115.75±0.08"
+          "throughput": "117.70±0.10"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -12643,7 +13224,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 38,
+      "concurrency": 51,
       "context": 32768,
       "flags": [
         {
@@ -12668,7 +13249,7 @@
         },
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "kv-resident",
@@ -12716,14 +13297,14 @@
         }
       ],
       "id": "qwen4-35b-a3b+loop2:mr",
-      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-all",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "148.33±0.19"
+          "throughput": "194.51±0.30"
         },
         {
           "concurrency": 2,
@@ -12741,10 +13322,25 @@
           "flags": []
         },
         {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
+          "context": 16384,
+          "flags": []
+        },
+        {
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "147.82±0.40"
+          "throughput": "194.38±0.51"
         },
         {
           "concurrency": 2,
@@ -12757,12 +13353,22 @@
           "flags": []
         },
         {
-          "concurrency": 6,
+          "concurrency": 8,
           "context": 32768,
           "flags": []
         },
         {
-          "concurrency": 38,
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 51,
           "context": 32768,
           "flags": []
         },
@@ -12770,7 +13376,7 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "148.02±0.32"
+          "throughput": "190.65±3.38"
         },
         {
           "concurrency": 2,
@@ -12779,6 +13385,26 @@
         },
         {
           "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 34,
           "context": 65536,
           "flags": []
         },
@@ -12786,10 +13412,30 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "148.17±0.15"
+          "throughput": "193.38±0.90"
         },
         {
           "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 20,
           "context": 131072,
           "flags": []
         },
@@ -12797,7 +13443,27 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "148.45±0.35"
+          "throughput": "193.64±0.68"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 11,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -13502,7 +14168,7 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 24,
+      "concurrency": 32,
       "context": 32768,
       "flags": [
         {
@@ -13527,7 +14193,7 @@
         },
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "kv-resident",
@@ -13575,14 +14241,14 @@
         }
       ],
       "id": "qwen4-35b-a3b+loop4:mr",
-      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer",
-      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-NInfer-all",
+      "model": "/home/ayin/.llmux/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "model_url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-all",
       "shapes": [
         {
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "94.88±0.10"
+          "throughput": "111.11±0.16"
         },
         {
           "concurrency": 2,
@@ -13595,7 +14261,22 @@
           "flags": []
         },
         {
-          "concurrency": 5,
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 41,
           "context": 16384,
           "flags": []
         },
@@ -13603,7 +14284,7 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "94.70±0.11"
+          "throughput": "111.16±0.07"
         },
         {
           "concurrency": 2,
@@ -13616,7 +14297,17 @@
           "flags": []
         },
         {
-          "concurrency": 24,
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
           "context": 32768,
           "flags": []
         },
@@ -13624,10 +14315,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "94.26±0.48"
+          "throughput": "111.03±0.56"
         },
         {
           "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 21,
           "context": 65536,
           "flags": []
         },
@@ -13635,7 +14346,48 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "93.10±2.21"
+          "throughput": "111.79±0.13"
+        },
+        {
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 13,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 1,
+          "context": 262144,
+          "flags": [],
+          "throughput": "111.82±0.11"
+        },
+        {
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 7,
+          "context": 262144,
+          "flags": []
         }
       ]
     },
@@ -13984,12 +14736,12 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 50,
+      "concurrency": 62,
       "context": 32768,
       "flags": [
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "host-cache-mib",
@@ -14024,10 +14776,35 @@
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "87.95±0.04"
+          "throughput": "97.10±0.06"
         },
         {
-          "concurrency": 36,
+          "concurrency": 2,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 16384,
           "flags": []
         },
@@ -14035,15 +14812,35 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "87.98±0.04"
+          "throughput": "97.12±0.05"
         },
         {
-          "concurrency": 29,
+          "concurrency": 2,
           "context": 32768,
           "flags": []
         },
         {
-          "concurrency": 50,
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 62,
           "context": 32768,
           "flags": []
         },
@@ -14051,10 +14848,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "88.00±0.04"
+          "throughput": "97.15±0.02"
         },
         {
-          "concurrency": 20,
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
           "context": 65536,
           "flags": []
         },
@@ -14062,10 +14879,25 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "88.00±0.03"
+          "throughput": "97.17±0.05"
         },
         {
-          "concurrency": 12,
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
           "context": 131072,
           "flags": []
         },
@@ -14073,10 +14905,20 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "88.05±0.02"
+          "throughput": "97.21±0.02"
         },
         {
-          "concurrency": 7,
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
           "context": 262144,
           "flags": []
         }
@@ -14473,12 +15315,12 @@
     {
       "adapter_urls": [],
       "backend": "muse",
-      "concurrency": 50,
+      "concurrency": 62,
       "context": 32768,
       "flags": [
         {
           "key": "embedding-residency",
-          "value": "device"
+          "value": "host"
         },
         {
           "key": "host-cache-mib",
@@ -14517,10 +15359,35 @@
           "concurrency": 1,
           "context": 16384,
           "flags": [],
-          "throughput": "94.16±0.04"
+          "throughput": "94.04±0.05"
         },
         {
-          "concurrency": 36,
+          "concurrency": 2,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 16384,
+          "flags": []
+        },
+        {
+          "concurrency": 64,
           "context": 16384,
           "flags": []
         },
@@ -14528,15 +15395,35 @@
           "concurrency": 1,
           "context": 32768,
           "flags": [],
-          "throughput": "94.17±0.03"
+          "throughput": "93.98±0.02"
         },
         {
-          "concurrency": 29,
+          "concurrency": 2,
           "context": 32768,
           "flags": []
         },
         {
-          "concurrency": 50,
+          "concurrency": 4,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
+          "context": 32768,
+          "flags": []
+        },
+        {
+          "concurrency": 62,
           "context": 32768,
           "flags": []
         },
@@ -14544,10 +15431,30 @@
           "concurrency": 1,
           "context": 65536,
           "flags": [],
-          "throughput": "94.16±0.03"
+          "throughput": "93.99±0.03"
         },
         {
-          "concurrency": 20,
+          "concurrency": 2,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
+          "context": 65536,
+          "flags": []
+        },
+        {
+          "concurrency": 32,
           "context": 65536,
           "flags": []
         },
@@ -14555,10 +15462,25 @@
           "concurrency": 1,
           "context": 131072,
           "flags": [],
-          "throughput": "94.18±0.04"
+          "throughput": "94.03±0.05"
         },
         {
-          "concurrency": 12,
+          "concurrency": 2,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
+          "context": 131072,
+          "flags": []
+        },
+        {
+          "concurrency": 16,
           "context": 131072,
           "flags": []
         },
@@ -14566,10 +15488,20 @@
           "concurrency": 1,
           "context": 262144,
           "flags": [],
-          "throughput": "94.18±0.04"
+          "throughput": "94.12±0.01"
         },
         {
-          "concurrency": 7,
+          "concurrency": 2,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 4,
+          "context": 262144,
+          "flags": []
+        },
+        {
+          "concurrency": 8,
           "context": 262144,
           "flags": []
         }

@@ -19,8 +19,8 @@
 #          quants and Muse v4 / OpenUncensored / direct-SSD adapters, and by
 #          the --qsa-indexer-dtype flag used by qwen4 loop variants), serves
 #          Bonsai SR +abl and PTQ1 MR entries, Qwen3.8 SR +abl/+loop* and
-#          IQ3_S MR entries, Qwen4 SR and IQ2_S MR entries, and Muse Glimmer
-#          SR and IQ2_S MR entries.
+#          Swift-1.5 IQ2_S MR entries, Qwen4 SR and UD-IQ1_S MR entries, and
+#          Muse Glimmer SR and IQ2_S host-embedding MR entries.
 #   minicpm — llama.cpp b13762 prebuilt CUDA 12.8 (text+vision only; NInfer
 #          has no sm86 build for MiniCPM-o 5.5), serves MiniCPM-o 5.5
 #          Q3_K_M + mmproj on port 8096.
@@ -31,9 +31,12 @@
 # variants x 2 presets = 38 entries (`<variant>:sr` single-stream deep context,
 # `<variant>:mr` 32k high concurrency), the shape ladders, aliases, and the
 # default boot entry qwen4-35b-a3b:sr used by llmux-restore when state is empty.
-# 2026-12-30: MR entries use smaller quants (Bonsai PTQ1_0, Qwen3.8 IQ3_S,
-# Qwen4 IQ2_S, Muse IQ2_S) on the newer muse engine; SR keeps the original
-# quants. MiniCPM-o 5.5 is text+vision (llama.cpp does not support audio/TTS).
+# 2026-12-30: MR entries use smaller quants on the newer muse engine; SR
+# keeps the original quants. 2026-12-31: MR further hyperoptimized for
+# concurrency: Bonsai PTQ1_0 with host embedding/prefill-chunk 128, Qwen3.8
+# Swift-1.5 IQ2_S, Qwen4 UD-IQ1_S, and Muse IQ2_S with host embedding, plus
+# sk2v2 KV and device-only snapshots; measured 32K caps reach 64.
+# MiniCPM-o 5.5 is text+vision (llama.cpp does not support audio/TTS).
 # Model weights, adapters, n-gram tables and runtime state live under the
 # per-user llmux root /home/ayin/.llmux (models/, adapters/, ngram/, state/);
 # they are not Nix-store derivations or part of the system closure. Engine
@@ -137,9 +140,9 @@
       qwen4UncensoredLora = "${llmuxHome}/adapters/qwen4-35b-a3b-uncensored-lora.gguf";
       museUncensoredLora = "${llmuxHome}/adapters/muse-glimmer-1.5-uncensored-lora.gguf";
       qwen4NgramTable = "${llmuxHome}/ngram/qwen4-35b-a3b-ngram-table-bf16.ninfer";
-      qwen38Iq3sModel = "${llmuxHome}/models/qwen3.8-27b-gsq-rco-iq3s/gsq_rco_iq3_s_mtp.ninfer";
+      qwen38SwiftIq2sModel = "${llmuxHome}/models/qwen3.8-27b-swift1.5-iq2s/swift15_iq2s_mtp.ninfer";
       bonsai25Ptq1Model = "${llmuxHome}/models/bonsai2.5-27b-ptq1/ptq1_0_mtp.ninfer";
-      qwen4Iq2sModel = "${llmuxHome}/models/qwen4-35b-a3b-iq2s/gsq_rco_iq2_s.ninfer";
+      qwen4Iq1sModel = "${llmuxHome}/models/qwen4-35b-a3b-iq1s/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer";
       museIq2sModel = "${llmuxHome}/models/muse-glimmer-1.5-gsq-rco-iq2s/gsq_rco_iq2_s.ninfer";
       minicpmModel = "${llmuxHome}/models/minicpm-o-5.5/MiniCPM-o-5_5.Q3_K_M.gguf";
       minicpmMmproj = "${llmuxHome}/models/minicpm-o-5.5/MiniCPM-o-5_5.mmproj-q8_0.gguf";
@@ -197,9 +200,9 @@
         "${qwen4UncensoredLora}"
         "${museModel}"
         "${museUncensoredLora}"
-        "${qwen38Iq3sModel}"
+        "${qwen38SwiftIq2sModel}"
         "${bonsai25Ptq1Model}"
-        "${qwen4Iq2sModel}"
+        "${qwen4Iq1sModel}"
         "${museIq2sModel}"
       ];
       gateMiniCpm = mkGate "minicpm" [
