@@ -220,7 +220,9 @@
 
       # Profile backends decide unit names, ports and which entries they
       # serve; the engine distribution (binary, gate, memory bounds) follows
-      # the backend name.
+      # the backend name. Every engine receives explicit --host/--port from
+      # the profile backend base_url: preset-mode ninfer-serve otherwise
+      # defaults to 127.0.0.1:8080 and llmuxd gets connection refused.
       engineFor = name: port:
         if lib.hasPrefix "ash-" name
         then {
@@ -228,7 +230,7 @@
           workingDir = "${engineForkPkg}";
           gate = gateAsh;
           preset = true;
-          extraArgs = [];
+          extraArgs = ["--host" "127.0.0.1" "--port" (toString port)];
           memoryHigh = "10G";
           memoryMax = "12G";
         }
@@ -238,7 +240,7 @@
           workingDir = "${engineAllRoot}";
           gate = gateAll;
           preset = true;
-          extraArgs = [];
+          extraArgs = ["--host" "127.0.0.1" "--port" (toString port)];
           memoryHigh = "14G";
           memoryMax = "15G";
         }
@@ -248,7 +250,7 @@
           workingDir = "${engineMuseRoot}";
           gate = gateMuse;
           preset = true;
-          extraArgs = [];
+          extraArgs = ["--host" "127.0.0.1" "--port" (toString port)];
           memoryHigh = "14G";
           memoryMax = "15G";
         }
