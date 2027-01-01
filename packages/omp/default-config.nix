@@ -144,8 +144,12 @@
   # visible diff). Both keys were imperative in config.yml; they are
   # pinned here because snapcompact (19.4.x) and the text fallback both
   # MUST stay under the gateway cap.
+  # 2027-01-01: MR models advertise 32K context and OMP's fixed prompt/tool
+  # schemas exceed the default threshold's 13.1K recovery band; see
+  # llmux-compaction.nix for the per-model override.
   compaction = {
     methodOrder = ["remote" "snapcompact" "handoff" "shake" "soft"];
     thresholdTokens = 100000;
+    modelThresholds = (import ./llmux-compaction.nix).modelThresholds;
   };
 }
