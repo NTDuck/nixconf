@@ -150,11 +150,11 @@
     ninfer-3090.url = "github:ashalliants/ninfer-3090/79e9392c51cbb23aafb0eff177e10aaecf0444ea";
 
     # Inference control plane + multiplexer replacing the legacy per-model
-    # service stack/CLI. Private GitLab repo: git+https uses the configured
-    # glab credential helper (the `gitlab:` fetcher needs an API token).
+    # service stack/CLI. Private GitHub repo: git+https uses the configured
+    # gh credential helper (the `github:` fetcher needs an API token).
     # Rev-pinned; 9501c28 adds the switch marker so llmuxd waits during CLI
     # switches, on top of f6fc3e6 ready-wait/logging behavior.
-    llmux.url = "git+https://gitlab.com/528491/llmux?rev=9501c289382a352044855089ed78c66378663ffe";
+    llmux.url = "git+https://github.com/NTDuck/nixconf.llmux?rev=9501c289382a352044855089ed78c66378663ffe";
 
     # client runtime on Linux via Darling. Supplies ONLY the launcher + FHS
     # deps (cmake/clang/X11/Vulkan/audio/pythonEnv); the ~40-50 GiB Darling

@@ -700,16 +700,15 @@
       "locked": {
         "lastModified": 1798714646,
         "narHash": "sha256-FNmXgSYj2Y/kLcR2OacD1gXQZUyOIktj9ZBCuPG+1xo=",
-        "ref": "refs/heads/master",
         "rev": "9501c289382a352044855089ed78c66378663ffe",
         "revCount": 51,
         "type": "git",
-        "url": "https://gitlab.com/528491/llmux"
+        "url": "https://github.com/NTDuck/nixconf.llmux"
       },
       "original": {
         "rev": "9501c289382a352044855089ed78c66378663ffe",
         "type": "git",
-        "url": "https://gitlab.com/528491/llmux"
+        "url": "https://github.com/NTDuck/nixconf.llmux"
       }
     },
     "luciole": {
