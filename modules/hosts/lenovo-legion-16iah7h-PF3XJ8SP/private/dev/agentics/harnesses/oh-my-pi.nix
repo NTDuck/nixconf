@@ -376,6 +376,98 @@
       # provider extension — gemini-3.8-flash wire-format fix. Shared
       # derivation, full rationale in packages/omp/pi-antigravity.nix.
       antigravityPkg = import "${inputs.self}/packages/omp/pi-antigravity.nix" {inherit pkgs lib;};
+      # Live-context model override shared by ompl and default omp (Paseo).
+      # 2026-11-14: ompl patched its profile models.yml with the live served
+      # context (default_generation_settings.n_ctx from /props); models.yml
+      # pins each variant's sr context, but the router serves whatever shape
+      # the active profile applies (16k/32k/...). 2027-01-02: Paseo's bare
+      # `omp` wrapper missed the same patch, so sessions kept a stale static
+      # 32K contextWindow while llmux served a larger active shape. omp reads
+      # modelOverrides ONLY from models.yml (verified: the same block via
+      # PI_CONFIG_FILES overlay is ignored; the Gemini caps in
+      # gemini-overrides.nix (packages/omp) live in models.yml for the same
+      # reason) and caches the catalog at process start, so the HM-managed
+      # symlink is atomically replaced by a patched copy (yq-go) on every
+      # launch; a later shape switch re-patches on the next launch.
+      # /health .entry is the authoritative active entry id (fallback:
+      # persisted state file); /props reports n_ctx 0 before load, so fall back
+      # to the persisted active-shape context (or 32768 for :mr entries).
+      # Canonical :sr/:mr entries are preserved verbatim (legacy -sr/-mr
+      # spellings are rewritten to the colon form), validated against
+      # models.yml with qwen4-35b-a3b:sr as fallback, and the resolved model id
+      # is printed for callers that need it (ompl modelRoles).
+      llmuxPatchModelContext = pkgs.writeShellScript "llmux-patch-model-context" ''
+        set -euo pipefail
+        models_yml="$1"
+        models_src="$(readlink -f "$models_yml" 2>/dev/null || echo "$models_yml")"
+
+        health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/health 2>/dev/null || true )"
+        props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/props 2>/dev/null || true )"
+
+        active_entry="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
+        if [ -z "$active_entry" ] || [ "$active_entry" = "nil" ] || [ "$active_entry" = "<nil>" ] || [ "$active_entry" = "null" ]; then
+          active_entry="$( ${pkgs.coreutils}/bin/cat /home/ayin/.llmux/state/active-entry 2>/dev/null || true )"
+        fi
+        case "$active_entry" in
+          nil|"<nil>"|null) active_entry="" ;;
+        esac
+        active_model="$active_entry"
+        mode=""
+        case "$active_model" in
+          *:sr) mode="sr" ;;
+          *:mr) mode="mr" ;;
+          *-sr) mode="sr"; active_model="''${active_model%-sr}:sr" ;;
+          *-mr) mode="mr"; active_model="''${active_model%-mr}:mr" ;;
+        esac
+
+        model_known=0
+        if [ -n "$active_model" ] && [ -r "$models_src" ]; then
+          known_models="$( ${pkgs.yq-go}/bin/yq -r '.providers.llmux.models[].id' "$models_src" 2>/dev/null || true )"
+          if printf '%s\n' "$known_models" | ${pkgs.gnugrep}/bin/grep -Fx -- "$active_model" >/dev/null 2>&1; then
+            model_known=1
+          fi
+        fi
+        if [ "$model_known" -ne 1 ]; then
+          active_model="qwen4-35b-a3b:sr"
+          mode="sr"
+        fi
+
+        live_ctx_raw="$( printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
+        live_ctx=""
+        case "$live_ctx_raw" in
+          ""|0*|*[!0-9]*) ;;
+          *) live_ctx="$live_ctx_raw" ;;
+        esac
+        if [ -z "$live_ctx" ] && [ "$model_known" -eq 1 ]; then
+          shape_file=/home/ayin/.llmux/state/active-shape
+          if [ -s "$shape_file" ]; then
+            shape_token="$( ${pkgs.coreutils}/bin/cat "$shape_file" 2>/dev/null || true )"
+            case "$shape_token" in
+              *x[0-9]*)
+                shape_ctx="''${shape_token##*x}"
+                case "$shape_ctx" in
+                  ""|0*|*[!0-9]*) ;;
+                  *) live_ctx="$shape_ctx" ;;
+                esac
+                ;;
+            esac
+          fi
+        fi
+        if [ -z "$live_ctx" ] && [ "$mode" = "mr" ]; then
+          live_ctx=32768
+        fi
+
+        if [ -n "$live_ctx" ] && [ -r "$models_src" ]; then
+          tmp="$(mktemp "''${models_yml}.tmp.XXXXXX")"
+          trap 'rm -f "$tmp"' EXIT
+          cp "$models_src" "$tmp"
+          chmod +w "$tmp"
+          ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides[\"$active_model\"].contextWindow = $live_ctx" "$tmp"
+          mv "$tmp" "$models_yml"
+        fi
+        printf '%s\n' "$active_model"
+      '';
+
       # Profile wrapper: ompl (2026-10-30). Dynamically queries the
       # active model from the local llmux daemon (/health .entry, the
       # authoritative active entry id), falling back to the persisted state
@@ -383,88 +475,11 @@
       # $XDG_RUNTIME_DIR/omp/<profile>-active.yml, and sets modelRoles
       # to the active model instead of hardcoding
       # Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP.
-      # 2026-11-14: also patches the profile's models.yml with the live
-      # served context (default_generation_settings.n_ctx from /props):
-      # models.yml pins each variant's sr context, but the router serves
-      # whatever shape the active profile applies (16k/32k/...). If /props
-      # is unavailable, fall back to the persisted active-shape context (or
-      # 32768 for :mr entries). omp reads modelOverrides ONLY from models.yml
-      # (verified: the same block via PI_CONFIG_FILES overlay is ignored; the
-      # Gemini caps in gemini-overrides.nix (packages/omp) lives in models.yml
-      # for the same reason), so the HM-managed symlink is atomically replaced
-      # by a patched copy (yq-go) on every launch; next switch re-patches.
-      # Canonical :sr/:mr entries are preserved verbatim (legacy -sr/-mr
-      # spellings are rewritten to the colon form) and validated against
-      # models.yml with qwen4-35b-a3b:sr as fallback.
       mkProfileWrapper = profile:
         pkgs.writeShellScriptBin profile ''
           set -euo pipefail
-
-          # Fetch /health once: the llmux router reports the canonical active
-          # entry id (.entry, e.g. qwen4-35b-a3b:sr) there; /props does not
-          # reliably expose model_alias (and returns model_not_loaded before
-          # load), so it is used only for the live context. Canonical :sr/:mr
-          # entries are preserved; legacy -sr/-mr spellings are rewritten to
-          # the colon form and checked verbatim against models.yml.
-          health_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/health 2>/dev/null || true )"
-          props_json="$( ${pkgs.curl}/bin/curl -s -m 0.5 http://127.0.0.1:${toString llmuxPort}/props 2>/dev/null || true )"
-
-          active_entry="$( printf '%s' "$health_json" | ${pkgs.jq}/bin/jq -r '.entry // empty' 2>/dev/null || true )"
-          if [ -z "$active_entry" ] || [ "$active_entry" = "nil" ] || [ "$active_entry" = "<nil>" ] || [ "$active_entry" = "null" ]; then
-            active_entry="$( ${pkgs.coreutils}/bin/cat /home/ayin/.llmux/state/active-entry 2>/dev/null || true )"
-          fi
-          case "$active_entry" in
-            nil|"<nil>"|null) active_entry="" ;;
-          esac
-          active_model="$active_entry"
-          mode=""
-          case "$active_model" in
-            *:sr) mode="sr" ;;
-            *:mr) mode="mr" ;;
-            *-sr) mode="sr"; active_model="''${active_model%-sr}:sr" ;;
-            *-mr) mode="mr"; active_model="''${active_model%-mr}:mr" ;;
-          esac
-
           models_yml="$HOME/.omp/profiles/${profile}/agent/models.yml"
-          models_src="$(readlink -f "$models_yml" || echo "$models_yml")"
-          model_known=0
-          if [ -n "$active_model" ] && [ -r "$models_src" ]; then
-            known_models="$( ${pkgs.yq-go}/bin/yq -r '.providers.llmux.models[].id' "$models_src" 2>/dev/null || true )"
-            if printf '%s\n' "$known_models" | ${pkgs.gnugrep}/bin/grep -Fx -- "$active_model" >/dev/null 2>&1; then
-              model_known=1
-            fi
-          fi
-          if [ "$model_known" -ne 1 ]; then
-            active_model="qwen4-35b-a3b:sr"
-            mode="sr"
-          fi
-
-          # /props reports n_ctx 0 before a model is loaded (NInfer router);
-          # only a positive integer is a usable live context.
-          live_ctx_raw="$( printf '%s' "$props_json" | ${pkgs.jq}/bin/jq -r '.default_generation_settings.n_ctx // empty' 2>/dev/null || true )"
-          live_ctx=""
-          case "$live_ctx_raw" in
-            ""|0*|*[!0-9]*) ;;
-            *) live_ctx="$live_ctx_raw" ;;
-          esac
-          if [ -z "$live_ctx" ] && [ "$model_known" -eq 1 ]; then
-            shape_file=/home/ayin/.llmux/state/active-shape
-            if [ -s "$shape_file" ]; then
-              shape_token="$( ${pkgs.coreutils}/bin/cat "$shape_file" 2>/dev/null || true )"
-              case "$shape_token" in
-                *x[0-9]*)
-                  shape_ctx="''${shape_token##*x}"
-                  case "$shape_ctx" in
-                    ""|0*|*[!0-9]*) ;;
-                    *) live_ctx="$shape_ctx" ;;
-                  esac
-                  ;;
-              esac
-            fi
-          fi
-          if [ -z "$live_ctx" ] && [ "$mode" = "mr" ]; then
-            live_ctx=32768
-          fi
+          active_model="$( ${llmuxPatchModelContext} "$models_yml" )"
 
           runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}/omp"
           mkdir -p "$runtime_dir"
@@ -476,13 +491,6 @@
               echo "  $role: llmux/$active_model:high"
             done
           } > "$active_overlay"
-
-          if [ -n "$live_ctx" ] && [ -r "$models_src" ]; then
-            cp "$models_src" "''${models_yml}.tmp"
-            chmod +w "''${models_yml}.tmp"
-            ${pkgs.yq-go}/bin/yq -i ".providers.llmux.modelOverrides[\"$active_model\"].contextWindow = $live_ctx" "''${models_yml}.tmp"
-            mv "''${models_yml}.tmp" "$models_yml"
-          fi
 
           export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/${profile}.yml:$active_overlay"
           exec "${ompBinPath}/bin/omp" --profile ${profile} "$@"
@@ -496,9 +504,12 @@
       # Paseo sessions hit "Compaction cannot create headroom" again. Putting
       # this wrapper first on PATH (~/.cargo/bin precedes /run/current-system)
       # gives Paseo and every other non-shell caller the same config.default +
-      # legion overlay and secret env as the interactive alias.
+      # legion overlay and secret env as the interactive alias, and patches
+      # the default models.yml with the live llmux context (stale 32K static
+      # contextWindow otherwise runs compaction against the wrong window).
       ompDefaultWrapper = pkgs.writeShellScriptBin "omp" ''
         set -euo pipefail
+        ${llmuxPatchModelContext} "$HOME/.omp/agent/models.yml" >/dev/null
         export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/legion.yml"
         export CODEV_API_KEY="$(
           ${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."codev-api-key".path} 2>/dev/null \
