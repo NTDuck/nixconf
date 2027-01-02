@@ -488,6 +488,32 @@
           exec "${ompBinPath}/bin/omp" --profile ${profile} "$@"
         '';
       omplWrapper = mkProfileWrapper "ompl";
+
+      # Executable default-agent wrapper (2027-01-02): Paseo spawns the bare
+      # `omp` command directly (provider "omp"), not through the interactive
+      # shell alias, so it missed PI_CONFIG_FILES entirely. Without
+      # config.default.yml the llmux MR compaction thresholds were absent and
+      # Paseo sessions hit "Compaction cannot create headroom" again. Putting
+      # this wrapper first on PATH (~/.cargo/bin precedes /run/current-system)
+      # gives Paseo and every other non-shell caller the same config.default +
+      # legion overlay and secret env as the interactive alias.
+      ompDefaultWrapper = pkgs.writeShellScriptBin "omp" ''
+        set -euo pipefail
+        export PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/legion.yml"
+        export CODEV_API_KEY="$(
+          ${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."codev-api-key".path} 2>/dev/null \
+            || ${pkgs.coreutils}/bin/cat ~/.codev/auth.json 2>/dev/null \
+              | ${pkgs.jq}/bin/jq -r '.api_key // empty' \
+            || true
+        )"
+        export ORCAROUTER_API_KEY="$(${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."orcarouter-api-key".path} 2>/dev/null || true)"
+        export OPENCODE_API_KEY="$(${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."opencode-api-key".path} 2>/dev/null || true)"
+        export OPENROUTER_API_KEY="$(${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."openrouter-api-key".path} 2>/dev/null || true)"
+        export TABIAI_API_KEY="$(${pkgs.coreutils}/bin/cat ${osConfig.age.secrets."tabiai-api-key".path} 2>/dev/null || true)"
+        export GEMINI_WEB2API_KEY="$(${pkgs.coreutils}/bin/cat "''${XDG_CONFIG_HOME:-$HOME/.config}/webllm/gemini-web2api-key" 2>/dev/null || true)"
+        export CLIPROXY_API_KEY="$(${pkgs.coreutils}/bin/cat /var/lib/cli-proxy-api/api-key 2>/dev/null || true)"
+        exec "${ompBinPath}/bin/omp" "$@"
+      '';
     in {
       # force = true (2026-10-18): self-heal over pre-existing unmanaged or
       # test-linked models.yml/ompl.yml so HM activation checkLinkTargets does not fail.
@@ -545,6 +571,13 @@
         source = "${omplWrapper}/bin/ompl";
         force = true;
       };
+      # Shadow the raw /run/current-system/sw/bin/omp binary for exec callers
+      # such as Paseo (see ompDefaultWrapper above). ~/.cargo/bin is first on
+      # PATH for the desktop/session environment.
+      home.file.".cargo/bin/omp" = {
+        source = "${ompDefaultWrapper}/bin/omp";
+        force = true;
+      };
       home.shellAliases = {
         # PI_CONFIG_FILES (2026-12-08): the shared aspect's alias
         # (mkDefault, with config.default.yml) was overridden by this
@@ -552,20 +585,12 @@
         # legion — effective config was plain mutable config.yml (live
         # values matched config.yml exactly, contradicting the overlay:
         # setupVersion 3 vs 2, memory off vs mnemopi, thinking auto vs
-        # max). The alias now chains config.default.yml (shared
-        # defaults) then legion.yml (host pins, see legionOverlay):
-        # later files win per-key (deep-merged), both beat mutable
-        # config.yml (probe-verified via omp config get).
-        omp = ''
-          PI_CONFIG_FILES="$HOME/.omp/agent/config.default.yml:$HOME/.omp/agent/legion.yml" \
-          CODEV_API_KEY="$(cat ${osConfig.age.secrets."codev-api-key".path} 2>/dev/null || cat ~/.codev/auth.json 2>/dev/null | ${pkgs.jq}/bin/jq -r '.api_key // empty')" \
-          ORCAROUTER_API_KEY="$(cat ${osConfig.age.secrets."orcarouter-api-key".path} 2>/dev/null)" \
-          OPENCODE_API_KEY="$(cat ${osConfig.age.secrets."opencode-api-key".path} 2>/dev/null)" \
-          OPENROUTER_API_KEY="$(cat ${osConfig.age.secrets."openrouter-api-key".path} 2>/dev/null)" \
-          TABIAI_API_KEY="$(cat ${osConfig.age.secrets."tabiai-api-key".path} 2>/dev/null)" \
-          GEMINI_WEB2API_KEY="$(cat ''${XDG_CONFIG_HOME:-$HOME/.config}/webllm/gemini-web2api-key 2>/dev/null)" \
-          CLIPROXY_API_KEY="$(cat /var/lib/cli-proxy-api/api-key 2>/dev/null)" \
-          ${ompBinPath}/bin/omp'';
+        # max). The alias now points at ompDefaultWrapper, which chains
+        # config.default.yml (shared defaults) then legion.yml (host
+        # pins, see legionOverlay) and exports the cloud secrets; the same
+        # executable is linked at ~/.cargo/bin/omp for Paseo/non-shell
+        # callers.
+        omp = "${ompDefaultWrapper}/bin/omp";
 
         # Same omp binary plus `--profile ompl`: isolated agent dir
         # (see the omplOverlay comment — no shared sessions/history/
@@ -573,8 +598,7 @@
         # secret exports: auth is none (local engine) and no cloud
         # provider is reachable, so there is nothing to authenticate.
         # Kept as a separate alias (the shared aspect owns `omp` via
-        # mkDefault; the 5-secret export block above is duplicated by
-        # design for `omp` — see its comment).
+        # mkDefault); the default wrapper above owns the secret exports.
         #
         # 2026-11-09: all aliases now run the upstream release binary
         # (ompBinPath, packages/omp/release.nix). The former ompVibePkg source
